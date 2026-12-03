@@ -1,1 +1,2743 @@
-<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>荣国府招聘会</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14121a;color:#ece2cc;font-family:"Noto Serif SC","Songti SC","SimSun",serif;text-align:center}a{color:#c9a45c}</style></head><body><div><h1>荣国府招聘会</h1><p>正在布置会场，稍后开放。</p><p><a href="../">← 回总入口</a></p></div></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>荣国府招聘会 · 《红楼梦》里的履历与面试</title>
+  <style>
+    :root {
+      --bg: #14121a;
+      --bg-2: #1d1a24;
+      --crimson: #7a1f2b;
+      --vermilion: #b8322a;
+      --gold: #c9a45c;
+      --gold-dim: rgba(201, 164, 92, 0.34);
+      --bone: #ece2cc;
+      --bone-muted: rgba(236, 226, 204, 0.68);
+      --bone-faint: rgba(236, 226, 204, 0.22);
+      --panel: rgba(29, 26, 36, 0.78);
+      --panel-strong: rgba(29, 26, 36, 0.92);
+      --spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--bone);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    /* 背景层：深宅夜色、灯笼光晕、轻飘帘幕、花瓣画布、暗角 */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 65% 55% at 18% 18%, rgba(201, 164, 92, 0.13), transparent 68%),
+        radial-gradient(ellipse 55% 50% at 84% 22%, rgba(122, 31, 43, 0.22), transparent 70%),
+        radial-gradient(ellipse 80% 70% at 50% 100%, rgba(29, 26, 36, 0.95), var(--bg) 72%);
+    }
+
+    .lantern-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(48px);
+      will-change: transform, opacity;
+    }
+
+    .lantern-1 {
+      top: 4%;
+      left: 10%;
+      width: 30vw;
+      height: 30vw;
+      max-width: 460px;
+      max-height: 460px;
+      background: radial-gradient(circle, rgba(201, 164, 92, 0.22) 0%, rgba(184, 50, 42, 0.08) 45%, transparent 72%);
+    }
+
+    .lantern-2 {
+      top: 10%;
+      right: 8%;
+      width: 26vw;
+      height: 26vw;
+      max-width: 400px;
+      max-height: 400px;
+      background: radial-gradient(circle, rgba(201, 164, 92, 0.16) 0%, rgba(122, 31, 43, 0.12) 48%, transparent 72%);
+    }
+
+    .curtain {
+      position: absolute;
+      top: -4%;
+      bottom: -4%;
+      width: 13vw;
+      max-width: 220px;
+      background: linear-gradient(90deg, rgba(122, 31, 43, 0.42), rgba(122, 31, 43, 0.12) 60%, transparent);
+      transform-origin: top center;
+      opacity: 0.72;
+      will-change: transform;
+    }
+
+    .curtain-left {
+      left: 0;
+      border-right: 1px solid rgba(201, 164, 92, 0.12);
+    }
+
+    .curtain-right {
+      right: 0;
+      background: linear-gradient(270deg, rgba(122, 31, 43, 0.42), rgba(122, 31, 43, 0.12) 60%, transparent);
+      border-left: 1px solid rgba(201, 164, 92, 0.12);
+    }
+
+    #petal-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 74% 72% at 50% 50%, transparent 45%, rgba(8, 6, 12, 0.74) 100%);
+    }
+
+    /* 顶栏导航 */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      pointer-events: none;
+    }
+
+    .topbar > * {
+      pointer-events: auto;
+    }
+
+    .brand-tag {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      letter-spacing: 0.14em;
+      color: var(--bone-muted);
+    }
+
+    .brand-seal {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid var(--vermilion);
+      border-radius: 4px;
+      background: rgba(122, 31, 43, 0.35);
+      color: var(--bone);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    /* Step Track 进度轨（参考 ref/gestures.html） */
+    .step-track {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(20, 18, 26, 0.7);
+      border: 1px solid rgba(201, 164, 92, 0.22);
+      backdrop-filter: blur(6px);
+    }
+
+    .step-track::before {
+      content: "";
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      top: 50%;
+      height: 1.5px;
+      background: rgba(236, 226, 204, 0.18);
+      transform: translateY(-50%);
+      z-index: 0;
+    }
+
+    .step-track-fill {
+      position: absolute;
+      left: 24px;
+      top: 50%;
+      height: 1.5px;
+      width: calc((100% - 48px) * var(--progress, 0));
+      background: var(--gold);
+      transform: translateY(-50%);
+      transition: width 0.5s var(--ease);
+      z-index: 0;
+    }
+
+    .step-dot {
+      position: relative;
+      z-index: 1;
+      width: 32px;
+      height: 32px;
+      min-width: 32px;
+      min-height: 32px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-dot::after {
+      content: "";
+      display: block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(236, 226, 204, 0.38);
+      background: var(--bg);
+      transition: transform 0.35s var(--spring), background 0.3s, border-color 0.3s;
+    }
+
+    .step-dot[data-on]::after {
+      border-color: var(--gold);
+      background: var(--gold);
+    }
+
+    .step-dot[data-current]::after {
+      transform: scale(1.35);
+      box-shadow: 0 0 12px rgba(201, 164, 92, 0.7);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(201, 164, 92, 0.28);
+      border-radius: 8px;
+      background: rgba(29, 26, 36, 0.76);
+      color: var(--bone);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, border-color 0.2s, transform 0.25s var(--spring);
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(122, 31, 43, 0.45);
+      border-color: var(--gold);
+    }
+
+    .nav-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.32;
+      cursor: default;
+    }
+
+    /* 主舞台容器 */
+    .stage-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100vh;
+      display: grid;
+      grid-template: 1fr / 1fr;
+    }
+
+    .act {
+      grid-area: 1 / 1;
+      width: 100%;
+      height: 100%;
+      padding: 68px 48px 46px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity 0.45s var(--ease), transform 0.5s var(--ease);
+      visibility: hidden;
+    }
+
+    .act.is-active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      visibility: visible;
+    }
+
+    /* 通用按钮与印章元素 */
+    .btn-primary {
+      min-height: 48px;
+      padding: 10px 26px;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(122, 31, 43, 0.85), rgba(92, 20, 30, 0.92));
+      color: var(--bone);
+      font-size: 18px;
+      letter-spacing: 0.14em;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(201, 164, 92, 0.35);
+      transition: transform 0.25s var(--spring), background 0.25s, box-shadow 0.25s;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, rgba(154, 38, 52, 0.95), rgba(112, 24, 36, 0.95));
+      box-shadow: 0 8px 28px rgba(184, 50, 42, 0.32), inset 0 1px 0 rgba(201, 164, 92, 0.55);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ghost {
+      min-height: 44px;
+      padding: 8px 18px;
+      border: 1px solid rgba(201, 164, 92, 0.32);
+      border-radius: 8px;
+      background: rgba(29, 26, 36, 0.72);
+      color: var(--gold);
+      font-size: 15px;
+      letter-spacing: 0.1em;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(201, 164, 92, 0.14);
+      border-color: var(--gold);
+    }
+
+    /* 人物像通用样式 */
+    .portrait-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .portrait-img {
+      max-height: 70vh;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.65));
+      transition: transform 0.9s var(--ease), opacity 0.6s var(--ease);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .portrait-img.zoomed {
+      transform: scale(1.07);
+    }
+
+    /* 贾芸线稿四周有框线，用径向羽化边缘 */
+    .jiayun-feather {
+      -webkit-mask-image: radial-gradient(ellipse 68% 72% at 50% 50%, #000 56%, rgba(0, 0, 0, 0.7) 72%, transparent 92%);
+      mask-image: radial-gradient(ellipse 68% 72% at 50% 50%, #000 56%, rgba(0, 0, 0, 0.7) 72%, transparent 92%);
+    }
+
+    /* 原文大字引用条 */
+    .quote-stage {
+      position: relative;
+      padding: 20px 26px;
+      border-left: 3px solid var(--gold);
+      background: linear-gradient(90deg, rgba(122, 31, 43, 0.22), rgba(29, 26, 36, 0.74) 40%, rgba(29, 26, 36, 0.5));
+      border-radius: 0 12px 12px 0;
+    }
+
+    .quote-text {
+      margin: 0;
+      font-size: clamp(24px, 2.15vw, 38px);
+      line-height: 1.5;
+      color: var(--bone);
+      letter-spacing: 0.04em;
+    }
+
+    .quote-meta {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+    }
+
+    .takeaway {
+      margin: 0;
+      font-size: clamp(20px, 1.55vw, 28px);
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+
+    /* ================= 第 0 幕：开场屏风 ================= */
+    .act0-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      max-height: 920px;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 1680px;
+      gap: 18px;
+    }
+
+    .act0-header {
+      text-align: center;
+      z-index: 2;
+    }
+
+    .act0-title {
+      margin: 0;
+      font-size: clamp(36px, 4.2vw, 68px);
+      letter-spacing: 0.22em;
+      font-weight: 700;
+      color: var(--bone);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.75);
+    }
+
+    .act0-sub {
+      margin: 6px 0 0;
+      font-size: clamp(16px, 1.3vw, 24px);
+      color: var(--gold);
+      letter-spacing: 0.24em;
+    }
+
+    .screen-gallery {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+      padding: 4px 0;
+    }
+
+    .screen-panel {
+      position: relative;
+      height: 100%;
+      max-height: 58vh;
+      min-height: 220px;
+      border: 1px solid rgba(201, 164, 92, 0.2);
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(29, 26, 36, 0.65), rgba(20, 18, 26, 0.85));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      overflow: hidden;
+      padding: 10px 6px 14px;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.85s var(--ease), transform 0.85s var(--ease), border-color 0.35s;
+      transition-delay: calc(var(--i) * 120ms);
+    }
+
+    .act.is-active .screen-panel {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .screen-panel:hover {
+      border-color: rgba(201, 164, 92, 0.55);
+    }
+
+    .screen-panel img {
+      width: 100%;
+      height: 88%;
+      object-fit: contain;
+      object-position: center bottom;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6));
+    }
+
+    .screen-name {
+      margin-top: 6px;
+      font-size: 15px;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+    }
+
+    .act0-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      z-index: 2;
+    }
+
+    .act0-hook {
+      margin: 0;
+      font-size: clamp(19px, 1.6vw, 28px);
+      letter-spacing: 0.08em;
+      color: var(--bone);
+      text-align: center;
+    }
+
+    /* Hold to Confirm 印章按钮（参考 ref/index.html） */
+    .hold-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hold-btn {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 236px;
+      height: 58px;
+      padding: 0;
+      border: 1.5px solid var(--vermilion);
+      border-radius: 10px;
+      background: rgba(122, 31, 43, 0.32);
+      color: var(--bone);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+      transition: width 0.5s var(--spring), transform 0.22s var(--spring), background 0.3s, border-color 0.3s;
+    }
+
+    .hold-btn[data-holding] {
+      transform: scale(0.96);
+      border-color: var(--gold);
+    }
+
+    .hold-fill {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(184, 50, 42, 0.72), rgba(184, 50, 42, 0.96));
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .hold-label {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      transition: opacity 0.2s, filter 0.2s;
+    }
+
+    .hold-seal-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border: 1.5px solid var(--gold);
+      border-radius: 4px;
+      font-size: 14px;
+      letter-spacing: 0;
+      color: var(--gold);
+    }
+
+    .hold-stamp {
+      position: absolute;
+      z-index: 2;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0;
+      color: var(--bone);
+      opacity: 0;
+      transform: scale(1.6) rotate(-10deg);
+      transition: opacity 0.25s var(--ease), transform 0.35s var(--spring);
+    }
+
+    .hold-btn[data-done] {
+      width: 62px;
+      background: var(--vermilion);
+      border-color: var(--gold);
+      cursor: default;
+    }
+
+    .hold-btn[data-done] .hold-label,
+    .hold-btn[data-done] .hold-fill {
+      opacity: 0;
+    }
+
+    .hold-btn[data-done] .hold-stamp {
+      opacity: 1;
+      transform: scale(1) rotate(-6deg);
+    }
+
+    .hold-hint {
+      position: absolute;
+      top: calc(100% + 6px);
+      margin: 0;
+      font-size: 13px;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+      opacity: 0.8;
+      transition: opacity 0.25s;
+    }
+
+    /* ================= 第 1 幕：贾芸排序 ================= */
+    .act1-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.35fr);
+      gap: 36px;
+      align-items: center;
+      width: 100%;
+      max-width: 1620px;
+      height: 100%;
+      margin: 0 auto;
+    }
+
+    .act1-portrait {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .act1-portrait img {
+      max-height: 74vh;
+    }
+
+    .act1-main {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .act-kicker {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(201, 164, 92, 0.24);
+      padding-bottom: 10px;
+    }
+
+    .act-kicker h2 {
+      margin: 0;
+      font-size: clamp(22px, 2vw, 32px);
+      letter-spacing: 0.12em;
+      color: var(--bone);
+    }
+
+    .act-kicker .chapter-tag {
+      font-size: 15px;
+      color: var(--gold);
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+    }
+
+    /* 排序槽位（参考 Snap Grid + Domino Row） */
+    .sort-board {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+
+    .sort-slot {
+      position: relative;
+      min-height: 148px;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(201, 164, 92, 0.26);
+      background: rgba(20, 18, 26, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      padding: 6px;
+      transition: border-color 0.25s, background 0.25s;
+    }
+
+    .sort-slot.is-over {
+      border-color: var(--gold);
+      background: rgba(201, 164, 92, 0.12);
+    }
+
+    .slot-num {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 13px;
+      color: rgba(201, 164, 92, 0.6);
+      pointer-events: none;
+    }
+
+    .sort-card {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(201, 164, 92, 0.36);
+      background: linear-gradient(165deg, rgba(39, 34, 49, 0.94), rgba(24, 21, 31, 0.96));
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: transform 0.35s var(--spring), border-color 0.3s, box-shadow 0.3s, background 0.3s;
+    }
+
+    .sort-card.is-dragging {
+      cursor: grabbing;
+      z-index: 40;
+      transform: scale(1.04);
+      border-color: var(--gold);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65);
+      transition: none;
+    }
+
+    .sort-card.is-right {
+      border-color: var(--gold);
+      background: linear-gradient(165deg, rgba(72, 54, 30, 0.52), rgba(29, 26, 36, 0.95));
+      box-shadow: 0 0 22px rgba(201, 164, 92, 0.25);
+    }
+
+    .sort-card.is-wrong {
+      border-color: var(--vermilion);
+      background: linear-gradient(165deg, rgba(122, 31, 43, 0.42), rgba(29, 26, 36, 0.95));
+    }
+
+    .sort-card.is-active-quote {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px var(--gold), 0 10px 26px rgba(201, 164, 92, 0.28);
+    }
+
+    .sort-card-title {
+      font-size: clamp(17px, 1.3vw, 22px);
+      text-align: center;
+      line-height: 1.35;
+      letter-spacing: 0.06em;
+      color: var(--bone);
+    }
+
+    .sort-card-badge {
+      font-size: 13px;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      min-height: 18px;
+    }
+
+    .sort-card-moves {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .mini-move {
+      min-width: 34px;
+      min-height: 30px;
+      padding: 0 8px;
+      border: 1px solid rgba(236, 226, 204, 0.2);
+      border-radius: 6px;
+      background: rgba(20, 18, 26, 0.65);
+      color: var(--bone-muted);
+      font-size: 13px;
+    }
+
+    .mini-move:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .act1-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .act1-reveal {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeSlideUp 0.5s var(--ease);
+    }
+
+    .act1-reveal.is-shown {
+      display: flex;
+    }
+
+    .quote-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= 第 2 幕：小红两次机会 ================= */
+    .act2-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      max-width: 1640px;
+      margin: 0 auto;
+      gap: 16px;
+    }
+
+    .act2-stage {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr minmax(180px, 0.52fr) 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .compare-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(201, 164, 92, 0.24);
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(29, 26, 36, 0.72), rgba(20, 18, 26, 0.88));
+      padding: 18px 22px;
+      overflow: hidden;
+      transition: border-color 0.4s, box-shadow 0.4s;
+    }
+
+    .compare-col.is-win {
+      border-color: var(--gold);
+      box-shadow: 0 0 32px rgba(201, 164, 92, 0.18);
+    }
+
+    .compare-col.is-lose {
+      border-color: rgba(184, 50, 42, 0.55);
+    }
+
+    .compare-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .compare-label {
+      font-size: clamp(19px, 1.5vw, 26px);
+      letter-spacing: 0.1em;
+      color: var(--bone);
+    }
+
+    .result-stamp {
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      opacity: 0;
+      transform: scale(1.3);
+      transition: opacity 0.4s var(--ease), transform 0.45s var(--spring);
+    }
+
+    .compare-col.is-revealed .result-stamp {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .stamp-lose {
+      border: 1.5px solid var(--vermilion);
+      background: rgba(122, 31, 43, 0.45);
+      color: #f3b5ad;
+    }
+
+    .stamp-win {
+      border: 1.5px solid var(--gold);
+      background: rgba(201, 164, 92, 0.22);
+      color: var(--gold);
+    }
+
+    .compare-visual {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 6px 0;
+    }
+
+    .compare-visual img {
+      max-height: 44vh;
+      max-width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.65));
+      transition: transform 0.8s var(--ease);
+    }
+
+    .compare-col.is-revealed .compare-visual img {
+      transform: scale(1.06);
+    }
+
+    .xiaohong-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .xiaohong-center img {
+      max-height: 62vh;
+      max-width: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.72));
+    }
+
+    .xiaohong-name {
+      margin-top: 6px;
+      font-size: 16px;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+    }
+
+    /* Ripple Pad 计票按钮（参考 ref/visual.html） */
+    .ripple-vote {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      min-height: 58px;
+      padding: 12px 18px;
+      border: 1px solid rgba(201, 164, 92, 0.36);
+      border-radius: 10px;
+      background: rgba(122, 31, 43, 0.24);
+      color: var(--bone);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 18px;
+      letter-spacing: 0.1em;
+      z-index: 2;
+      transition: border-color 0.25s, background 0.25s;
+    }
+
+    .ripple-vote:hover {
+      border-color: var(--gold);
+      background: rgba(122, 31, 43, 0.4);
+    }
+
+    .ripple-vote .vote-count {
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .ripple-wave {
+      position: absolute;
+      width: var(--d, 140px);
+      height: var(--d, 140px);
+      margin-left: calc(var(--d, 140px) / -2);
+      margin-top: calc(var(--d, 140px) / -2);
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .compare-quote-box {
+      display: none;
+      z-index: 2;
+      padding: 14px 16px;
+      border-left: 3px solid var(--gold);
+      background: rgba(20, 18, 26, 0.84);
+      border-radius: 0 8px 8px 0;
+      animation: fadeSlideUp 0.45s var(--ease);
+    }
+
+    .compare-col.is-revealed .compare-quote-box {
+      display: block;
+    }
+
+    .compare-quote-box p {
+      margin: 0;
+      font-size: clamp(20px, 1.85vw, 34px);
+      line-height: 1.45;
+      color: var(--bone);
+    }
+
+    .compare-quote-sub {
+      margin-top: 8px !important;
+      font-size: clamp(16px, 1.3vw, 24px) !important;
+      color: var(--gold) !important;
+    }
+
+    .act2-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= 第 3 幕：三道面试题 ================= */
+    .act3-wrap {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.78fr) minmax(0, 1.42fr);
+      gap: 34px;
+      align-items: center;
+      width: 100%;
+      max-width: 1640px;
+      height: 100%;
+      margin: 0 auto;
+    }
+
+    .act3-left {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .act3-left img {
+      max-height: 72vh;
+    }
+
+    .act3-right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .quiz-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-tab {
+      min-height: 44px;
+      padding: 8px 18px;
+      border: 1px solid rgba(201, 164, 92, 0.26);
+      border-radius: 999px;
+      background: rgba(29, 26, 36, 0.72);
+      color: var(--bone-muted);
+      font-size: 15px;
+      letter-spacing: 0.1em;
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+    }
+
+    .quiz-tab[aria-selected="true"] {
+      background: var(--crimson);
+      border-color: var(--gold);
+      color: var(--bone);
+    }
+
+    .quiz-prompt {
+      margin: 0;
+      font-size: clamp(22px, 1.85vw, 32px);
+      line-height: 1.45;
+      color: var(--bone);
+      letter-spacing: 0.04em;
+    }
+
+    /* 3D 翻面选项卡（注意：容器显式 display:block，防止折叠） */
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      perspective: 1100px;
+    }
+
+    .flip-card {
+      position: relative;
+      display: block;
+      width: 100%;
+      min-height: 156px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+    }
+
+    .flip-inner {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 156px;
+      transform-style: preserve-3d;
+      transition: transform 0.68s var(--spring);
+    }
+
+    .flip-card.is-flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 16px 14px;
+      border-radius: 12px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    .flip-front {
+      border: 1px solid rgba(201, 164, 92, 0.3);
+      background: linear-gradient(160deg, rgba(35, 31, 44, 0.92), rgba(22, 19, 29, 0.94));
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .flip-card:hover .flip-front {
+      border-color: var(--gold);
+    }
+
+    /* Ink Switch 墨韵填充（参考 ref/index.html） */
+    .ink-flood {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 80%, rgba(122, 31, 43, 0.5), rgba(201, 164, 92, 0.16));
+      clip-path: circle(0% at 18% 82%);
+      transition: clip-path 0.55s var(--ease);
+      pointer-events: none;
+    }
+
+    .flip-card.has-votes .ink-flood {
+      clip-path: circle(140% at 18% 82%);
+    }
+
+    .opt-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+    }
+
+    .opt-votes {
+      font-variant-numeric: tabular-nums;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(20, 18, 26, 0.72);
+      border: 1px solid rgba(201, 164, 92, 0.35);
+      color: var(--gold);
+      font-size: 14px;
+    }
+
+    .opt-body {
+      position: relative;
+      z-index: 1;
+      font-size: clamp(16px, 1.2vw, 20px);
+      line-height: 1.48;
+      color: var(--bone);
+      margin-top: 8px;
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+      border: 1px solid rgba(236, 226, 204, 0.22);
+      background: rgba(24, 21, 31, 0.94);
+    }
+
+    .flip-card.is-correct .flip-back {
+      border-color: var(--gold);
+      background: linear-gradient(155deg, rgba(122, 31, 43, 0.55), rgba(40, 32, 24, 0.96));
+      box-shadow: 0 0 28px rgba(201, 164, 92, 0.26);
+    }
+
+    .back-tag {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--bone-muted);
+    }
+
+    .flip-card.is-correct .back-tag {
+      color: var(--gold);
+    }
+
+    .back-note {
+      font-size: clamp(15px, 1.1vw, 18px);
+      line-height: 1.45;
+      color: var(--bone);
+    }
+
+    /* Like Burst 金色碎光粒子（参考 ref/actions.html） */
+    .spark-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 10;
+    }
+
+    .spark-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      margin: -3.5px;
+      border-radius: 50%;
+      background: var(--gold);
+      pointer-events: none;
+    }
+
+    .quiz-reveal-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeSlideUp 0.45s var(--ease);
+    }
+
+    .quiz-reveal-box.is-shown {
+      display: flex;
+    }
+
+    /* 黛玉辞饭三段拆解 */
+    .trio-split {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .trio-cell {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(201, 164, 92, 0.32);
+      background: rgba(29, 26, 36, 0.85);
+    }
+
+    .trio-step {
+      display: inline-block;
+      margin-bottom: 6px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(122, 31, 43, 0.55);
+      color: var(--gold);
+      font-size: 13px;
+      letter-spacing: 0.12em;
+    }
+
+    .trio-quote {
+      margin: 0;
+      font-size: clamp(18px, 1.35vw, 24px);
+      line-height: 1.48;
+      color: var(--bone);
+    }
+
+    /* ================= 第 4 幕：最后一问 ================= */
+    .act4-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.82fr) minmax(0, 1.35fr);
+      gap: 40px;
+      align-items: center;
+      width: 100%;
+      max-width: 1580px;
+      height: 100%;
+      margin: 0 auto;
+    }
+
+    .act4-portrait {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .act4-portrait img {
+      max-height: 74vh;
+    }
+
+    .act4-main {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .act4-question {
+      margin: 0;
+      font-size: clamp(24px, 2.2vw, 38px);
+      line-height: 1.45;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+    }
+
+    .act4-votes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .vote-bar {
+      height: 8px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(236, 226, 204, 0.12);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .vote-bar-a {
+      height: 100%;
+      background: var(--gold);
+      width: 50%;
+      transition: width 0.45s var(--ease);
+    }
+
+    .vote-bar-b {
+      height: 100%;
+      background: var(--vermilion);
+      width: 50%;
+      transition: width 0.45s var(--ease);
+    }
+
+    .act4-ending {
+      margin: 4px 0 0;
+      font-size: clamp(20px, 1.65vw, 28px);
+      color: var(--bone);
+      letter-spacing: 0.16em;
+      border-top: 1px solid rgba(201, 164, 92, 0.25);
+      padding-top: 16px;
+    }
+
+    /* 原文全段抽屉 */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(8, 6, 12, 0.72);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s var(--ease);
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      width: min(620px, 92vw);
+      background: #191621;
+      border-left: 1px solid rgba(201, 164, 92, 0.35);
+      box-shadow: -16px 0 48px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(102%);
+      transition: transform 0.42s var(--ease);
+    }
+
+    .drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(201, 164, 92, 0.22);
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 20px;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 26px 36px;
+      font-size: 18px;
+      line-height: 1.9;
+      color: var(--bone);
+      letter-spacing: 0.04em;
+    }
+
+    .drawer-body p {
+      margin: 0 0 18px;
+      text-indent: 2em;
+    }
+
+    .drawer-body .drawer-sec {
+      text-indent: 0;
+      color: var(--gold);
+      font-size: 15px;
+      letter-spacing: 0.14em;
+      margin: 18px 0 8px;
+      border-bottom: 1px dashed rgba(201, 164, 92, 0.25);
+      padding-bottom: 4px;
+    }
+
+    /* 固定页脚：不得盖住按钮，pointer-events:none；窄屏改 static */
+    .site-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      z-index: 20;
+      text-align: center;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: rgba(236, 226, 204, 0.48);
+      pointer-events: none;
+      padding: 0 16px;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 窄屏与手机（360px 宽不出横向卷轴） */
+    @media (max-width: 960px) {
+      html, body {
+        height: auto;
+        min-height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        padding: 10px 12px;
+        background: rgba(20, 18, 26, 0.9);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid rgba(201, 164, 92, 0.16);
+      }
+
+      .brand-tag span:last-child {
+        display: none;
+      }
+
+      .step-track {
+        gap: 10px;
+        padding: 4px 8px;
+      }
+
+      .step-track::before,
+      .step-track-fill {
+        left: 16px;
+        right: 16px;
+      }
+
+      .stage-shell {
+        display: block;
+        height: auto;
+        min-height: calc(100dvh - 108px);
+      }
+
+      .act {
+        display: none;
+        height: auto;
+        padding: 18px 14px 28px;
+        transform: none;
+      }
+
+      .act.is-active {
+        display: flex;
+      }
+
+      .screen-gallery {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .screen-panel {
+        min-height: 150px;
+        max-height: 210px;
+      }
+
+      .act1-grid,
+      .act3-wrap,
+      .act4-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .act1-portrait img,
+      .act3-left img,
+      .act4-portrait img {
+        max-height: 36vh;
+      }
+
+      .sort-board {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .sort-slot {
+        min-height: 76px;
+      }
+
+      .sort-card {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 12px 12px 12px 34px;
+        gap: 8px;
+      }
+
+      .sort-card-title {
+        text-align: left;
+        font-size: 16px;
+      }
+
+      .act2-stage {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .xiaohong-center {
+        order: -1;
+      }
+
+      .xiaohong-center img {
+        max-height: 32vh;
+      }
+
+      .compare-visual img {
+        max-height: 28vh;
+      }
+
+      .quiz-options,
+      .trio-split,
+      .act4-votes {
+        grid-template-columns: 1fr;
+      }
+
+      .flip-card,
+      .flip-inner {
+        min-height: 118px;
+      }
+
+      .site-footer {
+        position: static;
+        padding: 16px 14px 22px;
+        line-height: 1.6;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+      }
+    }
+    /* 飞鑫审稿补：标题与引文不掉孤字；页脚不挡按钮 */
+  h1,h2,h3,p,blockquote{text-wrap:balance}
+  footer{pointer-events:none}
+</style>
+</head>
+<body>
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="lantern-glow lantern-1" id="lantern1"></div>
+    <div class="lantern-glow lantern-2" id="lantern2"></div>
+    <div class="curtain curtain-left" id="curtainL"></div>
+    <div class="curtain curtain-right" id="curtainR"></div>
+    <canvas id="petal-canvas"></canvas>
+    <div class="vignette"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand-tag">
+      <span class="brand-seal">荣</span>
+      <span>荣国府招聘会</span>
+    </div>
+
+    <nav class="step-track" aria-label="幕次切换" id="stepTrack">
+      <span class="step-track-fill" id="stepFill"></span>
+      <button class="step-dot" type="button" data-act="0" aria-label="第0幕 开场"></button>
+      <button class="step-dot" type="button" data-act="1" aria-label="第1幕 贾芸投履历"></button>
+      <button class="step-dot" type="button" data-act="2" aria-label="第2幕 小红面试"></button>
+      <button class="step-dot" type="button" data-act="3" aria-label="第3幕 三道面试题"></button>
+      <button class="step-dot" type="button" data-act="4" aria-label="第4幕 最后一问"></button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="nav-btn" type="button" id="prevActBtn" aria-label="上一幕">←</button>
+      <button class="nav-btn" type="button" id="nextActBtn" aria-label="下一幕">→</button>
+      <button class="nav-btn" type="button" id="resetBtn">重来</button>
+    </div>
+  </header>
+
+  <main class="stage-shell">
+    <!-- 第 0 幕：开场 -->
+    <section class="act is-active" id="act-0" aria-label="第0幕 开场">
+      <div class="act0-wrap">
+        <div class="act0-header">
+          <h1 class="act0-title">荣国府招聘会</h1>
+          <p class="act0-sub">《红楼梦》里的履历与面试</p>
+        </div>
+
+        <div class="screen-gallery" aria-label="人物屏风">
+          <div class="screen-panel" style="--i:0">
+            <img src="img/jiayun-ink.webp" alt="贾芸" class="jiayun-feather">
+            <span class="screen-name">贾芸</span>
+          </div>
+          <div class="screen-panel" style="--i:1">
+            <img src="img/xiaohong-ink.webp" alt="小红">
+            <span class="screen-name">小红</span>
+          </div>
+          <div class="screen-panel" style="--i:2">
+            <img src="img/qiuwen-ink.webp" alt="秋纹">
+            <span class="screen-name">秋纹</span>
+          </div>
+          <div class="screen-panel" style="--i:3">
+            <img src="img/xifeng-ink.webp" alt="王熙凤">
+            <span class="screen-name">王熙凤</span>
+          </div>
+          <div class="screen-panel" style="--i:4">
+            <img src="img/daiyu-ink.webp" alt="林黛玉">
+            <span class="screen-name">林黛玉</span>
+          </div>
+          <div class="screen-panel" style="--i:5">
+            <img src="img/baochai-ink.webp" alt="薛宝钗">
+            <span class="screen-name">薛宝钗</span>
+          </div>
+        </div>
+
+        <div class="act0-footer">
+          <p class="act0-hook">荣国府在招人。没有文凭、没有关系——你只有一张嘴。</p>
+          <div class="hold-wrap">
+            <button class="hold-btn" type="button" id="holdSubmitBtn" aria-describedby="holdHint">
+              <span class="hold-fill" aria-hidden="true"></span>
+              <span class="hold-label">
+                <span class="hold-seal-icon" aria-hidden="true">印</span>
+                <span>投递履历</span>
+              </span>
+              <span class="hold-stamp" aria-hidden="true">准</span>
+            </button>
+            <p class="hold-hint" id="holdHint">按住盖章投递</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 1 幕：投履历 贾芸求差事 -->
+    <section class="act" id="act-1" aria-label="第1幕 贾芸求差事">
+      <div class="act1-grid">
+        <div class="act1-portrait">
+          <img src="img/jiayun-ink.webp" alt="贾芸" class="portrait-img jiayun-feather" id="jiayunPortrait">
+        </div>
+
+        <div class="act1-main">
+          <div class="act-kicker">
+            <h2>贾芸求差事 · 拖动排顺序</h2>
+            <span class="chapter-tag">第二十四回</span>
+          </div>
+
+          <div class="sort-board" id="sortBoard" aria-label="贾芸行动顺序卡片"></div>
+
+          <div class="act1-controls">
+            <button class="btn-primary" type="button" id="checkSortBtn">对照原著</button>
+            <button class="btn-ghost" type="button" id="act1DrawerBtn">原文全段</button>
+          </div>
+
+          <div class="act1-reveal" id="act1Reveal">
+            <div class="quote-stage">
+              <p class="quote-text" id="act1QuoteText"></p>
+              <div class="quote-meta" id="act1QuoteMeta"></div>
+            </div>
+            <div class="quote-nav-row">
+              <p class="takeaway">找对人、先给价值、不急着开口。</p>
+              <button class="btn-ghost" type="button" id="act1NextQuoteBtn">下一句原著 (1/4)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 2 幕：面试 小红的两次机会 -->
+    <section class="act" id="act-2" aria-label="第2幕 小红的两次机会">
+      <div class="act2-wrap">
+        <div class="act-kicker">
+          <h2>小红两次机会 · 哪一次成功？</h2>
+          <span class="chapter-tag">第二十四回 · 第二十七回</span>
+        </div>
+
+        <div class="act2-stage">
+          <div class="compare-col" id="colFail">
+            <div class="compare-top">
+              <span class="compare-label">怡红院替宝玉倒茶</span>
+              <span class="result-stamp stamp-lose">败 · 第 24 回</span>
+            </div>
+            <div class="compare-visual">
+              <img src="img/qiuwen-ink.webp" alt="秋纹">
+            </div>
+            <button class="ripple-vote" type="button" data-vote="fail">
+              <span>投这一边成功</span>
+              <span class="vote-count" id="voteFailCount">0</span>
+            </button>
+            <div class="compare-quote-box">
+              <p>「你也拿镜子照照，配递茶递水不配！」</p>
+            </div>
+          </div>
+
+          <div class="xiaohong-center">
+            <img src="img/xiaohong-ink.webp" alt="小红" id="xiaohongPortrait">
+            <span class="xiaohong-name">小红</span>
+          </div>
+
+          <div class="compare-col" id="colWin">
+            <div class="compare-top">
+              <span class="compare-label">替王熙凤传四五门子话</span>
+              <span class="result-stamp stamp-win">成 · 第 27 回</span>
+            </div>
+            <div class="compare-visual">
+              <img src="img/xifeng-ink.webp" alt="王熙凤">
+            </div>
+            <button class="ripple-vote" type="button" data-vote="win">
+              <span>投这一边成功</span>
+              <span class="vote-count" id="voteWinCount">0</span>
+            </button>
+            <div class="compare-quote-box">
+              <p>「好孩子，难为你说的齐全。」</p>
+              <p class="compare-quote-sub">「说话虽不多，听那口声就简断。」</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="act2-bottom">
+          <p class="takeaway" id="act2Takeaway" style="opacity:0;transition:opacity 0.5s var(--ease);">同样的能力，场合和对象选对了，结果就相反。</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn-primary" type="button" id="revealAct2Btn">揭晓原著</button>
+            <button class="btn-ghost" type="button" id="act2DrawerBtn">原文全段</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 3 幕：三道面试题 -->
+    <section class="act" id="act-3" aria-label="第3幕 三道面试题">
+      <div class="act3-wrap">
+        <div class="act3-left">
+          <img src="img/daiyu-ink.webp" alt="林黛玉" class="portrait-img" id="quizPortrait">
+        </div>
+
+        <div class="act3-right">
+          <div class="quiz-tabs" role="tablist" aria-label="面试题切换" id="quizTabs">
+            <button class="quiz-tab" type="button" role="tab" data-q="0" aria-selected="true">一 · 黛玉改口</button>
+            <button class="quiz-tab" type="button" role="tab" data-q="1" aria-selected="false">二 · 黛玉辞饭</button>
+            <button class="quiz-tab" type="button" role="tab" data-q="2" aria-selected="false">三 · 宝钗点戏</button>
+          </div>
+
+          <p class="quiz-prompt" id="quizPrompt"></p>
+
+          <div class="quiz-options" id="quizOptions"></div>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <button class="btn-primary" type="button" id="revealQuizBtn">翻牌对照原著</button>
+            <button class="btn-ghost" type="button" id="act3DrawerBtn">原文全段</button>
+          </div>
+
+          <div class="quiz-reveal-box" id="quizRevealBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 幕：最后一问 -->
+    <section class="act" id="act-4" aria-label="第4幕 最后一问">
+      <div class="act4-grid">
+        <div class="act4-portrait">
+          <img src="img/baochai-ink.webp" alt="薛宝钗" class="portrait-img" id="act4Portrait">
+        </div>
+
+        <div class="act4-main">
+          <div class="act-kicker">
+            <h2>金钏投井后，宝钗安慰王夫人</h2>
+            <span class="chapter-tag">第三十二回</span>
+          </div>
+
+          <div class="quote-stage">
+            <p class="quote-text">「多半他下去住着，或是在井跟前憨顽，失了脚掉下去的。……纵然有这样大气，也不过是个糊涂人，也不为可惜。」</p>
+          </div>
+
+          <p class="act4-question">这算面试高手，还是另一回事？——会说话的边界在哪里？</p>
+
+          <div class="act4-votes">
+            <button class="ripple-vote" type="button" data-final="a">
+              <span>顺势体贴 · 高手</span>
+              <span class="vote-count" id="finalCountA">0</span>
+            </button>
+            <button class="ripple-vote" type="button" data-final="b">
+              <span>越过底线 · 另一回事</span>
+              <span class="vote-count" id="finalCountB">0</span>
+            </button>
+          </div>
+
+          <div class="vote-bar" aria-hidden="true">
+            <div class="vote-bar-a" id="voteBarA"></div>
+            <div class="vote-bar-b" id="voteBarB"></div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+            <p class="act4-ending">请带着你的答案，翻开第二十四回。</p>
+            <button class="btn-ghost" type="button" id="act4DrawerBtn">原文全段</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    人物像：清 改琦《红楼梦图咏》（公有领域，Wikimedia Commons）· 动效参考 ui-moments（MIT）
+  </footer>
+
+  <!-- 原文全段抽屉 -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <h3 class="drawer-title" id="drawerTitle">原文全段</h3>
+      <button class="nav-btn" type="button" id="closeDrawerBtn" aria-label="关闭抽屉">关闭</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script>
+    (() => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const motionOn = () => !reducedMotion.matches;
+
+      /* ================= 数据定义（所有原文引文逐字复制自 原文/） ================= */
+      const ACT1_STEPS = [
+        {
+          id: 0,
+          title: '先求二叔贾琏',
+          quote: '「前儿倒有一件事情出来，偏生你婶子再三求了我，给了贾芹了。」',
+          meta: '第 24 回 · 打听风向，摸清真正掌权人'
+        },
+        {
+          id: 1,
+          title: '借钱买冰片麝香',
+          quote: '「次日一早起来，洗了脸，便出南门，大香舖里买了冰麝，便往荣国府来。」',
+          meta: '第 24 回 · 先备筹码，投其所需'
+        },
+        {
+          id: 2,
+          title: '送礼凤姐不提差事',
+          quote: '「因此想来想去，只孝顺婶子一个人才合式，方不算遭塌这东西。」',
+          meta: '第 24 回 · 先给价值，沉住气不开口'
+        },
+        {
+          id: 3,
+          title: '次日路遇再开口',
+          quote: '「你们要拣远路儿走，叫我也难说。早告诉我一声儿，有什么不成的，多大点子事，耽误到这会子。」',
+          meta: '第 24 回 · 凤姐主动接话，顺势领差'
+        }
+      ];
+
+      const QUIZ_DATA = [
+        {
+          title: '第 3 回 · 黛玉读书改口',
+          portrait: 'img/daiyu-ink.webp',
+          portraitAlt: '林黛玉',
+          prompt: '贾母刚说完自家姑娘只是认得两个字。宝玉问你读过什么书？',
+          options: [
+            { key: 'A', text: '如实答复，说自己刚念完了四书', correct: false, note: '方才对贾母已这么答，此刻再照说便显得生分炫学。' },
+            { key: 'B', text: '改口谦称没读过书，只上过一年学认得几个字', correct: true, note: '合乎原著：听懂贾母话锋，立刻顺势改口。' },
+            { key: 'C', text: '避开不答，反问表哥平日爱读什么书', correct: false, note: '虽然客气，却没接住贾母方才定下的家风基调。' }
+          ],
+          type: 'quote',
+          quote: '「不曾读，只上了一年学，些须认得几个字。」',
+          meta: '先前答贾母：「只刚念了《四书》。」听到贾母说「不过是认得两个字，不是睁眼的瞎子罢了！」随即改口。',
+          drawerKey: 'act3_q1'
+        },
+        {
+          title: '第 3 回 · 黛玉辞饭',
+          portrait: 'img/daiyu-ink.webp',
+          portraitAlt: '林黛玉',
+          prompt: '大舅母邢夫人苦留吃晚饭，你还要去拜见二舅舅。',
+          options: [
+            { key: 'A', text: '推说舟车劳顿没胃口，改天再登门', correct: false, note: '托辞推拒，容易显得敷衍不亲近。' },
+            { key: 'B', text: '先谢盛情，再提拜见二舅舅恐失礼，约好改日再来', correct: true, note: '合乎原著：三步得体辞谢，邢夫人笑道「这倒是了。」' },
+            { key: 'C', text: '怕驳了大舅母面子，先留下吃过饭再过去', correct: false, note: '顾了大房，却耽误拜见二舅舅与老太太传晚饭。' }
+          ],
+          type: 'trio',
+          trio: [
+            { step: '① 先谢', text: '「舅母爱惜赐饭，原不应辞，」' },
+            { step: '② 给更高的理由', text: '「只是还要过去拜见二舅舅，恐领了赐去不恭，」' },
+            { step: '③ 留台阶', text: '「异日再领，未为不可。望舅母容谅。」' }
+          ],
+          effect: '效果：邢夫人听说，笑道：「这倒是了。」',
+          drawerKey: 'act3_q2'
+        },
+        {
+          title: '第 22 回 · 宝钗点戏点菜',
+          portrait: 'img/baochai-ink.webp',
+          portraitAlt: '薛宝钗',
+          prompt: '贾母替你做生日，问你爱听什么戏、爱吃什么菜？',
+          options: [
+            { key: 'A', text: '坦率说出自己平时最爱的清雅戏目与菜色', correct: false, note: '直率自然，但未照顾到长辈年老喜热闹甜烂的偏好。' },
+            { key: 'B', text: '全照贾母平日爱看的热闹戏、爱吃的甜烂菜来说', correct: true, note: '合乎原著：顺着对方心意作答，贾母更加欢悦。' },
+            { key: 'C', text: '连声推辞，说全凭老太太和长辈们点就是了', correct: false, note: '客气稳妥，却把拿主意的麻烦推回给了主人。' }
+          ],
+          type: 'quote',
+          quote: '「宝钗深知贾母年老人，喜热闹戏文，爱吃甜烂之食，便总依贾母往日素喜者说了出来。」',
+          meta: '效果：「贾母更加欢悦。」',
+          drawerKey: 'act3_q3'
+        }
+      ];
+
+      const DRAWER_TEXTS = {
+        act1: {
+          title: '第二十四回 · 贾芸求差事（原文全段）',
+          sections: [
+            {
+              heading: '问询贾琏',
+              paras: [
+                '且说贾芸进去见了贾琏，因打听可有什么事情。贾琏告诉他：“前儿倒有一件事情出来，偏生你婶子再三求了我，给了贾芹了。他许了我，说明儿园里还有几处要栽花木的地方，等这个工程出来，一定给你就是了。”贾芸听了，半晌说道：“既是这样，我就等着罢。叔叔也不必先在婶子跟前提我今儿来打听的话，到跟前再说也不迟。”'
+              ]
+            },
+            {
+              heading: '买香送礼',
+              paras: [
+                '次日一早起来，洗了脸，便出南门，大香舖里买了冰麝，便往荣国府来。',
+                '贾芸道：“有个原故，只因我有个朋友，家里有几个钱，现开香舖。只因他身上捐着个通判，前儿选了云南不知那一处，连家眷一齐去，把这香舖也不在这里开了。便把帐物攒了一攒，该给人的给人，该贱发的贱发了，象这细贵的货，都分着送与亲朋。他就一共送了我些冰片，麝香。我就和我母亲商量，若要转买，不但卖不出原价来，而且谁家拿这些银子买这个作什么，便是很有钱的大家子，也不过使个几分几钱就挺折腰了，若说送人，也没个人配使这些，倒叫他一文不值半文转卖了。因此我就想起婶子来。往年间我还见婶子大包的银子买这些东西呢，别说今年贵妃宫中，就是这个端阳节下，不用说这些香料自然是比往常加上十倍去的。因此想来想去，只孝顺婶子一个人才合式，方不算遭塌这东西。”一边说，一边将一个锦匣举起来。',
+                '凤姐正是要办端阳的节礼，采买香料药饵的时节，忽见贾芸如此一来，听这一篇话，心下又是得意又是欢喜，便命丰儿：“接过芸哥儿的来，送了家去，交给平儿。”'
+              ]
+            },
+            {
+              heading: '次日领差',
+              paras: [
+                '凤姐冷笑道：“你们要拣远路儿走，叫我也难说。早告诉我一声儿，有什么不成的，多大点子事，耽误到这会子。那园子里还要种花，我只想不出一个人来，你早来不早完了。”贾芸笑道：“既这样，婶子明儿就派我罢。”凤姐半晌道：“这个我看着不大好。等明年正月里烟火灯烛那个大宗儿下来，再派你罢。”贾芸道：“好婶子，先把这个派了我罢。果然这个办的好，再派我那个。”凤姐笑道：“你倒会拉长线儿。罢了，要不是你叔叔说，我不管你的事。我也不过吃了饭就过来，你到午错的时候来领银子，后儿就进去种树。”'
+              ]
+            }
+          ]
+        },
+        act2: {
+          title: '第二十四回 · 第二十七回 · 小红的两次机会（原文全段）',
+          sections: [
+            {
+              heading: '第二十四回 · 怡红院倒茶受辱',
+              paras: [
+                '秋纹听了，兜脸啐了一口，骂道：“没脸的下流东西！正经叫你去催水去，你说有事故，倒叫我们去，你可等着做这个巧宗儿。一里一里的，这不上来了。难道我们倒跟不上你了？你也拿镜子照照，配递茶递水不配！”碧痕道：“明儿我说给他们，凡要茶要水送东送西的事，咱们都别动，只叫他去便是了。”秋纹道：“这么说，不如我们散了，单让他在这屋里呢。”'
+              ]
+            },
+            {
+              heading: '第二十七回 · 替凤姐传话获赞',
+              paras: [
+                '红玉道：“平姐姐说：我们奶奶问这里奶奶好。原是我们二爷不在家，虽然迟了两天，只管请奶奶放心。等五奶奶好些，我们奶奶还会了五奶奶来瞧奶奶呢。五奶奶前儿打发了人来说，舅奶奶带了信来了，问奶奶好，还要和这里的姑奶奶寻两丸延年神验万全丹。若有了，奶奶打发人来，只管送在我们奶奶这里。明儿有人去，就顺路给那边舅奶奶带去的。”',
+                '话未说完，李氏道：“嗳哟哟！这些话我就不懂了。什么‘奶奶’‘爷爷’的一大堆。”凤姐笑道：“怨不得你不懂，这是四五门子的话呢。”说着又向红玉笑道：“好孩子，难为你说的齐全。别象他们扭扭捏捏的蚊子似的。嫂子你不知道，如今除了我随手使的几个丫头老婆之外，我就怕和他们说话。他们必定把一句话拉长了作两三截儿，咬文咬字，拿着腔儿，哼哼唧唧的，急的我冒火，他们那里知道！先时我们平儿也是这么着，我就问着他：难道必定装蚊子哼哼就是美人了？说了几遭才好些儿了。”李宫裁笑道：“都象你泼皮破落户才好。”凤姐又道：“这一个丫头就好。方才两遭，说话虽不多，听那口声就简断。”说着又向红玉笑道：“你明儿伏侍我去罢。我认你作女儿，我一调理你就出息了。”'
+              ]
+            }
+          ]
+        },
+        act3_q1: {
+          title: '第三回 · 黛玉读书改口（原文全段）',
+          sections: [
+            {
+              heading: '答贾母',
+              paras: [
+                '贾母因问黛玉念何书。黛玉道：「只刚念了《四书》。」黛玉又问姊妹们读何书。贾母道：「读的是什么书，不过是认得两个字，不是睁眼的瞎子罢了！」'
+              ]
+            },
+            {
+              heading: '答宝玉',
+              paras: [
+                '宝玉便走近黛玉身边坐下，又细细打量一番，因问：「妹妹可曾读书？」黛玉道：「不曾读，只上了一年学，些须认得几个字。」'
+              ]
+            }
+          ]
+        },
+        act3_q2: {
+          title: '第三回 · 黛玉辞饭（原文全段）',
+          sections: [
+            {
+              heading: '大舅母留饭',
+              paras: [
+                '邢夫人苦留吃过晚饭去，黛玉笑回道：「舅母爱惜赐饭，原不应辞，只是还要过去拜见二舅舅，恐领了赐去不恭，异日再领，未为不可。望舅母容谅。」邢夫人听说，笑道：「这倒是了。」遂令两三个嬷嬷用方才的车好生送了姑娘过去，于是黛玉告辞。'
+              ]
+            }
+          ]
+        },
+        act3_q3: {
+          title: '第二十二回 · 宝钗点戏点菜（原文全段）',
+          sections: [
+            {
+              heading: '贾母问戏问菜',
+              paras: [
+                '到晚间，众人都在贾母前，定昏之余，大家娘儿姊妹等说笑时，贾母因问宝钗爱听何戏，爱吃何物等语。宝钗深知贾母年老人，喜热闹戏文，爱吃甜烂之食，便总依贾母往日素喜者说了出来。贾母更加欢悦。'
+              ]
+            }
+          ]
+        },
+        act4: {
+          title: '第三十二回 · 金钏投井后（原文全段）',
+          sections: [
+            {
+              heading: '宝钗安慰王夫人',
+              paras: [
+                '王夫人道：“原是前儿他把我一件东西弄坏了，我一时生气，打了他几下，撵了他下去。我只说气他两天，还叫他上来，谁知他这么气性大，就投井死了。岂不是我的罪过。”宝钗叹道：“姨娘是慈善人，固然这么想。据我看来，他并不是赌气投井。多半他下去住着，或是在井跟前憨顽，失了脚掉下去的。他在上头拘束惯了，这一出去，自然要到各处去顽顽逛逛，岂有这样大气的理！纵然有这样大气，也不过是个糊涂人，也不为可惜。”王夫人点头叹道：“这话虽然如此说，到底我心不安。”宝钗叹道：“姨娘也不必念念于兹，十分过不去，不过多赏他几两银子发送他，也就尽主仆之情了。”'
+              ]
+            }
+          ]
+        }
+      };
+
+      /* ================= 状态（仅驻留内存，不用 localStorage） ================= */
+      const state = {
+        act: 0,
+        act1Order: [2, 0, 3, 1],
+        act1Revealed: false,
+        act1QuoteIdx: 0,
+        act2Votes: { fail: 0, win: 0 },
+        act2Revealed: false,
+        quizIndex: 0,
+        quizVotes: [
+          [0, 0, 0],
+          [0, 0, 0],
+          [0, 0, 0]
+        ],
+        quizRevealed: [false, false, false],
+        finalVotes: { a: 0, b: 0 }
+      };
+
+      /* ================= 切幕与 Step Track ================= */
+      const acts = Array.from(document.querySelectorAll('.act'));
+      const stepDots = Array.from(document.querySelectorAll('.step-dot'));
+      const stepFill = document.getElementById('stepFill');
+      const prevActBtn = document.getElementById('prevActBtn');
+      const nextActBtn = document.getElementById('nextActBtn');
+
+      function goAct(index) {
+        const next = Math.max(0, Math.min(acts.length - 1, index));
+        state.act = next;
+        acts.forEach((sec, idx) => sec.classList.toggle('is-active', idx === next));
+        stepDots.forEach((dot, idx) => {
+          dot.toggleAttribute('data-on', idx <= next);
+          dot.toggleAttribute('data-current', idx === next);
+        });
+        stepFill.style.setProperty('--progress', (next / (acts.length - 1)).toFixed(3));
+        prevActBtn.disabled = next === 0;
+        nextActBtn.disabled = next === acts.length - 1;
+        if (window.innerWidth <= 960) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      stepDots.forEach(dot => {
+        dot.addEventListener('click', () => goAct(Number(dot.dataset.act)));
+      });
+      prevActBtn.addEventListener('click', () => goAct(state.act - 1));
+      nextActBtn.addEventListener('click', () => goAct(state.act + 1));
+
+      document.addEventListener('keydown', e => {
+        if (drawer.classList.contains('is-open')) {
+          if (e.key === 'Escape') closeDrawer();
+          return;
+        }
+        if (e.key === 'ArrowRight') goAct(state.act + 1);
+        if (e.key === 'ArrowLeft') goAct(state.act - 1);
+      });
+
+      /* ================= 第 0 幕：Hold to Confirm 按住盖章 ================= */
+      {
+        const btn = document.getElementById('holdSubmitBtn');
+        const fill = btn.querySelector('.hold-fill');
+        const label = btn.querySelector('.hold-label');
+        const hint = document.getElementById('holdHint');
+        const HOLD_MS = 820;
+        let rafId = 0;
+        let startTime = 0;
+        let holding = false;
+        let done = false;
+        let trembleAnim = null;
+
+        function setFill(ratio) {
+          fill.style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`;
+        }
+
+        function stopHold(shortTap) {
+          if (!holding) return;
+          holding = false;
+          cancelAnimationFrame(rafId);
+          trembleAnim?.cancel();
+          btn.removeAttribute('data-holding');
+          if (!done) {
+            setFill(0);
+            if (shortTap) {
+              hint.textContent = '请按住不放，直至盖章';
+            }
+          }
+        }
+
+        function completeHold() {
+          done = true;
+          holding = false;
+          cancelAnimationFrame(rafId);
+          trembleAnim?.cancel();
+          btn.removeAttribute('data-holding');
+          btn.setAttribute('data-done', '');
+          hint.textContent = '履历已投递';
+          setTimeout(() => {
+            goAct(1);
+            setTimeout(() => {
+              done = false;
+              btn.removeAttribute('data-done');
+              setFill(0);
+              hint.textContent = '按住盖章投递';
+            }, 600);
+          }, 560);
+        }
+
+        function startHold() {
+          if (done || holding) return;
+          holding = true;
+          startTime = performance.now();
+          btn.setAttribute('data-holding', '');
+          hint.textContent = '盖章中…';
+
+          if (!motionOn()) {
+            setFill(1);
+            completeHold();
+            return;
+          }
+
+          trembleAnim = label.animate(
+            [{ translate: '0 0' }, { translate: '-1px 0' }, { translate: '1px 0' }, { translate: '0 0' }],
+            { duration: 110, iterations: Infinity, delay: HOLD_MS * 0.45 }
+          );
+
+          const tick = now => {
+            if (!holding) return;
+            const p = Math.min(1, (now - startTime) / HOLD_MS);
+            setFill(p);
+            if (p >= 1) {
+              completeHold();
+            } else {
+              rafId = requestAnimationFrame(tick);
+            }
+          };
+          rafId = requestAnimationFrame(tick);
+        }
+
+        btn.addEventListener('pointerdown', e => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          e.preventDefault();
+          try { btn.setPointerCapture(e.pointerId); } catch {}
+          startHold();
+        });
+        btn.addEventListener('pointerup', () => stopHold(performance.now() - startTime < 260));
+        btn.addEventListener('pointercancel', () => stopHold(false));
+        btn.addEventListener('contextmenu', e => e.preventDefault());
+        btn.addEventListener('keydown', e => {
+          if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+            e.preventDefault();
+            startHold();
+          }
+        });
+        btn.addEventListener('keyup', e => {
+          if (e.key === ' ' || e.key === 'Enter') stopHold(performance.now() - startTime < 260);
+        });
+      }
+
+      /* ================= 第 1 幕：贾芸排序（Snap Grid 拖动吸附 + Domino Row 逐张点亮） ================= */
+      const sortBoard = document.getElementById('sortBoard');
+      const checkSortBtn = document.getElementById('checkSortBtn');
+      const act1Reveal = document.getElementById('act1Reveal');
+      const act1QuoteText = document.getElementById('act1QuoteText');
+      const act1QuoteMeta = document.getElementById('act1QuoteMeta');
+      const act1NextQuoteBtn = document.getElementById('act1NextQuoteBtn');
+      const jiayunPortrait = document.getElementById('jiayunPortrait');
+
+      function renderSortBoard() {
+        sortBoard.innerHTML = '';
+        state.act1Order.forEach((stepId, slotIdx) => {
+          const step = ACT1_STEPS.find(s => s.id === stepId);
+          const slot = document.createElement('div');
+          slot.className = 'sort-slot';
+          slot.dataset.slot = String(slotIdx);
+
+          const num = document.createElement('span');
+          num.className = 'slot-num';
+          num.textContent = `0${slotIdx + 1}`;
+          slot.appendChild(num);
+
+          const card = document.createElement('div');
+          card.className = 'sort-card';
+          card.dataset.slot = String(slotIdx);
+          card.dataset.stepId = String(step.id);
+
+          if (state.act1Revealed) {
+            const isCorrectPos = step.id === slotIdx;
+            card.classList.add(isCorrectPos ? 'is-right' : 'is-wrong');
+            if (step.id === state.act1QuoteIdx) card.classList.add('is-active-quote');
+          }
+
+          const title = document.createElement('div');
+          title.className = 'sort-card-title';
+          title.textContent = step.title;
+          card.appendChild(title);
+
+          const badge = document.createElement('div');
+          badge.className = 'sort-card-badge';
+          if (state.act1Revealed) {
+            badge.textContent = `原著第 ${step.id + 1} 步`;
+          } else {
+            badge.textContent = '按住拖动';
+          }
+          card.appendChild(badge);
+
+          if (!state.act1Revealed) {
+            const moves = document.createElement('div');
+            moves.className = 'sort-card-moves';
+            const leftBtn = document.createElement('button');
+            leftBtn.type = 'button';
+            leftBtn.className = 'mini-move';
+            leftBtn.textContent = '←';
+            leftBtn.setAttribute('aria-label', '前移');
+            leftBtn.disabled = slotIdx === 0;
+            leftBtn.addEventListener('pointerdown', e => e.stopPropagation());
+            leftBtn.addEventListener('click', e => {
+              e.stopPropagation();
+              swapOrder(slotIdx, slotIdx - 1);
+            });
+
+            const rightBtn = document.createElement('button');
+            rightBtn.type = 'button';
+            rightBtn.className = 'mini-move';
+            rightBtn.textContent = '→';
+            rightBtn.setAttribute('aria-label', '后移');
+            rightBtn.disabled = slotIdx === state.act1Order.length - 1;
+            rightBtn.addEventListener('pointerdown', e => e.stopPropagation());
+            rightBtn.addEventListener('click', e => {
+              e.stopPropagation();
+              swapOrder(slotIdx, slotIdx + 1);
+            });
+
+            moves.append(leftBtn, rightBtn);
+            card.appendChild(moves);
+            bindCardDrag(card, slotIdx);
+          } else {
+            card.style.cursor = 'pointer';
+            card.addEventListener('click', () => {
+              state.act1QuoteIdx = step.id;
+              updateAct1Quote();
+              renderSortBoard();
+            });
+          }
+
+          slot.appendChild(card);
+          sortBoard.appendChild(slot);
+        });
+      }
+
+      function swapOrder(a, b) {
+        if (a < 0 || b < 0 || a >= state.act1Order.length || b >= state.act1Order.length || a === b) return;
+        const arr = state.act1Order.slice();
+        const tmp = arr[a];
+        arr[a] = arr[b];
+        arr[b] = tmp;
+        state.act1Order = arr;
+        renderSortBoard();
+      }
+
+      function bindCardDrag(card, fromSlot) {
+        let dragging = false;
+        let startX = 0;
+        let startY = 0;
+        let targetSlot = fromSlot;
+
+        card.addEventListener('pointerdown', e => {
+          if (state.act1Revealed) return;
+          if (e.target.closest('button')) return;
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          e.preventDefault();
+          dragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          targetSlot = fromSlot;
+          card.classList.add('is-dragging');
+          try { card.setPointerCapture(e.pointerId); } catch {}
+        });
+
+        card.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          card.style.transform = `translate(${dx}px, ${dy}px) scale(1.04)`;
+
+          const slots = Array.from(sortBoard.querySelectorAll('.sort-slot'));
+          let best = fromSlot;
+          let bestDist = Infinity;
+          slots.forEach((slot, idx) => {
+            const r = slot.getBoundingClientRect();
+            const cx = r.left + r.width / 2;
+            const cy = r.top + r.height / 2;
+            const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = idx;
+            }
+          });
+          targetSlot = best;
+          slots.forEach((slot, idx) => slot.classList.toggle('is-over', idx === targetSlot && idx !== fromSlot));
+        });
+
+        const finish = () => {
+          if (!dragging) return;
+          dragging = false;
+          card.classList.remove('is-dragging');
+          card.style.transform = '';
+          sortBoard.querySelectorAll('.sort-slot').forEach(s => s.classList.remove('is-over'));
+          if (targetSlot !== fromSlot) {
+            swapOrder(fromSlot, targetSlot);
+          }
+        };
+
+        card.addEventListener('pointerup', finish);
+        card.addEventListener('pointercancel', finish);
+      }
+
+      function updateAct1Quote() {
+        const item = ACT1_STEPS[state.act1QuoteIdx];
+        act1QuoteText.textContent = item.quote;
+        act1QuoteMeta.textContent = item.meta;
+        act1NextQuoteBtn.textContent = `下一句原著 (${state.act1QuoteIdx + 1}/4)`;
+      }
+
+      checkSortBtn.addEventListener('click', () => {
+        state.act1Revealed = true;
+        state.act1QuoteIdx = 0;
+        jiayunPortrait.classList.add('zoomed');
+        renderSortBoard();
+        if (motionOn()) {
+          const cards = Array.from(sortBoard.querySelectorAll('.sort-card'));
+          cards.forEach((c, idx) => {
+            c.animate(
+              [{ transform: 'translateY(0) rotate(0deg)' }, { transform: 'translateY(-8px) rotate(-2deg)' }, { transform: 'none' }],
+              { duration: 380, delay: idx * 75, easing: 'cubic-bezier(0.3, 1.45, 0.5, 1)' }
+            );
+          });
+        }
+        updateAct1Quote();
+        act1Reveal.classList.add('is-shown');
+        checkSortBtn.textContent = '已对照原著';
+      });
+
+      act1NextQuoteBtn.addEventListener('click', () => {
+        state.act1QuoteIdx = (state.act1QuoteIdx + 1) % ACT1_STEPS.length;
+        updateAct1Quote();
+        renderSortBoard();
+      });
+
+      /* ================= Ripple Pad 水波扩散通用函数（参考 ref/visual.html） ================= */
+      function spawnRipple(btn, clientX, clientY) {
+        if (!motionOn()) return;
+        const rect = btn.getBoundingClientRect();
+        const x = clientX ? clientX - rect.left : rect.width / 2;
+        const y = clientY ? clientY - rect.top : rect.height / 2;
+        for (let i = 0; i < 2; i++) {
+          const wave = document.createElement('span');
+          wave.className = 'ripple-wave';
+          wave.style.left = `${x}px`;
+          wave.style.top = `${y}px`;
+          wave.style.setProperty('--d', `${Math.max(rect.width, 160)}px`);
+          btn.appendChild(wave);
+          wave.animate(
+            [{ transform: 'scale(0.08)', opacity: 0.85 }, { transform: 'scale(1.15)', opacity: 0 }],
+            { duration: 720, delay: i * 130, easing: 'cubic-bezier(0.2, 0.6, 0.35, 1)', fill: 'backwards' }
+          ).onfinish = () => wave.remove();
+        }
+      }
+
+      /* ================= 第 2 幕：小红两次机会 ================= */
+      const colFail = document.getElementById('colFail');
+      const colWin = document.getElementById('colWin');
+      const voteFailCount = document.getElementById('voteFailCount');
+      const voteWinCount = document.getElementById('voteWinCount');
+      const revealAct2Btn = document.getElementById('revealAct2Btn');
+      const act2Takeaway = document.getElementById('act2Takeaway');
+
+      document.querySelectorAll('#act-2 .ripple-vote').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const side = btn.dataset.vote;
+          state.act2Votes[side] += 1;
+          voteFailCount.textContent = String(state.act2Votes.fail);
+          voteWinCount.textContent = String(state.act2Votes.win);
+          spawnRipple(btn, e.clientX, e.clientY);
+        });
+      });
+
+      revealAct2Btn.addEventListener('click', () => {
+        state.act2Revealed = true;
+        colFail.classList.add('is-revealed', 'is-lose');
+        colWin.classList.add('is-revealed', 'is-win');
+        act2Takeaway.style.opacity = '1';
+        revealAct2Btn.textContent = '已揭晓原著';
+      });
+
+      /* ================= 第 3 幕：三道面试题 ================= */
+      const quizPortrait = document.getElementById('quizPortrait');
+      const quizTabs = Array.from(document.querySelectorAll('#quizTabs .quiz-tab'));
+      const quizPrompt = document.getElementById('quizPrompt');
+      const quizOptions = document.getElementById('quizOptions');
+      const revealQuizBtn = document.getElementById('revealQuizBtn');
+      const quizRevealBox = document.getElementById('quizRevealBox');
+
+      function fireGoldSparks(cardEl) {
+        if (!motionOn()) return;
+        const layer = document.createElement('div');
+        layer.className = 'spark-layer';
+        cardEl.appendChild(layer);
+        const count = 12;
+        for (let i = 0; i < count; i++) {
+          const dot = document.createElement('i');
+          dot.className = 'spark-dot';
+          layer.appendChild(dot);
+          const angle = (i / count) * Math.PI * 2 + 0.15;
+          const dist = i % 2 === 0 ? 78 : 54;
+          dot.animate(
+            [
+              { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+              { transform: `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px) scale(0.15)`, opacity: 0 }
+            ],
+            { duration: 640, delay: 120, easing: 'cubic-bezier(0.15, 0.75, 0.3, 1)' }
+          );
+        }
+        setTimeout(() => layer.remove(), 820);
+      }
+
+      function renderQuiz() {
+        const qIdx = state.quizIndex;
+        const q = QUIZ_DATA[qIdx];
+        const revealed = state.quizRevealed[qIdx];
+
+        quizTabs.forEach((tab, idx) => tab.setAttribute('aria-selected', String(idx === qIdx)));
+        quizPortrait.src = q.portrait;
+        quizPortrait.alt = q.portraitAlt;
+        quizPortrait.classList.toggle('zoomed', revealed);
+        quizPrompt.textContent = q.prompt;
+        revealQuizBtn.textContent = revealed ? '已揭晓原著' : '翻牌对照原著';
+
+        quizOptions.innerHTML = '';
+        q.options.forEach((opt, oIdx) => {
+          const votes = state.quizVotes[qIdx][oIdx];
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'flip-card';
+          if (votes > 0) card.classList.add('has-votes');
+          if (opt.correct) card.classList.add('is-correct');
+          if (revealed) card.classList.add('is-flipped');
+
+          card.innerHTML = `
+            <span class="flip-inner">
+              <span class="flip-face flip-front">
+                <span class="ink-flood" aria-hidden="true"></span>
+                <span class="opt-head">
+                  <span>选项 ${opt.key}</span>
+                  <span class="opt-votes">${votes} 票</span>
+                </span>
+                <span class="opt-body">${opt.text}</span>
+              </span>
+              <span class="flip-face flip-back">
+                <span class="back-tag">${opt.correct ? '★ 原著顺势之答' : '选项 ' + opt.key}</span>
+                <span class="back-note">${opt.note}</span>
+              </span>
+            </span>
+          `;
+
+          card.addEventListener('click', () => {
+            if (state.quizRevealed[qIdx]) return;
+            state.quizVotes[qIdx][oIdx] += 1;
+            renderQuiz();
+          });
+
+          quizOptions.appendChild(card);
+        });
+
+        quizRevealBox.innerHTML = '';
+        quizRevealBox.classList.toggle('is-shown', revealed);
+        if (revealed) {
+          if (q.type === 'trio') {
+            const trioGrid = document.createElement('div');
+            trioGrid.className = 'trio-split';
+            q.trio.forEach(part => {
+              const cell = document.createElement('div');
+              cell.className = 'trio-cell';
+              cell.innerHTML = `<span class="trio-step">${part.step}</span><p class="trio-quote">${part.text}</p>`;
+              trioGrid.appendChild(cell);
+            });
+            const eff = document.createElement('div');
+            eff.className = 'quote-meta';
+            eff.textContent = q.effect;
+            quizRevealBox.append(trioGrid, eff);
+          } else {
+            const box = document.createElement('div');
+            box.className = 'quote-stage';
+            box.innerHTML = `<p class="quote-text">${q.quote}</p><div class="quote-meta">${q.meta}</div>`;
+            quizRevealBox.appendChild(box);
+          }
+        }
+      }
+
+      quizTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.quizIndex = Number(tab.dataset.q);
+          renderQuiz();
+        });
+      });
+
+      revealQuizBtn.addEventListener('click', () => {
+        const qIdx = state.quizIndex;
+        if (state.quizRevealed[qIdx]) return;
+        state.quizRevealed[qIdx] = true;
+        renderQuiz();
+        const correctCard = quizOptions.querySelector('.flip-card.is-correct');
+        if (correctCard) fireGoldSparks(correctCard);
+      });
+
+      /* ================= 第 4 幕：最后一问计票 ================= */
+      const finalCountA = document.getElementById('finalCountA');
+      const finalCountB = document.getElementById('finalCountB');
+      const voteBarA = document.getElementById('voteBarA');
+      const voteBarB = document.getElementById('voteBarB');
+
+      function updateFinalVotes() {
+        const a = state.finalVotes.a;
+        const b = state.finalVotes.b;
+        finalCountA.textContent = String(a);
+        finalCountB.textContent = String(b);
+        const total = a + b;
+        const pctA = total === 0 ? 50 : Math.round((a / total) * 100);
+        voteBarA.style.width = `${pctA}%`;
+        voteBarB.style.width = `${100 - pctA}%`;
+      }
+
+      document.querySelectorAll('#act-4 .ripple-vote').forEach(btn => {
+        btn.addEventListener('click', e => {
+          state.finalVotes[btn.dataset.final] += 1;
+          updateFinalVotes();
+          spawnRipple(btn, e.clientX, e.clientY);
+        });
+      });
+
+      /* ================= 原文全段抽屉 ================= */
+      const drawer = document.getElementById('drawer');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const drawerTitle = document.getElementById('drawerTitle');
+      const drawerBody = document.getElementById('drawerBody');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+      function openDrawer(key) {
+        const data = DRAWER_TEXTS[key];
+        if (!data) return;
+        drawerTitle.textContent = data.title;
+        drawerBody.innerHTML = '';
+        data.sections.forEach(sec => {
+          const h = document.createElement('div');
+          h.className = 'drawer-sec';
+          h.textContent = sec.heading;
+          drawerBody.appendChild(h);
+          sec.paras.forEach(text => {
+            const p = document.createElement('p');
+            p.textContent = text;
+            drawerBody.appendChild(p);
+          });
+        });
+        drawer.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+        drawerBackdrop.classList.add('is-open');
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        drawerBackdrop.classList.remove('is-open');
+      }
+
+      document.getElementById('act1DrawerBtn').addEventListener('click', () => openDrawer('act1'));
+      document.getElementById('act2DrawerBtn').addEventListener('click', () => openDrawer('act2'));
+      document.getElementById('act3DrawerBtn').addEventListener('click', () => openDrawer(QUIZ_DATA[state.quizIndex].drawerKey));
+      document.getElementById('act4DrawerBtn').addEventListener('click', () => openDrawer('act4'));
+      closeDrawerBtn.addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+
+      /* ================= 重来按钮 ================= */
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        closeDrawer();
+        state.act1Order = [2, 0, 3, 1];
+        state.act1Revealed = false;
+        state.act1QuoteIdx = 0;
+        checkSortBtn.textContent = '对照原著';
+        act1Reveal.classList.remove('is-shown');
+        jiayunPortrait.classList.remove('zoomed');
+        renderSortBoard();
+
+        state.act2Votes = { fail: 0, win: 0 };
+        state.act2Revealed = false;
+        voteFailCount.textContent = '0';
+        voteWinCount.textContent = '0';
+        colFail.classList.remove('is-revealed', 'is-lose');
+        colWin.classList.remove('is-revealed', 'is-win');
+        act2Takeaway.style.opacity = '0';
+        revealAct2Btn.textContent = '揭晓原著';
+
+        state.quizIndex = 0;
+        state.quizVotes = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+        state.quizRevealed = [false, false, false];
+        renderQuiz();
+
+        state.finalVotes = { a: 0, b: 0 };
+        updateFinalVotes();
+
+        goAct(0);
+      });
+
+      /* ================= 背景氛围：灯笼微晃、帘幕轻飘、少量落花（requestAnimationFrame） ================= */
+      {
+        const canvas = document.getElementById('petal-canvas');
+        const ctx = canvas.getContext('2d');
+        const lantern1 = document.getElementById('lantern1');
+        const lantern2 = document.getElementById('lantern2');
+        const curtainL = document.getElementById('curtainL');
+        const curtainR = document.getElementById('curtainR');
+
+        let w = 0, h = 0;
+        const petals = Array.from({ length: 16 }, () => ({
+          x: Math.random(),
+          y: Math.random(),
+          r: 3 + Math.random() * 4.5,
+          vx: -0.00012 - Math.random() * 0.00018,
+          vy: 0.00022 + Math.random() * 0.00028,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.015,
+          phase: Math.random() * Math.PI * 2,
+          gold: Math.random() > 0.65
+        }));
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        function animateAmbient(now) {
+          const t = now * 0.001;
+          ctx.clearRect(0, 0, w, h);
+
+          if (motionOn()) {
+            lantern1.style.transform = `translate(${Math.sin(t * 0.45) * 14}px, ${Math.cos(t * 0.35) * 8}px)`;
+            lantern1.style.opacity = String(0.84 + Math.sin(t * 0.9) * 0.14);
+            lantern2.style.transform = `translate(${Math.cos(t * 0.4) * 12}px, ${Math.sin(t * 0.5) * 10}px)`;
+            lantern2.style.opacity = String(0.8 + Math.cos(t * 0.8) * 0.14);
+
+            curtainL.style.transform = `skewX(${Math.sin(t * 0.55) * 1.4}deg)`;
+            curtainR.style.transform = `skewX(${Math.cos(t * 0.5) * 1.4}deg)`;
+
+            for (const p of petals) {
+              p.x += p.vx + Math.sin(t + p.phase) * 0.00014;
+              p.y += p.vy;
+              p.rot += p.vrot;
+              if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); }
+              if (p.x < -0.05) { p.x = 1.05; }
+
+              ctx.save();
+              ctx.translate(p.x * w, p.y * h);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.gold ? 'rgba(201, 164, 92, 0.24)' : 'rgba(184, 50, 42, 0.28)';
+              ctx.beginPath();
+              ctx.ellipse(0, 0, p.r, p.r * 0.52, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+          requestAnimationFrame(animateAmbient);
+        }
+        requestAnimationFrame(animateAmbient);
+      }
+
+      /* 初始化渲染 */
+      renderSortBoard();
+      renderQuiz();
+      updateFinalVotes();
+      goAct(0);
+    })();
+  </script>
+</body>
+</html>
