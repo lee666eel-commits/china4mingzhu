@@ -1,0 +1,4039 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三日十万箭 · 《三国演义》第四十六回跨科模拟</title>
+<style>
+:root {
+  --bg-deep: #0b1216;
+  --bg-mid: #121c22;
+  --bg-panel: rgba(18, 28, 34, 0.78);
+  --bg-panel-solid: #131e25;
+  --fog: #dfe6e8;
+  --bone: #e8dec4;
+  --bone-dim: rgba(232, 222, 196, 0.68);
+  --bone-faint: rgba(232, 222, 196, 0.24);
+  --seal: #b8322a;
+  --seal-glow: rgba(184, 50, 42, 0.45);
+  --gold: #c9a45c;
+  --gold-soft: rgba(201, 164, 92, 0.22);
+  --safe: #4fa88a;
+  --safe-soft: rgba(79, 168, 138, 0.28);
+  --line: rgba(232, 222, 196, 0.18);
+  --line-strong: rgba(232, 222, 196, 0.38);
+  --spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+  --font-sans: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background: var(--bg-deep);
+  color: var(--bone);
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ===== 全局夜江浓雾背景 Canvas ===== */
+#ambientCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ===== 顶部极简导航 ===== */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  z-index: 40;
+  background: linear-gradient(180deg, rgba(11, 18, 22, 0.92), rgba(11, 18, 22, 0.55));
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.brand-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--bone);
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  color: var(--bone-dim);
+  letter-spacing: 0.04em;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.step-btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: rgba(18, 28, 34, 0.55);
+  color: var(--bone-dim);
+  font-size: 0.76rem;
+  padding: 5px 11px;
+  min-height: 32px;
+  border-radius: 2px;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+
+.step-btn:hover:not(:disabled) {
+  border-color: var(--bone);
+  color: var(--bone);
+}
+
+.step-btn.active {
+  background: var(--seal);
+  border-color: var(--seal);
+  color: #fff6ec;
+}
+
+.step-btn.done {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.step-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  appearance: none;
+  background: rgba(18, 28, 34, 0.65);
+  border: 1px solid var(--line);
+  color: var(--bone-dim);
+  font-size: 0.75rem;
+  padding: 5px 11px;
+  min-height: 32px;
+  border-radius: 2px;
+  white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.icon-btn:hover {
+  border-color: var(--bone);
+  color: var(--bone);
+}
+
+.icon-btn.danger {
+  border-color: rgba(184, 50, 42, 0.6);
+  color: #e47a73;
+}
+
+.icon-btn.danger:hover {
+  background: rgba(184, 50, 42, 0.2);
+  color: #fff;
+}
+
+/* ===== 主舞台：一幕一屏 ===== */
+.viewport {
+  position: relative;
+  z-index: 5;
+  width: 100vw;
+  min-height: 100vh;
+}
+
+.stage {
+  display: none;
+  width: 100%;
+  min-height: 100vh;
+  padding: 62px 28px 34px;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.stage.active {
+  display: flex;
+  animation: stageIn 0.38s var(--ease);
+}
+
+@keyframes stageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stage-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.stage-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.stage-kicker {
+  font-size: 0.76rem;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.stage-lead {
+  margin: 0;
+  font-size: clamp(1rem, 1.35vw, 1.35rem);
+  color: var(--bone);
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.stage-badge {
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  color: var(--bone-dim);
+  border: 1px solid var(--line);
+  padding: 3px 10px;
+  background: rgba(18, 28, 34, 0.5);
+}
+
+/* ===== 通用按钮 ===== */
+.btn-gold {
+  appearance: none;
+  background: linear-gradient(180deg, #d4b068, #b0883f);
+  color: #0b1216;
+  border: 1px solid #e0c282;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 11px 28px;
+  min-height: 46px;
+  border-radius: 3px;
+  transition: transform 0.18s var(--spring), filter 0.2s, opacity 0.2s;
+}
+
+.btn-gold:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.btn-gold:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-gold:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+}
+
+.btn-seal {
+  appearance: none;
+  background: var(--seal);
+  color: #fff6ec;
+  border: 1px solid #d4524a;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 11px 26px;
+  min-height: 46px;
+  border-radius: 3px;
+  transition: transform 0.18s var(--spring), background 0.2s;
+}
+
+.btn-seal:hover:not(:disabled) {
+  background: #cc3a31;
+}
+
+.btn-seal:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  appearance: none;
+  background: rgba(18, 28, 34, 0.7);
+  color: var(--bone);
+  border: 1px solid var(--line-strong);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  padding: 10px 20px;
+  min-height: 46px;
+  border-radius: 3px;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: rgba(201, 164, 92, 0.12);
+}
+
+.btn-ghost:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ===== 投影大字引文（≥36px on 1920） ===== */
+.hero-quote {
+  font-size: clamp(24px, 2.35vw, 46px);
+  line-height: 1.42;
+  letter-spacing: 0.05em;
+  color: var(--bone);
+  margin: 0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
+}
+
+.hero-quote-src {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--gold);
+  letter-spacing: 0.14em;
+}
+
+/* =========================================================
+   第 0 关：军令状
+========================================================= */
+.stage-0-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(18px, 3vh, 32px);
+  max-width: 1040px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.s0-title {
+  margin: 0;
+  font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+  letter-spacing: 0.22em;
+  font-weight: 700;
+  color: var(--bone);
+  text-shadow: 0 8px 36px rgba(0, 0, 0, 0.85);
+}
+
+.s0-sub {
+  margin: -10px 0 0;
+  font-size: clamp(0.92rem, 1.2vw, 1.2rem);
+  color: var(--gold);
+  letter-spacing: 0.18em;
+}
+
+.s0-quote-stage {
+  position: relative;
+  min-height: clamp(92px, 14vh, 145px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 28px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(ellipse at center, rgba(18, 28, 34, 0.68), rgba(11, 18, 22, 0.15));
+  width: 100%;
+}
+
+.quote-dots {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.quote-dot {
+  width: 28px;
+  height: 4px;
+  border: 0;
+  padding: 0;
+  background: var(--bone-faint);
+  border-radius: 2px;
+  transition: background 0.25s, width 0.25s;
+}
+
+.quote-dot.active {
+  background: var(--gold);
+  width: 44px;
+}
+
+.s0-brief {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.15vw, 1.15rem);
+  color: var(--bone-dim);
+  letter-spacing: 0.08em;
+}
+
+/* 特效 1：Hold to Confirm（按住盖印，参考 ref/index.html） */
+.hold-seal-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.hold-seal-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 230px;
+  height: 68px;
+  padding: 0;
+  border: 2px solid var(--seal);
+  border-radius: 6px;
+  background: rgba(18, 28, 34, 0.88);
+  color: #f4d8c8;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  box-shadow: 0 0 28px rgba(184, 50, 42, 0.22), inset 0 0 0 1px rgba(232, 222, 196, 0.12);
+  transition: width 0.5s var(--spring), height 0.5s var(--spring), scale 0.24s var(--spring), background 0.3s, box-shadow 0.3s;
+}
+
+.hold-seal-btn[data-holding] {
+  scale: 0.94;
+  box-shadow: 0 0 40px rgba(184, 50, 42, 0.55);
+}
+
+.hold-seal-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(184, 50, 42, 0.85), rgba(184, 50, 42, 0.98));
+  transform-origin: left center;
+  scale: 0 1;
+}
+
+.hold-seal-label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.2s, filter 0.2s;
+}
+
+.hold-seal-stamp {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.22rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #fff6ec;
+  opacity: 0;
+  scale: 1.6;
+  transition: opacity 0.2s, scale 0.35s var(--spring);
+}
+
+.hold-seal-btn[data-done] {
+  width: 112px;
+  height: 112px;
+  background: var(--seal);
+  border-color: #f3b5a8;
+  box-shadow: 0 0 46px rgba(184, 50, 42, 0.75);
+  transform: rotate(-4deg);
+}
+
+.hold-seal-btn[data-done] .hold-seal-label {
+  opacity: 0;
+  filter: blur(4px);
+}
+
+.hold-seal-btn[data-done] .hold-seal-stamp {
+  opacity: 1;
+  scale: 1;
+}
+
+.hold-hint {
+  margin: 0;
+  min-height: 22px;
+  font-size: 0.82rem;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  opacity: 0.82;
+}
+
+/* =========================================================
+   第 1 关：观天（天象图）
+========================================================= */
+.astro-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.8vw, 24px);
+  align-items: stretch;
+  margin: 6px 0 14px;
+  min-height: 0;
+}
+
+.sky-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, rgba(18, 28, 34, 0.82), rgba(11, 18, 22, 0.9));
+  border-radius: 6px;
+  padding: 16px 18px;
+  text-align: left;
+  overflow: hidden;
+  transition: border-color 0.25s, transform 0.28s var(--spring), box-shadow 0.25s;
+}
+
+.sky-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-3px);
+}
+
+.sky-card.selected {
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 0 1px rgba(201, 164, 92, 0.35), 0 14px 36px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, rgba(28, 42, 50, 0.9), rgba(13, 21, 26, 0.95));
+}
+
+.sky-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+
+.sky-day {
+  font-size: clamp(1.2rem, 1.6vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.sky-picked {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: #0b1216;
+  background: var(--gold);
+  padding: 2px 9px;
+  border-radius: 2px;
+  font-weight: 700;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.2s, transform 0.25s var(--spring);
+}
+
+.sky-card.selected .sky-picked {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.sky-visual {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 0;
+  align-content: center;
+}
+
+.meteo-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border: 1px solid rgba(232, 222, 196, 0.1);
+  background: rgba(11, 18, 22, 0.45);
+  border-radius: 4px;
+}
+
+.meteo-cell svg {
+  width: clamp(46px, 4.2vw, 68px);
+  height: clamp(46px, 4.2vw, 68px);
+  overflow: visible;
+}
+
+.meteo-num {
+  font-family: var(--font-mono);
+  font-size: clamp(0.92rem, 1.1vw, 1.1rem);
+  font-weight: 700;
+  color: var(--bone);
+}
+
+.meteo-label {
+  font-size: 0.72rem;
+  color: var(--bone-dim);
+  letter-spacing: 0.1em;
+}
+
+/* 旗帜飘动动画 */
+.flag-strong { transform-origin: 18px 14px; animation: flagWhip 0.65s ease-in-out infinite alternate; }
+.flag-mild { transform-origin: 18px 14px; animation: flagGentle 1.8s ease-in-out infinite alternate; }
+@keyframes flagWhip {
+  from { transform: skewY(-6deg) scaleX(1); }
+  to { transform: skewY(8deg) scaleX(0.92); }
+}
+@keyframes flagGentle {
+  from { transform: skewY(-2deg); }
+  to { transform: skewY(3deg); }
+}
+
+.sky-fog-strip {
+  position: relative;
+  height: 30px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #102029;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+}
+
+.sky-fog-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(223, 230, 232, 0.85), rgba(223, 230, 232, 0.96), rgba(223, 230, 232, 0.82));
+}
+
+.sky-fog-strip span {
+  position: relative;
+  z-index: 2;
+  font-weight: 700;
+}
+
+.astro-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.watch-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.watch-btn {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: rgba(18, 28, 34, 0.75);
+  color: var(--bone);
+  padding: 9px 18px;
+  min-height: 46px;
+  border-radius: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s var(--spring);
+}
+
+.watch-btn:hover {
+  border-color: var(--gold);
+}
+
+.watch-btn.selected {
+  border: 2px solid var(--gold);
+  background: rgba(201, 164, 92, 0.18);
+  color: #fff8ea;
+}
+
+.watch-btn strong {
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+
+.watch-btn small {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--bone-dim);
+}
+
+.astro-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   第 2 关：布阵（全宽古舆图俯视 + 下缘控制栏）
+========================================================= */
+.deploy-map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #0d171d;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deploy-map-stage svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.deploy-fog-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(223, 230, 232, 0.85), rgba(223, 230, 232, 0.45) 55%, rgba(223, 230, 232, 0.72)),
+    linear-gradient(180deg, rgba(223, 230, 232, 0.72), rgba(223, 230, 232, 0.55));
+  transition: opacity 0.4s ease;
+}
+
+.deploy-map-hud {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  flex-wrap: wrap;
+}
+
+.hud-pill {
+  background: rgba(11, 18, 22, 0.78);
+  border: 1px solid var(--line-strong);
+  padding: 4px 12px;
+  border-radius: 3px;
+  font-size: 0.8rem;
+  color: var(--bone);
+  backdrop-filter: blur(4px);
+}
+
+.deploy-controls {
+  margin-top: 12px;
+  padding: 14px 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  backdrop-filter: blur(8px);
+  display: grid;
+  grid-template-columns: 1.6fr auto auto;
+  align-items: center;
+  gap: 24px;
+}
+
+/* 特效 2：Notch Slider（参考 ref/inputs.html，每 10m 一格） */
+.notch-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.notch-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.notch-readout {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.notch-status {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.notch {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.notch-track {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  border-radius: 18px;
+  background: rgba(232, 222, 196, 0.1);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.notch-seen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: repeating-linear-gradient(-45deg, rgba(184, 50, 42, 0.45), rgba(184, 50, 42, 0.45) 6px, rgba(184, 50, 42, 0.18) 6px, rgba(184, 50, 42, 0.18) 12px);
+}
+
+.notch-safe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(79, 168, 138, 0.34);
+  border-left: 2px solid var(--safe);
+  border-right: 2px solid var(--safe);
+}
+
+.notch-ticks {
+  position: absolute;
+  inset: 0 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.notch-ticks i {
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: rgba(232, 222, 196, 0.32);
+}
+
+.notch-ticks i.major {
+  height: 12px;
+  background: rgba(232, 222, 196, 0.55);
+}
+
+.notch-thumb {
+  position: absolute;
+  top: 3px;
+  height: 28px;
+  width: 36px;
+  border-radius: 14px;
+  left: calc(var(--pct, 0.692) * (100% - 42px) + 3px);
+  background: var(--gold);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+  transition: left 0.22s var(--spring), width 0.25s var(--spring), margin-left 0.25s var(--spring), scale 0.2s var(--spring);
+  pointer-events: none;
+}
+
+.notch[data-drag] .notch-thumb {
+  width: 46px;
+  margin-left: -5px;
+  scale: 0.96;
+}
+
+.notch input[type="range"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  z-index: 3;
+  touch-action: pan-y;
+}
+
+/* 特效 3：Rocker Switch（擂鼓开关，参考 ref/gestures.html） */
+.drum-control {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rocker {
+  position: relative;
+  width: 108px;
+  height: 54px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(11, 18, 22, 0.85);
+  perspective: 260px;
+}
+
+.rocker-face {
+  position: absolute;
+  inset: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #1d2b33 50%, #10191f 50%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  transform: rotateY(-13deg);
+  transition: transform 0.45s var(--spring), background 0.3s, box-shadow 0.3s;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.rocker[aria-checked="true"] .rocker-face {
+  transform: rotateY(13deg);
+  background: linear-gradient(90deg, #121c22 50%, var(--seal) 50%);
+  box-shadow: 0 0 20px rgba(184, 50, 42, 0.55);
+}
+
+.rocker-off { color: var(--bone); opacity: 0.9; }
+.rocker-on { color: var(--bone-dim); opacity: 0.55; }
+.rocker[aria-checked="true"] .rocker-off { opacity: 0.45; }
+.rocker[aria-checked="true"] .rocker-on { color: #fff6ec; opacity: 1; }
+
+.drum-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.drum-meta strong {
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+}
+
+.drum-meta span {
+  font-size: 0.74rem;
+  color: var(--bone-dim);
+}
+
+/* =========================================================
+   第 3 关：受箭（物理实时模拟）
+========================================================= */
+.sim-theater {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #091014;
+  display: flex;
+  flex-direction: column;
+}
+
+.sim-top-bar {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: rgba(11, 18, 22, 0.76);
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+}
+
+.sim-top-left, .sim-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sim-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  overflow: hidden;
+}
+
+#simCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 船身侧面剖视 SVG 居中放大 */
+.boat-stage-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+#simFogCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+#simArrowCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 7;
+  pointer-events: none;
+}
+
+/* 大而醒目的倾斜仪（悬浮右上） */
+.inclinometer-card {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 10;
+  width: clamp(168px, 16vw, 228px);
+  padding: 10px 12px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: rgba(11, 18, 22, 0.82);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.inclinometer-card.warn {
+  border-color: var(--seal);
+  background: rgba(64, 16, 14, 0.88);
+  animation: heartPulse 0.85s ease-in-out infinite;
+}
+
+@keyframes heartPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(184, 50, 42, 0.55); transform: scale(1); }
+  35% { box-shadow: 0 0 26px 6px rgba(184, 50, 42, 0.72); transform: scale(1.03); }
+  55% { box-shadow: 0 0 10px 2px rgba(184, 50, 42, 0.4); transform: scale(1); }
+  75% { box-shadow: 0 0 22px 4px rgba(184, 50, 42, 0.6); transform: scale(1.02); }
+}
+
+.inclinometer-card svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.inc-val {
+  font-family: var(--font-mono);
+  font-size: clamp(1.3rem, 1.8vw, 1.75rem);
+  font-weight: 700;
+  color: var(--bone);
+  margin-top: -6px;
+}
+
+.inclinometer-card.warn .inc-val {
+  color: #ff8e86;
+}
+
+.inc-sub {
+  font-size: 0.7rem;
+  color: var(--bone-dim);
+  letter-spacing: 0.06em;
+}
+
+/* 左上状态浮条 */
+.sim-log-pill {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 10;
+  max-width: min(460px, 56%);
+  padding: 8px 14px;
+  border-left: 3px solid var(--gold);
+  background: rgba(11, 18, 22, 0.8);
+  backdrop-filter: blur(4px);
+  font-size: 0.86rem;
+  color: var(--bone);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.sim-log-pill.warn {
+  border-left-color: var(--seal);
+  background: rgba(88, 20, 18, 0.88);
+  color: #fff2ef;
+}
+
+/* 实时安全窗口细条 */
+.sim-window-strip {
+  position: relative;
+  z-index: 10;
+  padding: 6px 16px 8px;
+  background: rgba(11, 18, 22, 0.86);
+  border-top: 1px solid var(--line);
+}
+
+.sim-window-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--bone-dim);
+  font-family: var(--font-mono);
+  margin-bottom: 4px;
+}
+
+.mini-window-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(232, 222, 196, 0.1);
+  overflow: hidden;
+}
+
+.mini-wb-seen {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(184, 50, 42, 0.72);
+}
+
+.mini-wb-safe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(79, 168, 138, 0.55);
+}
+
+.mini-wb-marker {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 4px;
+  background: var(--gold);
+  transform: translateX(-50%);
+}
+
+/* 下缘一排仪表与操作区 */
+.sim-dock {
+  margin-top: 10px;
+  padding: 10px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.dock-metrics {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.8vw, 24px);
+  flex-wrap: wrap;
+}
+
+.dock-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dock-label {
+  font-size: 0.68rem;
+  color: var(--bone-dim);
+  letter-spacing: 0.08em;
+}
+
+.dock-val {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--bone);
+}
+
+.dock-val.warn { color: #ff7f76; }
+.dock-val.ok { color: var(--safe); }
+
+/* 特效 4：Odometer Stepper（累计箭数滚动，参考 ref/index.html） */
+.odo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: clamp(1.35rem, 1.8vw, 1.85rem);
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.odo-wrap.reached {
+  color: var(--safe);
+}
+
+.odo-reel {
+  --line-h: 1.25em;
+  height: var(--line-h);
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+
+.odo-reel[data-zero] {
+  opacity: 0.28;
+}
+
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--line-h);
+  text-align: center;
+  width: 0.66em;
+  transition: transform 0.28s var(--ease);
+}
+
+.odo-comma {
+  opacity: 0.55;
+  padding: 0 1px;
+}
+
+.dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* 特效 5：Swipe to Confirm（掉转船头，参考 ref/gestures.html） */
+.swipe-turn {
+  position: relative;
+  width: 244px;
+  height: 50px;
+  border-radius: 25px;
+  border: 1px solid var(--line-strong);
+  background: rgba(11, 18, 22, 0.88);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.swipe-turn::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: rgba(201, 164, 92, 0.22);
+  transform: scaleX(calc(0.2 + 0.8 * var(--progress, 0)));
+  transform-origin: left;
+}
+
+.swipe-turn-hint {
+  position: absolute;
+  inset: 0 0 0 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.84rem;
+  color: var(--bone);
+  letter-spacing: 0.08em;
+  opacity: calc(1 - var(--progress, 0) * 0.9);
+  pointer-events: none;
+}
+
+.swipe-turn-hint i {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--gold);
+  border-top: 2px solid var(--gold);
+  rotate: 45deg;
+  animation: swipeChevron 1.5s ease-in-out calc(var(--n) * 0.16s) infinite;
+}
+
+@keyframes swipeChevron {
+  0%, 100% { opacity: 0.25; }
+  45% { opacity: 1; }
+}
+
+.swipe-turn-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #0b1216;
+  display: grid;
+  place-items: center;
+  transform: translateX(calc(var(--x, 0) * 1px));
+  cursor: grab;
+  touch-action: pan-y;
+  font-weight: 700;
+  z-index: 2;
+}
+
+.swipe-turn[data-drag] .swipe-turn-knob {
+  cursor: grabbing;
+  scale: 0.95;
+}
+
+.swipe-turn[data-busy] {
+  opacity: 0.72;
+  border-color: var(--seal);
+}
+
+.swipe-turn[data-busy] .swipe-turn-knob {
+  background: var(--seal);
+  color: #fff;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   第 4 关：离场与结算
+========================================================= */
+.retreat-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.retreat-river-svg {
+  width: 100%;
+  max-height: 220px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: rgba(11, 18, 22, 0.76);
+}
+
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.summary-chip {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg-panel);
+  text-align: center;
+}
+
+.summary-chip small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--bone-dim);
+}
+
+.summary-chip strong {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  color: var(--gold);
+}
+
+.retreat-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.retreat-card {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-panel);
+  border-radius: 6px;
+  padding: 22px 24px;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  transition: border-color 0.2s, transform 0.25s var(--spring), background 0.2s;
+}
+
+.retreat-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+  background: rgba(201, 164, 92, 0.12);
+}
+
+.retreat-card.selected {
+  border: 2px solid var(--gold);
+}
+
+.retreat-card-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.retreat-card-arrow {
+  font-size: 1.8rem;
+  color: var(--gold);
+}
+
+.verdict-panel {
+  position: relative;
+  border: 2px solid var(--line-strong);
+  border-radius: 6px;
+  background: rgba(13, 21, 26, 0.92);
+  padding: 24px 28px;
+  overflow: visible;
+}
+
+.verdict-panel.pass {
+  border-color: var(--gold);
+  box-shadow: 0 0 42px rgba(201, 164, 92, 0.22);
+}
+
+.verdict-panel.fail {
+  border-color: var(--seal);
+  box-shadow: 0 0 36px rgba(184, 50, 42, 0.24);
+}
+
+.verdict-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.verdict-head h3 {
+  margin: 0;
+  font-size: clamp(1.3rem, 2vw, 1.85rem);
+  letter-spacing: 0.1em;
+}
+
+.verdict-seal {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  padding: 5px 14px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  transform: rotate(-3deg);
+}
+
+.verdict-panel.fail .verdict-seal {
+  border-color: var(--seal);
+  color: #f07b74;
+}
+
+/* 特效 6：Like Burst 金色碎光（参考 ref/actions.html） */
+.burst-host {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.burst-ring {
+  position: absolute;
+  left: -46px;
+  top: -46px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  opacity: 0;
+}
+
+.burst-spark {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0;
+}
+
+.burst-spark:nth-child(even) {
+  width: 5px;
+  height: 5px;
+  left: -2.5px;
+  top: -2.5px;
+  background: var(--bone);
+}
+
+.check-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.check-list li {
+  display: flex;
+  gap: 10px;
+  font-size: 0.94rem;
+  padding: 7px 12px;
+  background: rgba(232, 222, 196, 0.04);
+  border-radius: 3px;
+}
+
+.check-tag {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.check-tag.ok { color: var(--safe); }
+.check-tag.no { color: #f07b74; }
+
+.verdict-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   第 5 关：揭晓（四幕分签，一次大字亮一句）
+========================================================= */
+.reveal-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reveal-tab {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: rgba(18, 28, 34, 0.72);
+  color: var(--bone-dim);
+  padding: 7px 16px;
+  min-height: 40px;
+  border-radius: 3px;
+  font-size: 0.84rem;
+  letter-spacing: 0.1em;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.reveal-tab.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #0b1216;
+  font-weight: 700;
+}
+
+.reveal-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 0;
+}
+
+.reveal-pane {
+  display: none;
+  width: 100%;
+  animation: stageIn 0.32s var(--ease);
+}
+
+.reveal-pane.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.align-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.align-chip {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: rgba(18, 28, 34, 0.72);
+  color: var(--bone-dim);
+  padding: 8px 16px;
+  min-height: 44px;
+  border-radius: 4px;
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.align-chip.active {
+  border-color: var(--gold);
+  background: rgba(201, 164, 92, 0.2);
+  color: var(--bone);
+  font-weight: 700;
+}
+
+.reveal-quote-card {
+  width: 100%;
+  padding: clamp(22px, 4vh, 44px) clamp(18px, 3vw, 48px);
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  background: radial-gradient(ellipse at center, rgba(18, 28, 34, 0.78), rgba(11, 18, 22, 0.25));
+}
+
+.reveal-note {
+  margin: 0;
+  font-size: clamp(0.96rem, 1.25vw, 1.25rem);
+  color: var(--bone-dim);
+  max-width: 780px;
+}
+
+.final-cue {
+  margin: 4px 0 0;
+  font-size: clamp(1.25rem, 1.8vw, 2rem);
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.14em;
+}
+
+.reveal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   浮层抽屉：辐射雾小识 & 老师看：模型说明
+========================================================= */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(5, 9, 12, 0.72);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.drawer-backdrop.open {
+  display: flex;
+}
+
+.drawer-sheet {
+  width: min(920px, 100vw);
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--line-strong);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  padding: 22px 26px 28px;
+  color: var(--bone);
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.65);
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+.drawer-head h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+
+.drawer-body {
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: var(--bone-dim);
+}
+
+.drawer-body strong {
+  color: var(--bone);
+}
+
+.drawer-body ul {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+}
+
+.drawer-body li {
+  margin-bottom: 7px;
+}
+
+/* ===== 页脚固定一行 ===== */
+.footer-bar {
+  pointer-events: none; /* 飞鑫审稿补：页脚不挡按钮 */
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  z-index: 30;
+  background: rgba(11, 18, 22, 0.84);
+  border-top: 1px solid rgba(232, 222, 196, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  color: rgba(232, 222, 196, 0.56);
+  letter-spacing: 0.06em;
+  padding: 0 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== 响应式：手机 360px 适配 ===== */
+@media (max-width: 980px) {
+  .brand-sub { display: none; }
+  .astro-grid { grid-template-columns: 1fr; }
+  .deploy-controls { grid-template-columns: 1fr; gap: 14px; }
+  .summary-strip { grid-template-columns: repeat(2, 1fr); }
+  .retreat-choices { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  html, body { font-size: 15px; }
+  .topbar { padding: 0 10px; height: 48px; }
+  .stepper { gap: 3px; }
+  .step-btn { padding: 4px 6px; font-size: 0.68rem; }
+  .icon-btn { padding: 4px 7px; font-size: 0.68rem; }
+  .stage { padding: 56px 12px 36px; }
+  .inclinometer-card { width: 132px; top: 8px; right: 8px; padding: 6px 8px; }
+  .sim-log-pill { top: 8px; left: 8px; max-width: 56%; font-size: 0.74rem; padding: 6px 8px; }
+  .swipe-turn { width: 100%; max-width: 260px; }
+  .dock-actions { width: 100%; justify-content: space-between; }
+  .btn-gold, .btn-seal, .btn-ghost { min-height: 44px; padding: 10px 16px; }
+  .footer-bar { font-size: 0.62rem; position: static; height: auto; padding: 6px 12px; } /* 飞鑫审稿补：窄屏固定页脚盖住「收船离场」钮 */
+}
+
+/* ===== 减少动态效果 ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-title">三日十万箭</span>
+    <span class="brand-sub">《三国演义》第四十六回</span>
+  </div>
+  <nav class="stepper" aria-label="关卡切换">
+    <button class="step-btn active" data-step="0" type="button">〇 军令</button>
+    <button class="step-btn" data-step="1" type="button">一 观天</button>
+    <button class="step-btn" data-step="2" type="button" disabled>二 布阵</button>
+    <button class="step-btn" data-step="3" type="button" disabled>三 受箭</button>
+    <button class="step-btn" data-step="4" type="button" disabled>四 离场</button>
+    <button class="step-btn" data-step="5" type="button" id="navRevealBtn" disabled>揭晓</button>
+  </nav>
+  <div class="topbar-actions">
+    <button class="icon-btn" id="btnMute" type="button" aria-pressed="false" title="鼓声与音效开关">声：开</button>
+    <button class="icon-btn" id="btnOpenModel" type="button">老师看</button>
+    <button class="icon-btn danger" id="btnReset" type="button">重来</button>
+  </div>
+</header>
+
+<main class="viewport" id="viewport">
+
+  <!-- ================= 第 0 关：军令状 ================= -->
+  <section class="stage active" id="stage-0" aria-label="第 0 关 军令状">
+    <div class="stage-0-center">
+      <div>
+        <h1 class="s0-title">三日十万箭</h1>
+        <p class="s0-sub">《三国演义》第四十六回　用奇谋孔明借箭</p>
+      </div>
+
+      <div class="s0-quote-stage">
+        <p class="hero-quote" id="s0QuoteText">「只消三日，便可拜纳十万枝箭。」</p>
+        <div class="hero-quote-src">——《三国演义》第四十六回</div>
+        <div class="quote-dots" role="tablist" aria-label="切换引文">
+          <button class="quote-dot active" type="button" data-q="0" aria-label="引文一"></button>
+          <button class="quote-dot" type="button" data-q="1" aria-label="引文二"></button>
+        </div>
+      </div>
+
+      <p class="s0-brief">周瑜限十日造十万箭。按住盖印，立三日军令状。</p>
+
+      <div class="hold-seal-wrap">
+        <button class="hold-seal-btn" id="btnHoldSeal" type="button" aria-describedby="holdSealHint">
+          <span class="hold-seal-fill" aria-hidden="true"></span>
+          <span class="hold-seal-label">按住盖印 · 立状</span>
+          <span class="hold-seal-stamp" aria-hidden="true">军令状</span>
+        </button>
+        <p class="hold-hint" id="holdSealHint">长按或按住空格键盖印</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 第 1 关：观天 ================= -->
+  <section class="stage" id="stage-1" aria-label="第 1 关 观天">
+    <div class="stage-top">
+      <div class="stage-title-wrap">
+        <span class="stage-kicker">第 1 关 · 观天</span>
+        <p class="stage-lead">观三日天象，定出船日与时辰。</p>
+      </div>
+      <span class="stage-badge">天文 ／ 气象</span>
+    </div>
+
+    <div class="astro-grid" id="dayCards">
+      <!-- 第一日 -->
+      <button type="button" class="sky-card" data-day="1">
+        <div class="sky-card-head">
+          <span class="sky-day">第一日</span>
+          <span class="sky-picked">已选</span>
+        </div>
+        <div class="sky-visual">
+          <div class="meteo-cell">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <line x1="16" y1="10" x2="16" y2="54" stroke="#e8dec4" stroke-width="2.5" stroke-linecap="round"/>
+              <path class="flag-strong" d="M18,14 Q36,8 52,16 Q38,24 50,30 Q34,34 18,28 Z" fill="#b8322a" stroke="#e8dec4" stroke-width="1.2"/>
+              <path d="M26,44 Q38,40 50,44" stroke="#dfe6e8" stroke-width="1.5" fill="none" opacity="0.6"/>
+            </svg>
+            <span class="meteo-num">北风 4级</span>
+            <span class="meteo-label">风力</span>
+          </div>
+          <div class="meteo-cell">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M32,10 C32,10 16,29 16,40 A16,16 0 0,0 48,40 C48,29 32,10 32,10 Z" fill="none" stroke="#e8dec4" stroke-width="2"/>
+              <clipPath id="dropClip1"><path d="M32,10 C32,10 16,29 16,40 A16,16 0 0,0 48,40 C48,29 32,10 32,10 Z"/></clipPath>
+              <rect x="12" y="34" width="40" height="24" fill="#4fa88a" opacity="0.65" clip-path="url(#dropClip1)"/>
+            </svg>
+            <span class="meteo-num">55%</span>
+            <span class="meteo-label">湿度</span>
+          </div>
+          <div class="meteo-cell">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="44" cy="22" r="7" fill="#c9a45c" opacity="0.8"/>
+              <path d="M16,44 H44 A9,9 0 0,0 44,26 A12,12 0 0,0 21,28 A8,8 0 0,0 16,44 Z" fill="#8b9aa0" opacity="0.82"/>
+            </svg>
+            <span class="meteo-num">多云</span>
+            <span class="meteo-label">云量</span>
+          </div>
+          <div class="meteo-cell">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="27" y="10" width="10" height="32" rx="5" fill="none" stroke="#e8dec4" stroke-width="2"/>
+              <circle cx="32" cy="46" r="8" fill="#c9a45c"/>
+              <rect x="30" y="28" width="4" height="16" fill="#c9a45c"/>
+              <line x1="42" y1="26" x2="48" y2="26" stroke="#e8dec4" stroke-width="1.5"/>
+              <line x1="42" y1="34" x2="48" y2="34" stroke="#e8dec4" stroke-width="1.5"/>
+            </svg>
+            <span class="meteo-num">温差小</span>
+            <span class="meteo-label">昼夜温差</span>
+          </div>
+        </div>
+        <div class="sky-fog-strip">
+          <div class="sky-fog-veil" style="opacity:0.06;"></div>
+          <span style="color:#e8dec4;">江面清朗</span>
+        </div>
+      </button>
+
+      <!-- 第二日 -->
+      <button type="button" class="sky-card" data-day="2">
+        <div class="sky-card-head">
+          <span class="sky-day">第二日</span>
+          <span class="sky-picked">已选</span>
+        </div>
+        <div class="sky-visual">
+          <div class="meteo-cell">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <line x1="16" y1="10" x2="16" y2="54" stroke="#e8dec4" stroke-width="2.5" stroke-linecap="round"/>
+              <path class="flag-mild" d="M18,14 Q30,14 40,22 Q30,27 18,30 Z" fill="#c9a45c" stroke="#e8dec4" stroke-width="1.2"/>
+            </svg>
+            <span class="meteo-num">微风 2级</span>
+            <span class="meteo-label">风力</span>
+          </div>
+          <div class="meteo-cell">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M32,10 C32,10 16,29 16,40 A16,16 0 0,0 48,40 C48,29 32,10 32,10 Z" fill="none" stroke="#e8dec4" stroke-width="2"/>
+              <clipPath id="dropClip2"><path d="M32,10 C32,10 16,29 16,40 A16,16 0 0,0 48,40 C48,29 32,10 32,10 Z"/></clipPath>
+              <rect x="12" y="25" width="40" height="33" fill="#4fa88a" opacity="0.78" clip-path="url(#dropClip2)"/>
+            </svg>
+            <span class="meteo-num">75%</span>
+            <span class="meteo-label">湿度</span>
+          </div>
+          <div class="meteo-cell">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M12,38 H46 A10,10 0 0,0 46,18 A13,13 0 0,0 20,20 A9,9 0 0,0 12,38 Z" fill="#6f7e85"/>
+              <path d="M18,48 H52 A8,8 0 0,0 52,32 A11,11 0 0,0 28,34 A7,7 0 0,0 18,48 Z" fill="#9fb0b7" opacity="0.9"/>
+            </svg>
+            <span class="meteo-num">满云</span>
+            <span class="meteo-label">云量</span>
+          </div>
+          <div class="meteo-cell">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="27" y="10" width="10" height="32" rx="5" fill="none" stroke="#e8dec4" stroke-width="2"/>
+              <circle cx="32" cy="46" r="8" fill="#c9a45c"/>
+              <rect x="30" y="23" width="4" height="21" fill="#c9a45c"/>
+              <line x1="42" y1="22" x2="48" y2="22" stroke="#e8dec4" stroke-width="1.5"/>
+              <line x1="42" y1="34" x2="48" y2="34" stroke="#e8dec4" stroke-width="1.5"/>
+            </svg>
+            <span class="meteo-num">温差较小</span>
+            <span class="meteo-label">昼夜温差</span>
+          </div>
+        </div>
+        <div class="sky-fog-strip">
+          <div class="sky-fog-veil" style="opacity:0.42;"></div>
+          <span style="color:#0b1216;">江面轻烟</span>
+        </div>
+      </button>
+
+      <!-- 第三日 -->
+      <button type="button" class="sky-card" data-day="3">
+        <div class="sky-card-head">
+          <span class="sky-day">第三日</span>
+          <span class="sky-picked">已选</span>
+        </div>
+        <div class="sky-visual">
+          <div class="meteo-cell">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <line x1="22" y1="10" x2="22" y2="54" stroke="#e8dec4" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M24,14 L29,38 L24,35 Z" fill="#c9a45c" stroke="#e8dec4" stroke-width="1.2"/>
+            </svg>
+            <span class="meteo-num">静风 0级</span>
+            <span class="meteo-label">风力</span>
+          </div>
+          <div class="meteo-cell">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M32,10 C32,10 16,29 16,40 A16,16 0 0,0 48,40 C48,29 32,10 32,10 Z" fill="none" stroke="#e8dec4" stroke-width="2"/>
+              <clipPath id="dropClip3"><path d="M32,10 C32,10 16,29 16,40 A16,16 0 0,0 48,40 C48,29 32,10 32,10 Z"/></clipPath>
+              <rect x="12" y="15" width="40" height="43" fill="#4fa88a" opacity="0.95" clip-path="url(#dropClip3)"/>
+            </svg>
+            <span class="meteo-num">92%</span>
+            <span class="meteo-label">湿度</span>
+          </div>
+          <div class="meteo-cell">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M36,16 A14,14 0 1,0 48,38 A11,11 0 1,1 36,16 Z" fill="#e8dec4"/>
+              <circle cx="46" cy="18" r="2" fill="#c9a45c"/>
+              <circle cx="20" cy="20" r="1.5" fill="#c9a45c"/>
+              <circle cx="48" cy="46" r="1.5" fill="#c9a45c"/>
+            </svg>
+            <span class="meteo-num">晴朗无云</span>
+            <span class="meteo-label">云量</span>
+          </div>
+          <div class="meteo-cell">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="27" y="10" width="10" height="32" rx="5" fill="none" stroke="#e8dec4" stroke-width="2"/>
+              <circle cx="32" cy="46" r="8" fill="#b8322a"/>
+              <rect x="30" y="14" width="4" height="30" fill="#b8322a"/>
+              <line x1="42" y1="14" x2="50" y2="14" stroke="#b8322a" stroke-width="2"/>
+              <line x1="42" y1="38" x2="50" y2="38" stroke="#4fa88a" stroke-width="2"/>
+            </svg>
+            <span class="meteo-num">温差大</span>
+            <span class="meteo-label">昼夜温差</span>
+          </div>
+        </div>
+        <div class="sky-fog-strip">
+          <div class="sky-fog-veil" style="opacity:0.88;"></div>
+          <span style="color:#0b1216;">水汽凝滞</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="astro-bottom">
+      <div class="watch-group" id="timeCards" role="group" aria-label="出发时辰">
+        <button type="button" class="watch-btn" data-watch="3"><strong>三更</strong><small>02:00 到</small></button>
+        <button type="button" class="watch-btn" data-watch="4"><strong>四更</strong><small>04:00 到</small></button>
+        <button type="button" class="watch-btn" data-watch="5"><strong>五更</strong><small>06:00 到</small></button>
+      </div>
+      <div class="astro-right">
+        <button type="button" class="btn-ghost" id="btnFogTip">辐射雾小识</button>
+        <button type="button" class="btn-gold" id="btnToDeploy" disabled>定下天时，前往布阵 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 第 2 关：布阵 ================= -->
+  <section class="stage" id="stage-2" aria-label="第 2 关 布阵">
+    <div class="stage-top">
+      <div class="stage-title-wrap">
+        <span class="stage-kicker">第 2 关 · 布阵</span>
+        <p class="stage-lead">调船距与擂鼓，落入亮带方可借箭。</p>
+      </div>
+      <span class="stage-badge">数学 ／ 地理</span>
+    </div>
+
+    <div class="deploy-map-stage">
+      <div class="deploy-map-hud">
+        <span class="hud-pill" id="deploySummary">--</span>
+        <span class="hud-pill" id="deployWindowHud" style="color:var(--gold);">亮带：V &lt; d &lt; 150m</span>
+      </div>
+
+      <svg id="deployMap" viewBox="0 0 1120 440" preserveAspectRatio="xMidYMid slice" role="img" aria-label="长江古舆图俯视">
+        <defs>
+          <radialGradient id="torchGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#c9a45c" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#c9a45c" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="riverGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#102029"/>
+            <stop offset="50%" stop-color="#0c1820"/>
+            <stop offset="100%" stop-color="#0a1319"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 江面 -->
+        <rect x="0" y="0" width="1120" height="440" fill="url(#riverGrad)"/>
+
+        <!-- 北岸陆地与曹营水寨 -->
+        <path d="M0,0 L1120,0 L1120,76 Q860,92 560,78 T0,84 Z" fill="#182328" stroke="#4f5e64" stroke-width="1.6"/>
+        <g id="caoCampMap">
+          <rect x="390" y="20" width="340" height="44" fill="#121c22" stroke="#c9a45c" stroke-width="1.5"/>
+          <!-- 朱砂旗与暗金火把 -->
+          <circle cx="420" cy="42" r="14" fill="url(#torchGlow)"/>
+          <circle cx="700" cy="42" r="14" fill="url(#torchGlow)"/>
+          <polygon points="415,24 432,30 415,36" fill="#b8322a"/>
+          <polygon points="695,24 712,30 695,36" fill="#b8322a"/>
+          <text x="560" y="48" text-anchor="middle" font-size="18" font-weight="700" fill="#e8dec4" font-family="serif" letter-spacing="4">北岸 · 曹操水寨</text>
+        </g>
+
+        <!-- 安全窗口亮带（V < d < R） -->
+        <rect id="mapSafeBand" x="0" y="108" width="1120" height="120" fill="rgba(79, 168, 138, 0.16)"/>
+
+        <!-- 能见度雾墙（红警区 V） -->
+        <rect id="mapVisZone" x="0" y="78" width="1120" height="30" fill="rgba(184, 50, 42, 0.22)"/>
+        <line id="mapVisLine" x1="30" y1="108" x2="1090" y2="108" stroke="#b8322a" stroke-width="2" stroke-dasharray="6 5"/>
+        <text id="mapVisText" x="42" y="101" font-size="14" fill="#ff948d" font-family="monospace">雾墙 V = 30m</text>
+
+        <!-- 射程弧线（R = 150m） -->
+        <path id="mapRangeArc" d="M 110,165 Q 560,295 1010,165" fill="none" stroke="#c9a45c" stroke-width="2" stroke-dasharray="9 6" opacity="0.88"/>
+        <text x="1000" y="155" text-anchor="end" font-size="14" fill="#c9a45c" font-family="monospace">射程弧 R = 150m</text>
+
+        <!-- 水流纹路（西 → 东） -->
+        <g stroke="#4f6c75" stroke-width="1.2" fill="none" opacity="0.4">
+          <path d="M70,210 q35,-7 70,0 t70,0"/>
+          <path d="M840,240 q35,-7 70,0 t70,0"/>
+          <path d="M180,330 q40,-7 80,0 t80,0"/>
+          <path d="M680,320 q40,-7 80,0 t80,0"/>
+        </g>
+        <g stroke="#4fa88a" stroke-width="1.8" fill="none" opacity="0.8">
+          <line x1="70" y1="352" x2="210" y2="352"/>
+          <polyline points="198,345 210,352 198,359"/>
+        </g>
+        <text x="70" y="340" font-size="14" fill="#9bc7b8" font-family="serif" letter-spacing="2">长江流向：西 → 东</text>
+
+        <!-- 距离标尺线 -->
+        <line id="mapDistLine" x1="560" y1="78" x2="560" y2="290" stroke="#e8dec4" stroke-width="1.4" stroke-dasharray="4 4"/>
+        <text id="mapDistLabel" x="572" y="190" font-size="15" font-weight="700" fill="#e8dec4" font-family="monospace">d = 220m</text>
+
+        <!-- 二十只船长索相连 -->
+        <g id="mapFleetGroup" transform="translate(0, 290)">
+          <line x1="250" y1="0" x2="870" y2="0" stroke="#c9a45c" stroke-width="1.6" opacity="0.85"/>
+          <g id="mapFleetBoats"></g>
+          <g id="drumRipples" opacity="0">
+            <ellipse cx="560" cy="0" rx="180" ry="26" fill="none" stroke="#b8322a" stroke-width="1.8" stroke-dasharray="6 4"/>
+            <ellipse cx="560" cy="0" rx="260" ry="38" fill="none" stroke="#c9a45c" stroke-width="1.2" opacity="0.6"/>
+          </g>
+          <text x="560" y="26" text-anchor="middle" font-size="14" fill="#e8dec4" font-family="serif" letter-spacing="2">二十只船 · 长索相连（头西尾东）</text>
+        </g>
+
+        <!-- 南岸江东 -->
+        <path d="M0,392 Q280,378 560,394 T1120,388 L1120,440 L0,440 Z" fill="#182328" stroke="#4f5e64" stroke-width="1.6"/>
+        <text x="560" y="424" text-anchor="middle" font-size="16" fill="#9aa8ad" font-family="serif" letter-spacing="5">南岸 · 江东</text>
+
+        <!-- 古舆图方位罗盘 -->
+        <g transform="translate(1050, 56)" font-family="serif" font-size="12" fill="#c9a45c">
+          <circle cx="0" cy="0" r="24" fill="rgba(11,18,22,0.7)" stroke="#c9a45c" stroke-width="1"/>
+          <line x1="0" y1="-19" x2="0" y2="19" stroke="#c9a45c" stroke-width="1"/>
+          <line x1="-19" y1="0" x2="19" y2="0" stroke="#c9a45c" stroke-width="1"/>
+          <text x="0" y="-28" text-anchor="middle" font-weight="700">北</text>
+          <text x="0" y="36" text-anchor="middle">南</text>
+          <text x="-30" y="4" text-anchor="end">西</text>
+          <text x="30" y="4" text-anchor="start">东</text>
+        </g>
+      </svg>
+
+      <div class="deploy-fog-veil" id="deployFogVeil"></div>
+    </div>
+
+    <div class="deploy-controls">
+      <!-- 距离滑杆（Notch Slider） -->
+      <div class="notch-box">
+        <div class="notch-head">
+          <span class="notch-title">距曹寨距离 d</span>
+          <span class="notch-status" id="deployStatusTag">--</span>
+          <span class="notch-readout" id="distValText">220 m</span>
+        </div>
+        <div class="notch" id="distNotch" style="--pct:0.692">
+          <input type="range" id="distSlider" min="40" max="300" step="10" value="220" aria-label="距曹寨距离（米）">
+          <div class="notch-track" aria-hidden="true">
+            <div class="notch-seen" id="deployWbSeen"></div>
+            <div class="notch-safe" id="deployWbSafe"></div>
+            <div class="notch-ticks" id="notchTicks"></div>
+            <span class="notch-thumb"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 擂鼓开关（Rocker Switch） -->
+      <div class="drum-control">
+        <button type="button" class="rocker" id="drumRocker" role="switch" aria-checked="false" aria-label="擂鼓呐喊开关">
+          <span class="rocker-face" aria-hidden="true">
+            <span class="rocker-off">静</span>
+            <span class="rocker-on">鼓</span>
+          </span>
+        </button>
+        <div class="drum-meta">
+          <strong id="drumStatusText">静默潜伏</strong>
+          <span>拨动擂鼓</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-gold" id="btnStartSim">进发受箭 →</button>
+    </div>
+  </section>
+
+  <!-- ================= 第 3 关：受箭即时模拟 ================= -->
+  <section class="stage" id="stage-3" aria-label="第 3 关 受箭">
+    <div class="sim-theater" id="simTheater">
+      <div class="sim-top-bar">
+        <div class="sim-top-left">
+          <span class="stage-kicker">第 3 关 · 受箭</span>
+          <span id="simHeaderInfo">--</span>
+          <span id="simOrientationBadge" style="color:var(--gold); font-weight:700;">头西尾东（左舷迎箭）</span>
+        </div>
+        <div class="sim-top-right">
+          <button type="button" class="icon-btn" id="btnPause">暂停</button>
+          <button type="button" class="icon-btn" id="btnSpeed">速度 ×1</button>
+        </div>
+      </div>
+
+      <div class="sim-canvas-wrap" id="simCanvasWrap">
+        <canvas id="simCanvas" aria-hidden="true"></canvas>
+
+        <!-- 放大版单船侧面剖视（占画面下半部中央） -->
+        <svg class="boat-stage-svg" id="simBoatSvg" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="单船侧面剖视">
+          <g id="boatPivot" transform="translate(560, 355) rotate(0)">
+            <g id="boatFlipGroup">
+              <!-- 船体暗木横剖面 -->
+              <path d="M-210,-16 L210,-16 L160,62 Q0,84 -160,62 Z" fill="#3a2c20" stroke="#e8dec4" stroke-width="2.4"/>
+              <path d="M-198,6 L198,6" stroke="#8a7254" stroke-width="1.6"/>
+              <path d="M-175,32 L175,32" stroke="#5e4b36" stroke-width="1.2"/>
+              <!-- 青布幔棚 -->
+              <path d="M-86,-16 L-74,-104 Q0,-126 74,-104 L86,-16 Z" fill="#1e3842" stroke="#e8dec4" stroke-width="2"/>
+              <text x="0" y="-56" text-anchor="middle" font-size="16" fill="#e8dec4" font-family="serif" letter-spacing="3">青布为幔</text>
+
+              <!-- 左舷草人 -->
+              <g id="strawLeft" transform="translate(-142, -16)">
+                <rect x="-36" y="-92" width="72" height="92" rx="14" fill="#9e824c" stroke="#e8dec4" stroke-width="2"/>
+                <line x1="-34" y1="-60" x2="34" y2="-60" stroke="#594624" stroke-width="1.8"/>
+                <line x1="-34" y1="-30" x2="34" y2="-30" stroke="#594624" stroke-width="1.8"/>
+                <circle cx="0" cy="-112" r="18" fill="#9e824c" stroke="#e8dec4" stroke-width="2"/>
+                <g id="stuckArrowsLeft"></g>
+              </g>
+
+              <!-- 右舷草人 -->
+              <g id="strawRight" transform="translate(142, -16)">
+                <rect x="-36" y="-92" width="72" height="92" rx="14" fill="#9e824c" stroke="#e8dec4" stroke-width="2"/>
+                <line x1="-34" y1="-60" x2="34" y2="-60" stroke="#594624" stroke-width="1.8"/>
+                <line x1="-34" y1="-30" x2="34" y2="-30" stroke="#594624" stroke-width="1.8"/>
+                <circle cx="0" cy="-112" r="18" fill="#9e824c" stroke="#e8dec4" stroke-width="2"/>
+                <g id="stuckArrowsRight"></g>
+              </g>
+
+              <!-- 船舷侧标 -->
+              <text id="leftSideTag" x="-142" y="34" text-anchor="middle" font-size="15" fill="#e8dec4" font-family="serif">左舷（迎箭）</text>
+              <text id="rightSideTag" x="142" y="34" text-anchor="middle" font-size="15" fill="#9aa8ad" font-family="serif">右舷（背箭）</text>
+
+              <!-- 稳心吃水点 -->
+              <circle cx="0" cy="22" r="5" fill="#c9a45c" stroke="#0b1216" stroke-width="1.5"/>
+            </g>
+          </g>
+        </svg>
+
+        <!-- 动态多层浓雾层（与 V 连动） -->
+        <canvas id="simFogCanvas" aria-hidden="true"></canvas>
+        <!-- 箭雨层 -->
+        <canvas id="simArrowCanvas" aria-hidden="true"></canvas>
+
+        <!-- 左上实时战况浮条 -->
+        <div class="sim-log-pill" id="simBanner">
+          <span id="simLogText">船队抵近北岸，待命受箭……</span>
+        </div>
+
+        <!-- 右上大而醒目的倾斜仪 -->
+        <div class="inclinometer-card" id="inclinometerCard">
+          <svg viewBox="0 0 220 120" aria-hidden="true">
+            <path d="M24,96 A86,86 0 0,1 196,96" fill="none" stroke="rgba(232,222,196,0.22)" stroke-width="10" stroke-linecap="round"/>
+            <!-- >10° 红警弧 -->
+            <path d="M24,96 A86,86 0 0,1 60,26" fill="none" stroke="#b8322a" stroke-width="10" stroke-linecap="round"/>
+            <path d="M160,26 A86,86 0 0,1 196,96" fill="none" stroke="#b8322a" stroke-width="10" stroke-linecap="round"/>
+            <line x1="110" y1="10" x2="110" y2="24" stroke="#e8dec4" stroke-width="2"/>
+            <text x="110" y="36" text-anchor="middle" font-size="11" fill="#e8dec4" font-family="monospace">0°</text>
+            <text x="18" y="114" text-anchor="start" font-size="11" fill="#ff8e86" font-family="monospace">18°</text>
+            <text x="202" y="114" text-anchor="end" font-size="11" fill="#ff8e86" font-family="monospace">18°</text>
+            <g id="tiltNeedle" transform="translate(110, 98) rotate(0)">
+              <line x1="0" y1="0" x2="0" y2="-76" stroke="#c9a45c" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="6" fill="#b8322a" stroke="#e8dec4" stroke-width="1.5"/>
+            </g>
+          </svg>
+          <div class="inc-val" id="tiltGaugeVal">0.0°</div>
+          <div class="inc-sub" id="tiltGaugeWarn">警戒 10° · 翻覆 18°</div>
+        </div>
+      </div>
+
+      <!-- 实时安全窗口细条 -->
+      <div class="sim-window-strip">
+        <div class="sim-window-meta">
+          <span>安全窗口 V &lt; d &lt; 150m</span>
+          <span id="simWindowLabel">V = 30m | d = 100m | R = 150m</span>
+        </div>
+        <div class="mini-window-bar">
+          <div class="mini-wb-seen" id="simWbSeen"></div>
+          <div class="mini-wb-safe" id="simWbSafe"></div>
+          <div class="mini-wb-marker" id="simWbMarker"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 下缘一排：滚轮箭数 + 仪表 + 滑动掉转 + 收船 -->
+    <div class="sim-dock">
+      <div class="dock-metrics">
+        <div class="dock-stat">
+          <span class="dock-label">累计箭数（目标 100,000）</span>
+          <div class="odo-wrap" id="odoTotal" aria-live="off"></div>
+        </div>
+        <div class="dock-stat">
+          <span class="dock-label">时刻</span>
+          <span class="dock-val" id="mTime">04:00</span>
+        </div>
+        <div class="dock-stat">
+          <span class="dock-label">单船 左 / 右</span>
+          <span class="dock-val" id="mSides">0 / 0</span>
+        </div>
+        <div class="dock-stat">
+          <span class="dock-label">能见度 V</span>
+          <span class="dock-val" id="mVis">30 m</span>
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <!-- Swipe to Confirm 掉转船头 -->
+        <div class="swipe-turn" id="swipeTurn" style="--x:0; --progress:0;">
+          <span class="swipe-turn-hint" id="swipeTurnHint">
+            <span id="swipeTurnLabel">滑向右侧掉转船头</span>
+            <i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i>
+          </span>
+          <button type="button" class="swipe-turn-knob" id="swipeTurnKnob" aria-label="掉转船头（向右滑动或点击）">⇄</button>
+        </div>
+
+        <button type="button" class="btn-seal" id="btnRetreat">收船离场</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 第 4 关：离场与结算 ================= -->
+  <section class="stage" id="stage-4" aria-label="第 4 关 离场">
+    <div class="stage-top">
+      <div class="stage-title-wrap">
+        <span class="stage-kicker">第 4 关 · 离场</span>
+        <p class="stage-lead" id="retreatLead">收船急回！长江自西向东流，往哪边走？</p>
+      </div>
+      <span class="stage-badge">地理 ／ 结算</span>
+    </div>
+
+    <div class="retreat-stage" id="retreatStage">
+      <svg class="retreat-river-svg" viewBox="0 0 960 170" aria-label="长江水流示意">
+        <rect x="0" y="0" width="960" height="170" fill="#0d1820"/>
+        <rect x="0" y="0" width="960" height="28" fill="#18242a"/>
+        <text x="480" y="20" text-anchor="middle" font-size="13" fill="#e8dec4" font-family="serif" letter-spacing="4">北岸 · 曹操水寨</text>
+        <g stroke="#4fa88a" stroke-width="2" fill="none" opacity="0.72">
+          <line x1="120" y1="86" x2="360" y2="86"/>
+          <polyline points="346,78 360,86 346,94"/>
+          <line x1="580" y1="86" x2="840" y2="86"/>
+          <polyline points="826,78 840,86 826,94"/>
+        </g>
+        <text x="64" y="92" font-size="18" fill="#c9a45c" font-family="serif" font-weight="700">西</text>
+        <text x="896" y="92" font-size="18" fill="#c9a45c" font-family="serif" font-weight="700">东</text>
+        <text x="480" y="64" text-anchor="middle" font-size="14" fill="#9bc7b8" font-family="serif" letter-spacing="3">长江水流：西 → 东</text>
+        <path d="M446,96 L514,96 L502,114 Q480,120 458,114 Z" fill="#c9a45c" stroke="#e8dec4" stroke-width="1.4"/>
+        <rect x="0" y="142" width="960" height="28" fill="#18242a"/>
+        <text x="480" y="161" text-anchor="middle" font-size="13" fill="#9aa8ad" font-family="serif" letter-spacing="4">南岸 · 江东</text>
+      </svg>
+
+      <div class="summary-strip">
+        <div class="summary-chip"><small>收船时刻</small><strong id="sumTime">--</strong></div>
+        <div class="summary-chip"><small>累计箭数</small><strong id="sumArrows">--</strong></div>
+        <div class="summary-chip"><small>最大倾角</small><strong id="sumMaxTilt">--</strong></div>
+        <div class="summary-chip"><small>收船能见度</small><strong id="sumVis">--</strong></div>
+      </div>
+
+      <div id="retreatQuestionBlock">
+        <div class="retreat-choices">
+          <button type="button" class="retreat-card" data-dir="east">
+            <span class="retreat-card-title">顺水（向东）</span>
+            <span class="retreat-card-arrow">→</span>
+          </button>
+          <button type="button" class="retreat-card" data-dir="west">
+            <span class="retreat-card-title">逆水（向西）</span>
+            <span class="retreat-card-arrow">←</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="verdictContainer"></div>
+    </div>
+  </section>
+
+  <!-- ================= 第 5 关：揭晓 ================= -->
+  <section class="stage" id="stage-5" aria-label="揭晓 回到原文">
+    <div class="stage-top">
+      <div class="stage-title-wrap">
+        <span class="stage-kicker">揭晓 · 回到原文</span>
+        <div class="reveal-tabs" role="tablist">
+          <button type="button" class="reveal-tab active" data-pane="0">一 原文对照</button>
+          <button type="button" class="reveal-tab" data-pane="1">二 孔明自述</button>
+          <button type="button" class="reveal-tab" data-pane="2">三 历史彩蛋</button>
+          <button type="button" class="reveal-tab" data-pane="3">四 最后一问</button>
+        </div>
+      </div>
+      <span class="stage-badge">文学 ／ 历史</span>
+    </div>
+
+    <div class="reveal-stage">
+      <!-- 幕一：原文对照（一次大字亮一句） -->
+      <div class="reveal-pane active" id="reveal-pane-0">
+        <div class="align-chips" id="alignChips">
+          <button type="button" class="align-chip active" data-idx="0">天时 · 时辰</button>
+          <button type="button" class="align-chip" data-idx="1">气象 · 大雾</button>
+          <button type="button" class="align-chip" data-idx="2">布阵 · 擂鼓</button>
+          <button type="button" class="align-chip" data-idx="3">物理 · 掉转</button>
+          <button type="button" class="align-chip" data-idx="4">时机 · 收船</button>
+          <button type="button" class="align-chip" data-idx="5">地理 · 顺水</button>
+          <button type="button" class="align-chip" data-idx="6">数学 · 箭数</button>
+        </div>
+        <div class="reveal-quote-card">
+          <p class="hero-quote" id="alignQuoteText">「第三日四更时分」</p>
+          <div class="hero-quote-src">——《三国演义》第四十六回</div>
+        </div>
+      </div>
+
+      <!-- 幕二：孔明自述 -->
+      <div class="reveal-pane" id="reveal-pane-1">
+        <div class="reveal-quote-card">
+          <p class="hero-quote">「为将而不通天文，不识地利，不知奇门，不晓阴阳，不看阵图，不明兵势，是庸才也。亮于三日前已算定今日有大雾，因此敢任三日之限。」</p>
+          <div class="hero-quote-src">——《三国演义》第四十六回</div>
+        </div>
+      </div>
+
+      <!-- 幕三：历史彩蛋 -->
+      <div class="reveal-pane" id="reveal-pane-2">
+        <div class="reveal-quote-card">
+          <p class="hero-quote">魏略曰：权乘大船来观军，公使弓弩乱发，箭著其船，船偏重将覆，权因回船，复以一面受箭，箭均船平，乃还。</p>
+          <div class="hero-quote-src">——《三国志·吴书·吴主传》裴松之注引</div>
+        </div>
+        <p class="reveal-note">史实主角是孙权，《三国演义》移给了诸葛亮。</p>
+      </div>
+
+      <!-- 幕四：最后一问 -->
+      <div class="reveal-pane" id="reveal-pane-3">
+        <p class="reveal-note">你调了这么多参数。可是诸葛亮真正算准的，也许只有一个变量——曹操的性格。</p>
+        <div class="reveal-quote-card">
+          <p class="hero-quote">「重雾迷江，彼军忽至，必有埋伏，切不可轻动。」</p>
+          <div class="hero-quote-src">——《三国演义》第四十六回 · 曹操传令</div>
+        </div>
+        <p class="final-cue">请带着你的答案，翻开第四十六回。</p>
+      </div>
+    </div>
+
+    <div class="reveal-footer">
+      <button type="button" class="btn-ghost" id="btnReplayFromReveal">重新试玩</button>
+      <button type="button" class="btn-gold" id="btnNextRevealPane">下一幕 →</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- 抽屉：辐射雾小识 -->
+<div class="drawer-backdrop" id="fogDrawer" role="dialog" aria-modal="true" aria-labelledby="fogDrawerTitle">
+  <div class="drawer-sheet">
+    <div class="drawer-head">
+      <h3 id="fogDrawerTitle">气象小识：辐射雾的成因</h3>
+      <button type="button" class="icon-btn" data-close="fogDrawer">关闭</button>
+    </div>
+    <div class="drawer-body">
+      <p><strong>辐射雾</strong>的形成需要四个条件同时满足：<strong>晴朗无云</strong>（夜间地面与水面热量迅速向外散失，不像满云阴天那样像「棉被」保温）、<strong>静风或微风</strong>（水汽不被吹散）、<strong>空气潮湿</strong>、<strong>昼夜温差大</strong>。水汽遇冷凝结成细小水滴悬浮在低空，通常在<strong>日出前最浓</strong>，太阳升高地面回暖后逐渐消散。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 抽屉：老师看：模型说明（默认收起） -->
+<div class="drawer-backdrop" id="modelDrawer" role="dialog" aria-modal="true" aria-labelledby="modelDrawerTitle">
+  <div class="drawer-sheet">
+    <div class="drawer-head">
+      <h3 id="modelDrawerTitle">老师看：模型说明（简化公式与教学假设）</h3>
+      <button type="button" class="icon-btn" data-close="modelDrawer">关闭</button>
+    </div>
+    <div class="drawer-body">
+      <p style="margin-top:0;"><strong>声明：数值为教学用简化模型，非史实测量。</strong>本模型旨在让初三学生体验天文（辐射雾）、数学（窗口与命中率）、物理（力矩与稳心平衡）、地理（长江流向）的跨科联动：</p>
+      <ul>
+        <li><strong>到达时刻与时钟</strong>：三更出发 → 四更 02:00 到；四更出发 → 五更 04:00 到；五更出发 → 06:00 到。日出 06:30，模拟至 09:00 结束（默认 3 模拟分钟/秒，四更全程约 100 秒，可 ×2 加速）。</li>
+        <li><strong>能见度 V(t)（米）</strong>：第一日一律 2000 m（无雾）；第二日日出前 120 m，06:30–07:30 线性升至 600 m；第三日日出前（≤ 06:30）30 m，06:30–08:00 慢散线性升至 90 m（0.67 m/分），08:00–08:30「日高雾散」快速线性升至 600 m（17 m/分），08:30 后维持 600 m。</li>
+        <li><strong>曹军反应与放箭速率</strong>：擂鼓后 10 分钟（模拟时间）开始放箭；前 20 分钟水寨弓弩手放箭 600 支/分，随后旱寨援军（原文张辽、徐晃「各带弓弩军三千」，合计「约一万余人」）到齐，升至 1500 支/分（二十船合计）。</li>
+        <li><strong>命中率 p(d)</strong>：d ≤ 60 m 时为 0.75；60–150 m 线性降至 0.15；d &gt; 150 m 为 0（呼应原文曹操「平白折了十五六万箭」、孔明得「十万余箭」）。</li>
+        <li><strong>看穿判定</strong>：任意时刻若 V(t) ≥ d，曹军看清草人，立即停射并判定被追击（任务失败）。</li>
+        <li><strong>单船倾角 θ（度）</strong>：θ = (单船左右箭数差 × 0.05 kg × 1.5 m) ÷ (3000 kg × 0.3 m) × 57.3。单船箭数 = 合计 ÷ 20。警戒 10°（倾斜仪变红脉冲），翻覆 18°（任务失败）。全程不掉转在约 75,400 支时必翻船。</li>
+        <li><strong>掉转船头</strong>：耗时 10 分钟模拟时间，期间不受箭；完成后迎箭侧对调（头西尾东 ↔ 头东尾西）。</li>
+        <li><strong>通关三条件</strong>：① 累计 ≥ 100,000 支；② 未翻船（|θ| ≤ 18°）；③ 收船时 V &lt; d 且回程选「顺水（向东）」。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<footer class="footer-bar">数值为教学用简化模型，非史实测量 · 动效参考 ui-moments（MIT）</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const motionEnabled = () => !reducedMotion.matches;
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+  /* ===== 状态（仅存内存，不用 localStorage） ===== */
+  const state = {
+    step: 0,
+    maxUnlockedStep: 0,
+    day: null,          // v2：不预选（1, 2, 3）
+    watch: null,        // v2：不预选（3, 4, 5）
+    distance: 220,      // v2：预设 220m
+    drum: false,        // v2：预设关
+    failCount: 0,
+    passed: false,
+    revealUnlocked: false,
+    muted: false,
+    sim: null
+  };
+
+  /* ===== 模拟常数（与 v1 完全一致，一字不动） ===== */
+  const RANGE_R = 150;
+  const SUNRISE_MIN = 6 * 60 + 30;  // 06:30 = 390
+  const END_MIN = 9 * 60;           // 09:00 = 540
+  const SIM_RATE_BASE = 3.0;        // 3 模拟分钟 / 真实秒（四更 300 分 = 100 秒）
+  const TURN_DURATION = 10;         // 掉转耗时 10 模拟分钟
+  const TILT_WARN = 10;
+  const TILT_CAPSIZE = 18;
+  const TARGET_ARROWS = 100000;
+
+  /* ===== 模型函数（与 v1 完全一致，一字不动） ===== */
+  function getArrivalMin(watch) {
+    if (watch === 3) return 2 * 60; // 02:00
+    if (watch === 4) return 4 * 60; // 04:00
+    return 6 * 60;                  // 06:00
+  }
+
+  function getVisibility(day, tMin) {
+    if (day === 1) return 2000;
+    if (day === 2) {
+      if (tMin <= SUNRISE_MIN) return 120;
+      const tEnd = 7 * 60 + 30; // 07:30
+      if (tMin >= tEnd) return 600;
+      return 120 + (600 - 120) * ((tMin - SUNRISE_MIN) / (tEnd - SUNRISE_MIN));
+    }
+    // 第三日：日出前 30m；06:30-08:00 慢散至 90m；08:00-08:30 急散至 600m
+    if (tMin <= SUNRISE_MIN) return 30;
+    const tSlowEnd = 8 * 60;        // 08:00
+    const tFastEnd = 8 * 60 + 30;   // 08:30
+    if (tMin <= tSlowEnd) {
+      return 30 + (90 - 30) * ((tMin - SUNRISE_MIN) / (tSlowEnd - SUNRISE_MIN));
+    }
+    if (tMin <= tFastEnd) {
+      return 90 + (600 - 90) * ((tMin - tSlowEnd) / (tFastEnd - tSlowEnd));
+    }
+    return 600;
+  }
+
+  function getHitProb(d) {
+    if (d > RANGE_R) return 0;
+    if (d <= 60) return 0.75;
+    return 0.75 - 0.60 * ((d - 60) / (RANGE_R - 60));
+  }
+
+  function calcTiltDeg(leftSingle, rightSingle) {
+    // 正值表示向左（北）倾，负值表示向右（南）倾
+    const diff = leftSingle - rightSingle;
+    return (diff * 0.05 * 1.5) / (3000 * 0.3) * 57.3;
+  }
+
+  function formatTime(tMin) {
+    const mTotal = Math.floor(tMin);
+    const hh = Math.floor(mTotal / 60);
+    const mm = mTotal % 60;
+    return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  }
+
+  function dayLabel(day) {
+    return day === 1 ? '第一日' : day === 2 ? '第二日' : '第三日';
+  }
+
+  function watchLabel(watch) {
+    return watch === 3 ? '三更出发（02:00 到）' : watch === 4 ? '四更出发（04:00 到）' : '五更出发（06:00 到）';
+  }
+
+  /* ===== WebAudio 合成音效（战鼓 / 盖印 / 警示 / 胜利） ===== */
+  const audio = (() => {
+    let ctx = null;
+    let drumTimer = null;
+    let beatIdx = 0;
+
+    function ensureCtx() {
+      if (state.muted) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function playDrumHit(accent) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(accent ? 128 : 104, now);
+      osc.frequency.exponentialRampToValueAtTime(46, now + 0.19);
+      gain.gain.setValueAtTime(accent ? 0.34 : 0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.28);
+    }
+
+    function startDrums() {
+      stopDrums();
+      if (state.muted) return;
+      beatIdx = 0;
+      const pattern = [1, 0, 1, 1];
+      const tick = () => {
+        if (state.muted) { stopDrums(); return; }
+        const hit = pattern[beatIdx % pattern.length];
+        if (hit) playDrumHit(beatIdx % 4 === 0);
+        beatIdx++;
+        drumTimer = setTimeout(tick, beatIdx % 4 === 3 ? 260 : 480);
+      };
+      tick();
+    }
+
+    function stopDrums() {
+      if (drumTimer) {
+        clearTimeout(drumTimer);
+        drumTimer = null;
+      }
+    }
+
+    function playStampThud() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      // 啪一声低频盖印
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.12);
+      g.gain.setValueAtTime(0.45, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+
+    function playFailThud() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(110, now);
+      osc.frequency.exponentialRampToValueAtTime(40, now + 0.32);
+      g.gain.setValueAtTime(0.22, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    }
+
+    function playWinChime() {
+      const c = ensureCtx();
+      if (!c) return;
+      const notes = [392, 523.25, 659.25];
+      notes.forEach((freq, i) => {
+        const now = c.currentTime + i * 0.11;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.58);
+      });
+    }
+
+    return { startDrums, stopDrums, playStampThud, playFailThud, playWinChime };
+  })();
+
+  const btnMute = document.getElementById('btnMute');
+  btnMute.addEventListener('click', () => {
+    state.muted = !state.muted;
+    btnMute.textContent = state.muted ? '声：关' : '声：开';
+    btnMute.setAttribute('aria-pressed', String(state.muted));
+    if (state.muted) audio.stopDrums();
+    else if ((state.step === 2 && state.drum) || (state.step === 3 && state.drum && state.sim && !state.sim.paused && !state.sim.ended)) {
+      audio.startDrums();
+    }
+  });
+
+  /* ===== 全局夜江浓雾背景 Canvas ===== */
+  const ambient = (() => {
+    const canvas = document.getElementById('ambientCanvas');
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, dpr = 1;
+    let targetFog = 0.42, curFog = 0.42;
+    const puffs = Array.from({ length: 18 }, (_, i) => ({
+      x: Math.random(),
+      y: 0.12 + Math.random() * 0.8,
+      r: 0.18 + Math.random() * 0.24,
+      vx: (0.004 + Math.random() * 0.007) * (i % 2 ? 1 : -1),
+      a: 0.06 + Math.random() * 0.1
+    }));
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function setDensity(v) {
+      targetFog = clamp(v, 0.05, 0.92);
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      curFog += (targetFog - curFog) * Math.min(1, dt * 2.5);
+
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#0b1216');
+      bg.addColorStop(0.55, '#121c22');
+      bg.addColorStop(1, '#091014');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // 远处微弱火把光晕
+      const torchAlpha = Math.max(0.04, (1 - curFog) * 0.28);
+      for (let i = 0; i < 4; i++) {
+        const tx = w * (0.2 + i * 0.2);
+        const ty = h * 0.26;
+        const flicker = motionEnabled() ? (0.88 + Math.sin(ts * 0.006 + i * 2.1) * 0.12) : 1;
+        const rg = ctx.createRadialGradient(tx, ty, 1, tx, ty, 52);
+        rg.addColorStop(0, 'rgba(201, 164, 92, ' + (torchAlpha * flicker).toFixed(3) + ')');
+        rg.addColorStop(1, 'rgba(201, 164, 92, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(tx, ty, 52, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 多层流动雾气
+      for (let i = 0; i < puffs.length; i++) {
+        const p = puffs[i];
+        if (motionEnabled()) {
+          p.x += p.vx * dt;
+          if (p.x > 1.3) p.x = -0.3;
+          if (p.x < -0.3) p.x = 1.3;
+        }
+        const cx = p.x * w;
+        const cy = p.y * h;
+        const rad = p.r * Math.max(w, h);
+        const alpha = p.a * curFog;
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+        g.addColorStop(0, 'rgba(223, 230, 232, ' + alpha.toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(223, 230, 232, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(loop);
+    return { setDensity };
+  })();
+
+  /* ===== 抽屉管理（辐射雾小识 & 老师看：模型说明） ===== */
+  function openDrawer(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeDrawer(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+  document.getElementById('btnOpenModel').addEventListener('click', () => openDrawer('modelDrawer'));
+  document.getElementById('btnFogTip').addEventListener('click', () => openDrawer('fogDrawer'));
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeDrawer(btn.dataset.close));
+  });
+  document.querySelectorAll('.drawer-backdrop').forEach(bd => {
+    bd.addEventListener('click', (e) => {
+      if (e.target === bd) bd.classList.remove('open');
+    });
+  });
+
+  /* ===== 关卡导航 ===== */
+  const navBtns = Array.from(document.querySelectorAll('.step-btn'));
+  const stages = [0, 1, 2, 3, 4, 5].map(i => document.getElementById('stage-' + i));
+
+  function canEnterDeploy() {
+    return state.day !== null && state.watch !== null;
+  }
+
+  function goToStep(idx) {
+    if (idx >= 2 && idx <= 4 && !canEnterDeploy()) return;
+    if (idx === 5 && !state.revealUnlocked) return;
+    if (state.step === 3 && idx !== 3) {
+      stopSimLoop();
+    }
+    if (idx !== 2 && idx !== 3) {
+      audio.stopDrums();
+    }
+
+    state.step = idx;
+    if (idx > state.maxUnlockedStep && idx < 5) {
+      state.maxUnlockedStep = idx;
+    }
+
+    stages.forEach((el, i) => el.classList.toggle('active', i === idx));
+    updateNav();
+
+    if (idx === 0) ambient.setDensity(0.45);
+    if (idx === 1) ambient.setDensity(state.day === 1 ? 0.1 : state.day === 2 ? 0.45 : state.day === 3 ? 0.82 : 0.35);
+    if (idx === 2) {
+      updateDeployView();
+      if (state.drum) audio.startDrums();
+      else audio.stopDrums();
+    }
+    if (idx === 3) {
+      startSimulation();
+    }
+    if (idx === 4) ambient.setDensity(0.32);
+    if (idx === 5) ambient.setDensity(0.28);
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function updateNav() {
+    navBtns.forEach(btn => {
+      const s = Number(btn.dataset.step);
+      btn.classList.toggle('active', s === state.step);
+      btn.classList.toggle('done', s < state.step && s <= state.maxUnlockedStep);
+      if (s === 0 || s === 1) {
+        btn.disabled = false;
+      } else if (s === 2) {
+        btn.disabled = !canEnterDeploy();
+      } else if (s === 3 || s === 4) {
+        btn.disabled = !canEnterDeploy() || (s > state.maxUnlockedStep && s !== state.step);
+      } else if (s === 5) {
+        btn.disabled = !state.revealUnlocked;
+      }
+    });
+  }
+
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = Number(btn.dataset.step);
+      if (!btn.disabled) goToStep(s);
+    });
+  });
+
+  // 键盘左右方向键切换关卡
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeDrawer('fogDrawer');
+      closeDrawer('modelDrawer');
+      return;
+    }
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight') {
+      const next = state.step + 1;
+      if (next <= 4) {
+        if (next === 2 && !canEnterDeploy()) return;
+        const targetBtn = navBtns[next];
+        if (targetBtn && !targetBtn.disabled) goToStep(next);
+      } else if (next === 5 && state.revealUnlocked) {
+        goToStep(5);
+      }
+    } else if (e.key === 'ArrowLeft') {
+      if (state.step > 0) goToStep(state.step - 1);
+    }
+  });
+
+  // 顶栏「重来」
+  function fullReset() {
+    stopSimLoop();
+    audio.stopDrums();
+    state.step = 0;
+    state.maxUnlockedStep = 0;
+    state.day = null;
+    state.watch = null;
+    state.distance = 220;
+    state.drum = false;
+    state.failCount = 0;
+    state.passed = false;
+    state.revealUnlocked = false;
+    state.sim = null;
+    resetHoldSeal();
+    syncStep1UI();
+    syncStep2UI();
+    goToStep(0);
+  }
+  document.getElementById('btnReset').addEventListener('click', fullReset);
+  document.getElementById('btnReplayFromReveal').addEventListener('click', () => goToStep(1));
+
+  /* ===== 第 0 关：大字引文轮换 + Hold to Confirm（参考 ref/index.html） ===== */
+  const s0Quotes = [
+    '「只消三日，便可拜纳十万枝箭。」',
+    '「愿纳军令状：三日不办，甘当重罚。」'
+  ];
+  let s0QuoteIdx = 0;
+  const s0QuoteEl = document.getElementById('s0QuoteText');
+  const s0Dots = Array.from(document.querySelectorAll('.quote-dot'));
+
+  function showS0Quote(i) {
+    s0QuoteIdx = i % s0Quotes.length;
+    s0QuoteEl.textContent = s0Quotes[s0QuoteIdx];
+    s0Dots.forEach((d, idx) => d.classList.toggle('active', idx === s0QuoteIdx));
+  }
+  s0Dots.forEach(d => d.addEventListener('click', () => showS0Quote(Number(d.dataset.q))));
+  setInterval(() => {
+    if (state.step === 0) showS0Quote(s0QuoteIdx + 1);
+  }, 4600);
+
+  // Hold to Confirm
+  const holdBtn = document.getElementById('btnHoldSeal');
+  const holdFill = holdBtn.querySelector('.hold-seal-fill');
+  const holdLabel = holdBtn.querySelector('.hold-seal-label');
+  const holdHint = document.getElementById('holdSealHint');
+  const HOLD_DURATION = 950;
+  let holdTimer = null, holdStartTs = 0, fillAnim = null, trembleAnim = null, sealNextTimer = null;
+
+  function resetHoldSeal() {
+    clearTimeout(holdTimer);
+    clearTimeout(sealNextTimer);
+    fillAnim?.cancel();
+    trembleAnim?.cancel();
+    delete holdBtn.dataset.holding;
+    delete holdBtn.dataset.done;
+    holdFill.style.scale = '0 1';
+    holdHint.textContent = '长按或按住空格键盖印';
+  }
+
+  function startHold() {
+    if (holdBtn.hasAttribute('data-done') || holdBtn.hasAttribute('data-holding')) return;
+    holdStartTs = performance.now();
+    holdBtn.dataset.holding = '';
+    holdHint.textContent = '朱砂落印中……';
+    if (motionEnabled()) {
+      fillAnim = holdFill.animate([{ scale: '0 1' }, { scale: '1 1' }], {
+        duration: HOLD_DURATION, easing: 'cubic-bezier(0.45, 0, 0.6, 1)', fill: 'forwards'
+      });
+      trembleAnim = holdLabel.animate([
+        { translate: '0 0' }, { translate: '-1px 0' }, { translate: '1px 0' }, { translate: '0 0' }
+      ], { duration: 100, iterations: Infinity, delay: HOLD_DURATION * 0.45 });
+    } else {
+      holdFill.style.scale = '1 1';
+    }
+    holdTimer = setTimeout(finishHold, HOLD_DURATION);
+  }
+
+  function cancelHold() {
+    if (!holdBtn.hasAttribute('data-holding')) return;
+    delete holdBtn.dataset.holding;
+    clearTimeout(holdTimer);
+    fillAnim?.cancel();
+    trembleAnim?.cancel();
+    holdFill.style.scale = '0 1';
+    if (performance.now() - holdStartTs < 350) {
+      holdHint.textContent = '请按住不放，直至朱砂落印';
+    } else {
+      holdHint.textContent = '长按或按住空格键盖印';
+    }
+  }
+
+  function finishHold() {
+    if (!holdBtn.hasAttribute('data-holding')) return;
+    delete holdBtn.dataset.holding;
+    trembleAnim?.cancel();
+    holdFill.style.scale = '1 1';
+    holdBtn.dataset.done = '';
+    holdHint.textContent = '军令已立！';
+    audio.playStampThud();
+    sealNextTimer = setTimeout(() => {
+      goToStep(1);
+      setTimeout(resetHoldSeal, 400);
+    }, 680);
+  }
+
+  holdBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    holdBtn.setPointerCapture?.(e.pointerId);
+    startHold();
+  });
+  holdBtn.addEventListener('pointerup', cancelHold);
+  holdBtn.addEventListener('pointercancel', cancelHold);
+  holdBtn.addEventListener('contextmenu', e => e.preventDefault());
+  holdBtn.addEventListener('keydown', (e) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!e.repeat) startHold();
+  });
+  holdBtn.addEventListener('keyup', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') cancelHold();
+  });
+
+  /* ===== 第 1 关：观天（不预选） ===== */
+  const dayCards = Array.from(document.querySelectorAll('#dayCards .sky-card'));
+  const timeCards = Array.from(document.querySelectorAll('#timeCards .watch-btn'));
+  const btnToDeploy = document.getElementById('btnToDeploy');
+
+  function syncStep1UI() {
+    dayCards.forEach(c => c.classList.toggle('selected', Number(c.dataset.day) === state.day));
+    timeCards.forEach(c => c.classList.toggle('selected', Number(c.dataset.watch) === state.watch));
+    btnToDeploy.disabled = !canEnterDeploy();
+    updateNav();
+  }
+
+  dayCards.forEach(card => {
+    card.addEventListener('click', () => {
+      state.day = Number(card.dataset.day);
+      syncStep1UI();
+      ambient.setDensity(state.day === 1 ? 0.08 : state.day === 2 ? 0.45 : 0.84);
+    });
+    card.addEventListener('pointerenter', () => {
+      const d = Number(card.dataset.day);
+      ambient.setDensity(d === 1 ? 0.1 : d === 2 ? 0.45 : 0.84);
+    });
+  });
+
+  timeCards.forEach(card => {
+    card.addEventListener('click', () => {
+      state.watch = Number(card.dataset.watch);
+      syncStep1UI();
+    });
+  });
+
+  btnToDeploy.addEventListener('click', () => {
+    if (canEnterDeploy()) goToStep(2);
+  });
+
+  /* ===== 第 2 关：布阵（Notch Slider + Rocker Switch） ===== */
+  const distSlider = document.getElementById('distSlider');
+  const distNotch = document.getElementById('distNotch');
+  const distValText = document.getElementById('distValText');
+  const drumRocker = document.getElementById('drumRocker');
+  const drumStatusText = document.getElementById('drumStatusText');
+
+  // 初始化刻度与 20 只船 SVG
+  (function initDeployGraphics() {
+    const ticksEl = document.getElementById('notchTicks');
+    let tHtml = '';
+    for (let d = 40; d <= 300; d += 10) {
+      tHtml += '<i class="' + (d % 50 === 0 ? 'major' : '') + '"></i>';
+    }
+    ticksEl.innerHTML = tHtml;
+
+    const boatsG = document.getElementById('mapFleetBoats');
+    let bHtml = '';
+    for (let i = 0; i < 20; i++) {
+      const x = 266 + i * 31;
+      bHtml += '<path d="M' + (x - 10) + ',0 Q' + x + ',-7 ' + (x + 10) + ',0 Q' + x + ',7 ' + (x - 10) + ',0 Z" fill="#c9a45c" stroke="#0b1216" stroke-width="1"/>';
+    }
+    boatsG.innerHTML = bHtml;
+  })();
+
+  function updateWindowBar(seenEl, safeEl, markerEl, v, d) {
+    const minD = 40, maxD = 300, span = maxD - minD;
+    const pct = (val) => clamp(((val - minD) / span) * 100, 0, 100);
+    seenEl.style.width = pct(v) + '%';
+    const safeStart = Math.max(minD, v);
+    if (safeStart < RANGE_R) {
+      safeEl.style.display = 'block';
+      safeEl.style.left = pct(safeStart) + '%';
+      safeEl.style.width = (pct(RANGE_R) - pct(safeStart)) + '%';
+    } else {
+      safeEl.style.display = 'none';
+    }
+    if (markerEl) markerEl.style.left = pct(d) + '%';
+  }
+
+  function syncStep2UI() {
+    distSlider.value = state.distance;
+    distNotch.style.setProperty('--pct', ((state.distance - 40) / 260).toFixed(4));
+    drumRocker.setAttribute('aria-checked', String(state.drum));
+    drumStatusText.textContent = state.drum ? '擂鼓呐喊' : '静默潜伏';
+    document.getElementById('drumRipples').setAttribute('opacity', state.drum ? '1' : '0');
+    if (canEnterDeploy()) updateDeployView();
+  }
+
+  function updateDeployView() {
+    if (!canEnterDeploy()) return;
+    const arrMin = getArrivalMin(state.watch);
+    const v0 = getVisibility(state.day, arrMin);
+    const d = state.distance;
+
+    distValText.textContent = d + ' m';
+    distNotch.style.setProperty('--pct', ((d - 40) / 260).toFixed(4));
+    document.getElementById('deploySummary').textContent =
+      dayLabel(state.day) + ' · ' + watchLabel(state.watch);
+
+    // 映射 0..300m -> y = 78..378 (每米 1.0px)
+    const yBoat = 78 + d * 0.96;
+    document.getElementById('mapFleetGroup').setAttribute('transform', 'translate(0,' + yBoat.toFixed(1) + ')');
+    document.getElementById('mapDistLine').setAttribute('y2', yBoat.toFixed(1));
+    document.getElementById('mapDistLabel').setAttribute('y', ((78 + yBoat) / 2 + 5).toFixed(1));
+    document.getElementById('mapDistLabel').textContent = 'd = ' + d + 'm';
+
+    const vClamp = Math.min(300, v0);
+    const yVis = 78 + vClamp * 0.96;
+    document.getElementById('mapVisZone').setAttribute('height', Math.max(0, yVis - 78).toFixed(1));
+    document.getElementById('mapVisLine').setAttribute('y1', yVis.toFixed(1));
+    document.getElementById('mapVisLine').setAttribute('y2', yVis.toFixed(1));
+    document.getElementById('mapVisText').setAttribute('y', Math.min(365, yVis - 6).toFixed(1));
+    document.getElementById('mapVisText').textContent =
+      '雾墙 V = ' + (v0 >= 1000 ? v0 + 'm（无雾）' : Math.round(v0) + 'm');
+
+    // 安全窗口亮带（江面）
+    const yRange = 78 + RANGE_R * 0.96; // 222
+    const safeBand = document.getElementById('mapSafeBand');
+    if (v0 < RANGE_R) {
+      safeBand.setAttribute('opacity', '1');
+      safeBand.setAttribute('y', yVis.toFixed(1));
+      safeBand.setAttribute('height', Math.max(0, yRange - yVis).toFixed(1));
+    } else {
+      safeBand.setAttribute('opacity', '0');
+    }
+
+    // 雾层透明度
+    const fogOpacity = v0 <= 40 ? 0.56 : v0 <= 150 ? 0.28 : 0.0;
+    document.getElementById('deployFogVeil').style.opacity = fogOpacity.toFixed(2);
+    ambient.setDensity(v0 <= 40 ? 0.8 : v0 <= 150 ? 0.42 : 0.08);
+
+    // 滑杆安全带
+    updateWindowBar(
+      document.getElementById('deployWbSeen'),
+      document.getElementById('deployWbSafe'),
+      null,
+      v0,
+      d
+    );
+
+    const tag = document.getElementById('deployStatusTag');
+    const hud = document.getElementById('deployWindowHud');
+    if (v0 >= RANGE_R) {
+      tag.textContent = '无安全窗口';
+      tag.style.color = '#ff8e86';
+      hud.textContent = '无雾，曹军一览无余';
+    } else if (d <= v0) {
+      tag.textContent = '过近 · 易被看穿';
+      tag.style.color = '#ff8e86';
+      hud.textContent = '亮带：' + Math.round(v0) + 'm < d < 150m';
+    } else if (d > RANGE_R) {
+      tag.textContent = '射程外 · 箭射不到';
+      tag.style.color = 'var(--bone-dim)';
+      hud.textContent = '亮带：' + Math.round(v0) + 'm < d < 150m';
+    } else {
+      tag.textContent = '处于亮带 · 可借箭';
+      tag.style.color = 'var(--safe)';
+      hud.textContent = '亮带：' + Math.round(v0) + 'm < d < 150m';
+    }
+  }
+
+  distSlider.addEventListener('input', () => {
+    state.distance = Number(distSlider.value);
+    updateDeployView();
+  });
+  distSlider.addEventListener('pointerdown', () => { distNotch.dataset.drag = ''; });
+  window.addEventListener('pointerup', () => { delete distNotch.dataset.drag; });
+
+  drumRocker.addEventListener('click', () => {
+    state.drum = !state.drum;
+    syncStep2UI();
+    if (state.drum) audio.startDrums();
+    else audio.stopDrums();
+  });
+
+  document.getElementById('btnStartSim').addEventListener('click', () => {
+    goToStep(3);
+  });
+
+  /* ===== Odometer 滚轮数字（参考 ref/index.html） ===== */
+  const odometer = (() => {
+    const host = document.getElementById('odoTotal');
+    const cols = [];
+    // 6 位数字：000,000
+    for (let i = 0; i < 6; i++) {
+      if (i === 3) {
+        const comma = document.createElement('span');
+        comma.className = 'odo-comma';
+        comma.textContent = ',';
+        host.appendChild(comma);
+      }
+      const reel = document.createElement('span');
+      reel.className = 'odo-reel';
+      const strip = document.createElement('span');
+      strip.className = 'odo-strip';
+      for (let d = 0; d < 10; d++) {
+        const sp = document.createElement('span');
+        sp.textContent = String(d);
+        strip.appendChild(sp);
+      }
+      reel.appendChild(strip);
+      host.appendChild(reel);
+      cols.push({ reel, strip, cur: 0 });
+    }
+
+    function set(val) {
+      const n = Math.max(0, Math.min(999999, Math.round(val)));
+      const str = String(n).padStart(6, '0');
+      let leading = true;
+      for (let i = 0; i < 6; i++) {
+        const digit = Number(str[i]);
+        if (digit !== 0 || i === 5) leading = false;
+        cols[i].reel.toggleAttribute('data-zero', leading);
+        if (cols[i].cur !== digit) {
+          cols[i].cur = digit;
+          cols[i].strip.style.transform = 'translateY(' + (-digit * 1.25) + 'em)';
+        }
+      }
+      host.classList.toggle('reached', n >= TARGET_ARROWS);
+    }
+
+    set(0);
+    return { set };
+  })();
+
+  /* ===== Swipe to Confirm（掉转船头，参考 ref/gestures.html） ===== */
+  const swipeTurnEl = document.getElementById('swipeTurn');
+  const swipeKnob = document.getElementById('swipeTurnKnob');
+  const swipeLabel = document.getElementById('swipeTurnLabel');
+
+  (() => {
+    let dragging = false, startX = 0, curX = 0, moved = false;
+    const maxSlide = () => Math.max(120, swipeTurnEl.offsetWidth - 50);
+
+    function setPos(x) {
+      const m = maxSlide();
+      curX = clamp(x, 0, m);
+      swipeTurnEl.style.setProperty('--x', curX.toFixed(1));
+      swipeTurnEl.style.setProperty('--progress', (curX / m).toFixed(3));
+    }
+
+    function triggerTurn() {
+      const sim = state.sim;
+      if (!sim || sim.ended || sim.turningRemain > 0) return;
+      sim.turningRemain = TURN_DURATION;
+      setPos(0);
+    }
+
+    swipeKnob.addEventListener('pointerdown', (e) => {
+      const sim = state.sim;
+      if (!sim || sim.ended || sim.turningRemain > 0) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX - curX;
+      swipeTurnEl.dataset.drag = '';
+      swipeKnob.setPointerCapture?.(e.pointerId);
+    });
+
+    swipeKnob.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const nx = e.clientX - startX;
+      if (Math.abs(nx - curX) > 4) moved = true;
+      setPos(nx);
+    });
+
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      delete swipeTurnEl.dataset.drag;
+      if (curX >= maxSlide() * 0.72) {
+        triggerTurn();
+      } else {
+        setPos(0);
+      }
+    }
+
+    swipeKnob.addEventListener('pointerup', endDrag);
+    swipeKnob.addEventListener('pointercancel', endDrag);
+    // 也允许直接点击或键盘回车触发（方便投影演讲单手操作）
+    swipeKnob.addEventListener('click', () => {
+      if (!moved) triggerTurn();
+    });
+  })();
+
+  /* ===== Code Shake（失败画面一震，参考 ref/actions.html） ===== */
+  function triggerShake(el) {
+    if (!el || !motionEnabled()) return;
+    el.animate([
+      { translate: '0 0' },
+      { translate: '-9px 0' },
+      { translate: '8px 0' },
+      { translate: '-6px 0' },
+      { translate: '4px 0' },
+      { translate: '0 0' }
+    ], { duration: 420, easing: 'ease-out' });
+  }
+
+  /* ===== 第 3 关：即时模拟与 Canvas 场景/浓雾/箭雨 ===== */
+  let rafId = null;
+  let endDelayTimer = null;
+
+  const simBgCanvas = document.getElementById('simCanvas');
+  const simFogCanvas = document.getElementById('simFogCanvas');
+  const simArrowCanvas = document.getElementById('simArrowCanvas');
+  const simBgCtx = simBgCanvas.getContext('2d');
+  const simFogCtx = simFogCanvas.getContext('2d');
+  const simArrowCtx = simArrowCanvas.getContext('2d');
+  let simW = 900, simH = 420, simDpr = 1;
+
+  const simFogPuffs = Array.from({ length: 20 }, (_, i) => ({
+    x: Math.random(),
+    y: 0.08 + Math.random() * 0.78,
+    r: 0.16 + Math.random() * 0.22,
+    vx: (0.012 + Math.random() * 0.018) * (i % 2 ? 1 : -1),
+    layer: i % 3
+  }));
+
+  function resizeSimCanvases() {
+    const wrap = document.getElementById('simCanvasWrap');
+    const rect = wrap.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    simDpr = Math.min(window.devicePixelRatio || 1, 2);
+    simW = rect.width;
+    simH = rect.height;
+    [simBgCanvas, simFogCanvas, simArrowCanvas].forEach(c => {
+      c.width = Math.round(simW * simDpr);
+      c.height = Math.round(simH * simDpr);
+    });
+    simBgCtx.setTransform(simDpr, 0, 0, simDpr, 0, 0);
+    simFogCtx.setTransform(simDpr, 0, 0, simDpr, 0, 0);
+    simArrowCtx.setTransform(simDpr, 0, 0, simDpr, 0, 0);
+  }
+  window.addEventListener('resize', () => {
+    if (state.step === 3) resizeSimCanvases();
+  });
+
+  function stopSimLoop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (endDelayTimer !== null) {
+      clearTimeout(endDelayTimer);
+      endDelayTimer = null;
+    }
+    audio.stopDrums();
+  }
+
+  function startSimulation() {
+    stopSimLoop();
+    resizeSimCanvases();
+    const arrMin = getArrivalMin(state.watch);
+    state.sim = {
+      tMin: arrMin,
+      arrMin: arrMin,
+      leftTotal: 0,
+      rightTotal: 0,
+      orientation: 'west-east',
+      turningRemain: 0,
+      speedMult: 1,
+      paused: false,
+      ended: false,
+      capsized: false,
+      spotted: false,
+      maxAbsTilt: 0,
+      lastFrameTs: null,
+      arrowParticles: [],
+      particleSpawnAcc: 0,
+      lastRenderedLeft: -1,
+      lastRenderedRight: -1,
+      capsizeAnim: 0
+    };
+
+    document.getElementById('btnPause').textContent = '暂停';
+    document.getElementById('btnSpeed').textContent = '速度 ×1';
+    document.getElementById('btnRetreat').disabled = false;
+    delete swipeTurnEl.dataset.busy;
+    document.getElementById('stuckArrowsLeft').innerHTML = '';
+    document.getElementById('stuckArrowsRight').innerHTML = '';
+    document.getElementById('inclinometerCard').classList.remove('warn');
+    odometer.set(0);
+
+    document.getElementById('simHeaderInfo').textContent =
+      dayLabel(state.day) + ' · d=' + state.distance + 'm · ' + (state.drum ? '擂鼓' : '静默');
+
+    if (state.drum) audio.startDrums();
+    else audio.stopDrums();
+
+    renderSimFrame(0);
+    rafId = requestAnimationFrame(simTick);
+  }
+
+  function simTick(ts) {
+    const sim = state.sim;
+    if (!sim) return;
+
+    if (sim.lastFrameTs === null) sim.lastFrameTs = ts;
+    const dtReal = Math.min(0.1, (ts - sim.lastFrameTs) / 1000);
+    sim.lastFrameTs = ts;
+
+    if (!sim.ended) {
+      if (!sim.paused) {
+        const dtSim = dtReal * SIM_RATE_BASE * sim.speedMult;
+        stepSimPhysics(dtSim, dtReal);
+      }
+      renderSimFrame(dtReal);
+      rafId = requestAnimationFrame(simTick);
+    } else if (sim.capsized && sim.capsizeAnim < 1) {
+      // 翻船倾倒动画继续播完
+      sim.capsizeAnim = Math.min(1, sim.capsizeAnim + dtReal * 1.4);
+      renderSimFrame(dtReal);
+      rafId = requestAnimationFrame(simTick);
+    }
+  }
+
+  /* ===== 模拟物理与判定（与 v1 完全一致） ===== */
+  function stepSimPhysics(dtSim, dtReal) {
+    const sim = state.sim;
+    sim.tMin += dtSim;
+
+    const v = getVisibility(state.day, sim.tMin);
+    const d = state.distance;
+
+    // 1. 检查是否被看穿 (V >= d)
+    if (v >= d) {
+      sim.spotted = true;
+      sim.ended = true;
+      scheduleEndToStage4('spotted', '能见度 V 已达船距 d，曹军看清草人，停止放箭并出船追击！');
+      return;
+    }
+
+    // 2. 处理掉转船头
+    let isFiring = false;
+    let currentRate = 0;
+
+    if (sim.turningRemain > 0) {
+      sim.turningRemain = Math.max(0, sim.turningRemain - dtSim);
+      if (sim.turningRemain === 0) {
+        sim.orientation = (sim.orientation === 'west-east') ? 'east-west' : 'west-east';
+      }
+    } else if (state.drum) {
+      const elapsed = sim.tMin - sim.arrMin;
+      if (elapsed >= 10) {
+        currentRate = elapsed >= 30 ? 1500 : 600;
+        const p = getHitProb(d);
+        if (p > 0) {
+          isFiring = true;
+          const gained = currentRate * p * dtSim;
+          if (sim.orientation === 'west-east') {
+            sim.leftTotal += gained;
+          } else {
+            sim.rightTotal += gained;
+          }
+        }
+      }
+    }
+
+    // 3. 飞箭粒子更新（渲染于 Canvas）
+    if (isFiring) {
+      const spawnRate = currentRate >= 1500 ? 28 : 14;
+      sim.particleSpawnAcc += dtReal * spawnRate * sim.speedMult;
+      while (sim.particleSpawnAcc >= 1) {
+        sim.particleSpawnAcc -= 1;
+        if (sim.arrowParticles.length < 56) {
+          sim.arrowParticles.push({
+            x: 0.08 + Math.random() * 0.24,
+            y: 0.24 + Math.random() * 0.14,
+            tx: (sim.orientation === 'west-east' ? 0.36 : 0.56) + (Math.random() - 0.5) * 0.08,
+            ty: 0.52 + Math.random() * 0.18,
+            t: 0,
+            dur: 0.36 + Math.random() * 0.22
+          });
+        }
+      }
+    }
+
+    for (let i = sim.arrowParticles.length - 1; i >= 0; i--) {
+      const ap = sim.arrowParticles[i];
+      ap.t += dtReal / ap.dur;
+      if (ap.t >= 1) sim.arrowParticles.splice(i, 1);
+    }
+
+    // 4. 计算倾角并检查翻船
+    const leftSingle = sim.leftTotal / 20;
+    const rightSingle = sim.rightTotal / 20;
+    const tilt = calcTiltDeg(leftSingle, rightSingle);
+    if (Math.abs(tilt) > sim.maxAbsTilt) {
+      sim.maxAbsTilt = Math.abs(tilt);
+    }
+
+    if (Math.abs(tilt) > TILT_CAPSIZE) {
+      sim.capsized = true;
+      sim.ended = true;
+      scheduleEndToStage4('capsized', '船身倾角超过 18°，偏重翻覆江中！');
+      return;
+    }
+
+    // 5. 检查是否到达 09:00 结束
+    if (sim.tMin >= END_MIN) {
+      sim.tMin = END_MIN;
+      sim.ended = true;
+      finishSimToStage4('timeout');
+    }
+  }
+
+  function renderStuckArrows(groupId, singleCount, sideSign) {
+    const count = Math.min(44, Math.floor(singleCount / 115));
+    const g = document.getElementById(groupId);
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      const row = i % 11;
+      const col = Math.floor(i / 11);
+      const y = -86 + row * 8;
+      const x1 = sideSign * (26 + col * 4);
+      const x2 = x1 + sideSign * 30;
+      const y2 = y - 14;
+      html += '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#c9a45c" stroke-width="1.8"/>';
+      html += '<circle cx="' + x1 + '" cy="' + y + '" r="1.6" fill="#e8dec4"/>';
+    }
+    g.innerHTML = html;
+  }
+
+  function drawSimScene(sim, v, dtReal) {
+    const now = performance.now() * 0.001;
+    const sunProg = clamp((sim.tMin - SUNRISE_MIN) / 120, 0, 1);
+
+    // 1. 背景天色 + 北岸曹营剪影（旗帜、火把）+ 江水波纹
+    const skyH = simH * 0.62;
+    const skyGrad = simBgCtx.createLinearGradient(0, 0, 0, skyH);
+    skyGrad.addColorStop(0, sunProg > 0.1 ? '#1a2730' : '#091117');
+    skyGrad.addColorStop(1, sunProg > 0.2 ? '#3a3b38' : '#15222a');
+    simBgCtx.fillStyle = skyGrad;
+    simBgCtx.fillRect(0, 0, simW, skyH);
+
+    // 日出红金太阳
+    if (sunProg > 0) {
+      const sunY = skyH + 24 - sunProg * (skyH * 0.65);
+      const sg = simBgCtx.createRadialGradient(simW * 0.78, sunY, 4, simW * 0.78, sunY, 72);
+      sg.addColorStop(0, 'rgba(225, 165, 92, ' + (0.75 * sunProg).toFixed(2) + ')');
+      sg.addColorStop(1, 'rgba(225, 165, 92, 0)');
+      simBgCtx.fillStyle = sg;
+      simBgCtx.beginPath();
+      simBgCtx.arc(simW * 0.78, sunY, 72, 0, Math.PI * 2);
+      simBgCtx.fill();
+    }
+
+    // 北岸山影与曹营水寨（当雾散时露出！）
+    simBgCtx.fillStyle = '#141e24';
+    simBgCtx.beginPath();
+    simBgCtx.moveTo(0, skyH);
+    simBgCtx.quadraticCurveTo(simW * 0.18, skyH - 42, simW * 0.38, skyH - 18);
+    simBgCtx.quadraticCurveTo(simW * 0.66, skyH - 52, simW, skyH - 16);
+    simBgCtx.lineTo(simW, skyH);
+    simBgCtx.closePath();
+    simBgCtx.fill();
+
+    // 曹营寨楼剪影 + 朱砂旗 + 火把
+    const campX = simW * 0.12;
+    const campY = skyH - 54;
+    simBgCtx.fillStyle = '#0c1216';
+    simBgCtx.fillRect(campX, campY + 18, 128, 36);
+    simBgCtx.beginPath();
+    simBgCtx.moveTo(campX - 10, campY + 18);
+    simBgCtx.lineTo(campX + 64, campY - 6);
+    simBgCtx.lineTo(campX + 138, campY + 18);
+    simBgCtx.closePath();
+    simBgCtx.fill();
+
+    // 朱砂旗帜
+    for (let i = 0; i < 3; i++) {
+      const fx = campX + 18 + i * 44;
+      simBgCtx.strokeStyle = '#e8dec4';
+      simBgCtx.lineWidth = 1.6;
+      simBgCtx.beginPath();
+      simBgCtx.moveTo(fx, campY + 18);
+      simBgCtx.lineTo(fx, campY - 18);
+      simBgCtx.stroke();
+      simBgCtx.fillStyle = '#b8322a';
+      const wave = motionEnabled() ? Math.sin(now * 4 + i) * 3 : 0;
+      simBgCtx.beginPath();
+      simBgCtx.moveTo(fx, campY - 18);
+      simBgCtx.lineTo(fx + 18, campY - 12 + wave);
+      simBgCtx.lineTo(fx, campY - 5);
+      simBgCtx.closePath();
+      simBgCtx.fill();
+    }
+
+    // 曹营火把
+    for (let i = 0; i < 5; i++) {
+      const tx = campX - 24 + i * 44;
+      const ty = skyH - 12;
+      const fl = motionEnabled() ? 0.8 + Math.sin(now * 9 + i * 1.7) * 0.2 : 1;
+      const tg = simBgCtx.createRadialGradient(tx, ty, 1, tx, ty, 22 * fl);
+      tg.addColorStop(0, 'rgba(230, 178, 92, 0.95)');
+      tg.addColorStop(1, 'rgba(201, 164, 92, 0)');
+      simBgCtx.fillStyle = tg;
+      simBgCtx.beginPath();
+      simBgCtx.arc(tx, ty, 22 * fl, 0, Math.PI * 2);
+      simBgCtx.fill();
+    }
+
+    // 江面与流动水纹
+    const waterGrad = simBgCtx.createLinearGradient(0, skyH, 0, simH);
+    waterGrad.addColorStop(0, '#10212a');
+    waterGrad.addColorStop(1, '#081015');
+    simBgCtx.fillStyle = waterGrad;
+    simBgCtx.fillRect(0, skyH, simW, simH - skyH);
+
+    simBgCtx.strokeStyle = 'rgba(223, 230, 232, 0.14)';
+    simBgCtx.lineWidth = 1.4;
+    for (let row = 0; row < 6; row++) {
+      const wy = skyH + 14 + row * ((simH - skyH) / 6);
+      const offset = motionEnabled() ? (now * (18 + row * 4)) % 140 : 0;
+      simBgCtx.beginPath();
+      for (let x = -140 + offset; x < simW + 140; x += 140) {
+        simBgCtx.moveTo(x, wy);
+        simBgCtx.quadraticCurveTo(x + 35, wy - 3, x + 70, wy);
+      }
+      simBgCtx.stroke();
+    }
+
+    // 2. Canvas 多层浓雾（浓度直接连动 V）
+    simFogCtx.clearRect(0, 0, simW, simH);
+    let fogAlpha = 0;
+    if (v <= 35) fogAlpha = 0.88;
+    else if (v <= 100) fogAlpha = 0.88 - ((v - 35) / 65) * 0.32;
+    else if (v <= 300) fogAlpha = 0.56 - ((v - 100) / 200) * 0.40;
+    else if (v < 600) fogAlpha = 0.16 - ((v - 300) / 300) * 0.14;
+    else fogAlpha = 0;
+
+    ambient.setDensity(Math.max(0.08, fogAlpha));
+
+    if (fogAlpha > 0.01) {
+      // 底层均匀雾幕（遮蔽北岸）
+      const veil = simFogCtx.createLinearGradient(0, 0, 0, simH);
+      veil.addColorStop(0, 'rgba(223, 230, 232, ' + (fogAlpha * 0.72).toFixed(3) + ')');
+      veil.addColorStop(0.65, 'rgba(223, 230, 232, ' + (fogAlpha * 0.55).toFixed(3) + ')');
+      veil.addColorStop(1, 'rgba(223, 230, 232, ' + (fogAlpha * 0.25).toFixed(3) + ')');
+      simFogCtx.fillStyle = veil;
+      simFogCtx.fillRect(0, 0, simW, simH);
+
+      // 流动雾团
+      for (let i = 0; i < simFogPuffs.length; i++) {
+        const p = simFogPuffs[i];
+        if (motionEnabled() && !sim.paused) {
+          p.x += p.vx * dtReal * sim.speedMult;
+          if (p.x > 1.3) p.x = -0.3;
+          if (p.x < -0.3) p.x = 1.3;
+        }
+        const cx = p.x * simW;
+        const cy = p.y * simH;
+        const rad = p.r * Math.max(simW, simH);
+        const a = fogAlpha * (0.28 + p.layer * 0.08);
+        const g = simFogCtx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+        g.addColorStop(0, 'rgba(223, 230, 232, ' + a.toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(223, 230, 232, 0)');
+        simFogCtx.fillStyle = g;
+        simFogCtx.beginPath();
+        simFogCtx.arc(cx, cy, rad, 0, Math.PI * 2);
+        simFogCtx.fill();
+      }
+    }
+
+    // 3. Canvas 箭雨层
+    simArrowCtx.clearRect(0, 0, simW, simH);
+    if (sim.arrowParticles.length > 0) {
+      for (let i = 0; i < sim.arrowParticles.length; i++) {
+        const ap = sim.arrowParticles[i];
+        const cx = (ap.x + (ap.tx - ap.x) * ap.t) * simW;
+        const cy = (ap.y + (ap.ty - ap.y) * ap.t) * simH - Math.sin(ap.t * Math.PI) * 34;
+        const dx = (ap.tx - ap.x) * simW * 0.07;
+        const dy = (ap.ty - ap.y) * simH * 0.07;
+        simArrowCtx.strokeStyle = 'rgba(232, 222, 196, 0.85)';
+        simArrowCtx.lineWidth = 2;
+        simArrowCtx.beginPath();
+        simArrowCtx.moveTo(cx - dx, cy - dy);
+        simArrowCtx.lineTo(cx, cy);
+        simArrowCtx.stroke();
+        // 暗金箭镞
+        simArrowCtx.fillStyle = '#c9a45c';
+        simArrowCtx.beginPath();
+        simArrowCtx.arc(cx, cy, 2.2, 0, Math.PI * 2);
+        simArrowCtx.fill();
+      }
+    }
+  }
+
+  function renderSimFrame(dtReal) {
+    const sim = state.sim;
+    if (!sim) return;
+
+    const v = getVisibility(state.day, sim.tMin);
+    const d = state.distance;
+    const total = Math.round(sim.leftTotal + sim.rightTotal);
+    const leftSingle = Math.round(sim.leftTotal / 20);
+    const rightSingle = Math.round(sim.rightTotal / 20);
+    const tilt = calcTiltDeg(sim.leftTotal / 20, sim.rightTotal / 20);
+    const absTilt = Math.abs(tilt);
+
+    drawSimScene(sim, v, dtReal || 0);
+
+    // 船身旋转 + 掉转真实翻转动画 + 翻船倾倒动画
+    let visualRot = -tilt * 1.2;
+    let yOffset = 355;
+    if (sim.capsized) {
+      const sign = tilt >= 0 ? -1 : 1;
+      visualRot = sign * (22 + sim.capsizeAnim * 54);
+      yOffset = 355 + sim.capsizeAnim * 36;
+    }
+    document.getElementById('boatPivot').setAttribute('transform', 'translate(560,' + yOffset.toFixed(1) + ') rotate(' + visualRot.toFixed(2) + ')');
+
+    // 掉转时船身水平翻转（cos 曲线从 1 -> -1 或 -1 -> 1）
+    let flipScale = sim.orientation === 'west-east' ? 1 : -1;
+    if (sim.turningRemain > 0) {
+      const prog = 1 - (sim.turningRemain / TURN_DURATION);
+      const dir = sim.orientation === 'west-east' ? 1 : -1;
+      flipScale = dir * Math.cos(prog * Math.PI);
+    }
+    document.getElementById('boatFlipGroup').setAttribute('transform', 'scale(' + flipScale.toFixed(3) + ', 1)');
+
+    // 船舷标注
+    const orientBadge = document.getElementById('simOrientationBadge');
+    const leftTag = document.getElementById('leftSideTag');
+    const rightTag = document.getElementById('rightSideTag');
+    if (sim.orientation === 'west-east') {
+      orientBadge.textContent = '头西尾东（左舷迎箭）';
+      leftTag.textContent = '左舷（迎箭）';
+      rightTag.textContent = '右舷（背箭）';
+    } else {
+      orientBadge.textContent = '头东尾西（右舷迎箭）';
+      leftTag.textContent = '左舷（背箭）';
+      rightTag.textContent = '右舷（迎箭）';
+    }
+
+    // 草人插箭更新
+    const lBucket = Math.floor(leftSingle / 115);
+    const rBucket = Math.floor(rightSingle / 115);
+    if (lBucket !== sim.lastRenderedLeft) {
+      sim.lastRenderedLeft = lBucket;
+      renderStuckArrows('stuckArrowsLeft', leftSingle, -1);
+    }
+    if (rBucket !== sim.lastRenderedRight) {
+      sim.lastRenderedRight = rBucket;
+      renderStuckArrows('stuckArrowsRight', rightSingle, 1);
+    }
+
+    // 倾斜仪（>10° 变红心跳脉冲）
+    const needleDeg = clamp((-tilt / 18) * 70, -76, 76);
+    document.getElementById('tiltNeedle').setAttribute('transform', 'translate(110,98) rotate(' + needleDeg.toFixed(1) + ')');
+    document.getElementById('tiltGaugeVal').textContent = absTilt.toFixed(1) + '°';
+    const incCard = document.getElementById('inclinometerCard');
+    const incWarn = document.getElementById('tiltGaugeWarn');
+    incCard.classList.toggle('warn', absTilt >= TILT_WARN);
+    incWarn.textContent = absTilt >= TILT_WARN ? '严重偏斜！速掉转船头' : '警戒 10° · 翻覆 18°';
+
+    // 下缘仪表
+    odometer.set(total);
+    document.getElementById('mTime').textContent = formatTime(sim.tMin);
+    document.getElementById('mSides').textContent = leftSingle + ' / ' + rightSingle;
+    const mVis = document.getElementById('mVis');
+    mVis.textContent = Math.round(v) + ' m';
+    mVis.classList.toggle('warn', v >= d * 0.78);
+
+    // 安全窗口细条
+    updateWindowBar(
+      document.getElementById('simWbSeen'),
+      document.getElementById('simWbSafe'),
+      document.getElementById('simWbMarker'),
+      v,
+      d
+    );
+    document.getElementById('simWindowLabel').textContent =
+      'V = ' + Math.round(v) + 'm | d = ' + d + 'm | R = 150m';
+
+    // 掉转控件状态与战况浮条
+    const banner = document.getElementById('simBanner');
+    const logText = document.getElementById('simLogText');
+    const elapsed = sim.tMin - sim.arrMin;
+    const isWarn = absTilt >= TILT_WARN || v >= d * 0.8;
+
+    if (sim.turningRemain > 0) {
+      swipeTurnEl.dataset.busy = '';
+      swipeLabel.textContent = '掉转中（余 ' + Math.ceil(sim.turningRemain) + ' 分）';
+      logText.textContent = '正在掉转船头，期间不受箭……';
+    } else {
+      delete swipeTurnEl.dataset.busy;
+      swipeLabel.textContent = '滑向右侧掉转船头';
+      if (!state.drum) {
+        logText.textContent = '江面静默，曹军一箭未发。';
+      } else if (d > RANGE_R) {
+        logText.textContent = '超出 150m 射程，箭皆落水。';
+      } else if (elapsed < 10) {
+        logText.textContent = '擂鼓呐喊，曹军正调弓弩手……';
+      } else if (elapsed < 30) {
+        logText.textContent = '水寨弓弩手放箭（600 支/分）！';
+      } else {
+        logText.textContent = total >= TARGET_ARROWS
+          ? '已逾十万箭！择机「收船离场」。'
+          : '旱寨援军到齐，万箭齐发（1500 支/分）！';
+      }
+    }
+
+    if (absTilt >= TILT_WARN && !sim.ended) {
+      logText.textContent = '警报：倾角已逾 10°，速掉转船头！';
+    } else if (v >= d * 0.82 && !sim.ended) {
+      logText.textContent = '雾气渐散，能见度正逼近船距！';
+    }
+    banner.classList.toggle('warn', isWarn);
+  }
+
+  document.getElementById('btnRetreat').addEventListener('click', () => {
+    const sim = state.sim;
+    if (!sim || sim.ended) return;
+    sim.ended = true;
+    finishSimToStage4('manual');
+  });
+
+  document.getElementById('btnPause').addEventListener('click', () => {
+    const sim = state.sim;
+    if (!sim || sim.ended) return;
+    sim.paused = !sim.paused;
+    document.getElementById('btnPause').textContent = sim.paused ? '继续' : '暂停';
+    if (sim.paused) audio.stopDrums();
+    else if (state.drum) audio.startDrums();
+  });
+
+  document.getElementById('btnSpeed').addEventListener('click', () => {
+    const sim = state.sim;
+    if (!sim) return;
+    sim.speedMult = sim.speedMult === 1 ? 2 : 1;
+    document.getElementById('btnSpeed').textContent = '速度 ×' + sim.speedMult;
+  });
+
+  function scheduleEndToStage4(reason, msg) {
+    audio.stopDrums();
+    audio.playFailThud();
+    triggerShake(document.getElementById('simTheater'));
+    const banner = document.getElementById('simBanner');
+    banner.classList.add('warn');
+    document.getElementById('simLogText').textContent = msg;
+    document.getElementById('btnRetreat').disabled = true;
+    swipeTurnEl.dataset.busy = '';
+    if (reason === 'spotted') {
+      stopSimLoop();
+      renderSimFrame(0);
+    }
+    endDelayTimer = setTimeout(() => {
+      endDelayTimer = null;
+      finishSimToStage4(reason);
+    }, 1500);
+  }
+
+  /* ===== 第 4 关：离场与结算（Like Burst / Code Shake） ===== */
+  function finishSimToStage4(reason) {
+    stopSimLoop();
+    const sim = state.sim;
+    const total = Math.round(sim.leftTotal + sim.rightTotal);
+    const v = Math.round(getVisibility(state.day, sim.tMin));
+
+    document.getElementById('sumTime').textContent = formatTime(sim.tMin);
+    document.getElementById('sumArrows').textContent = total.toLocaleString('en-US') + ' 支';
+    document.getElementById('sumMaxTilt').textContent = sim.maxAbsTilt.toFixed(1) + '°';
+    document.getElementById('sumVis').textContent = v + 'm / d=' + state.distance + 'm';
+
+    const qBlock = document.getElementById('retreatQuestionBlock');
+    const vCont = document.getElementById('verdictContainer');
+    vCont.innerHTML = '';
+    document.querySelectorAll('.retreat-card').forEach(c => c.classList.remove('selected'));
+
+    if (reason === 'capsized') {
+      qBlock.style.display = 'none';
+      document.getElementById('retreatLead').textContent = '船身偏重翻覆江中，未能返航。';
+      renderVerdict(null, '船身倾角超过 18°，偏重翻覆江中！');
+    } else if (reason === 'spotted') {
+      qBlock.style.display = 'none';
+      document.getElementById('retreatLead').textContent = '浓雾已散，曹军看清草人追击！';
+      renderVerdict(null, '能见度 V（' + v + ' 米）已达船距 d（' + state.distance + ' 米），被曹军看清追击！');
+    } else {
+      qBlock.style.display = 'block';
+      document.getElementById('retreatLead').textContent =
+        reason === 'timeout' ? '时辰已至 09:00！长江自西向东流，往哪边走？' : '收船急回！长江自西向东流，往哪边走？';
+    }
+
+    goToStep(4);
+  }
+
+  document.querySelectorAll('.retreat-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.retreat-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      renderVerdict(card.dataset.dir, null);
+    });
+  });
+
+  function fireLikeBurst(hostEl) {
+    if (!hostEl || !motionEnabled()) return;
+    const ring = hostEl.querySelector('.burst-ring');
+    const sparks = Array.from(hostEl.querySelectorAll('.burst-spark'));
+    ring.animate([
+      { scale: '0.35', opacity: 0.95 },
+      { scale: '1.85', opacity: 0 }
+    ], { duration: 640, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' });
+    sparks.forEach((sp, i) => {
+      const ang = (i / sparks.length) * Math.PI * 2 + 0.15;
+      const dist = i % 2 ? 56 : 74;
+      sp.animate([
+        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+        { transform: 'translate(' + (Math.cos(ang) * dist).toFixed(1) + 'px,' + (Math.sin(ang) * dist).toFixed(1) + 'px) scale(0.15)', opacity: 0 }
+      ], { duration: 680, delay: 40, easing: 'cubic-bezier(0.15, 0.75, 0.3, 1)' });
+    });
+  }
+
+  function renderVerdict(retreatDir, earlyReason) {
+    const sim = state.sim;
+    const total = Math.round(sim.leftTotal + sim.rightTotal);
+    const v = getVisibility(state.day, sim.tMin);
+
+    const okArrows = total >= TARGET_ARROWS;
+    const okBalance = !sim.capsized;
+    const okEscape = !sim.spotted && (v < state.distance) && (retreatDir === 'east');
+    const allPass = okArrows && okBalance && okEscape;
+
+    if (allPass) {
+      state.passed = true;
+      state.revealUnlocked = true;
+    } else {
+      state.failCount += 1;
+      if (state.failCount >= 2) {
+        state.revealUnlocked = true;
+      }
+    }
+    updateNav();
+
+    let escapeText = '';
+    if (sim.spotted || v >= state.distance) {
+      escapeText = '能见度 V（' + Math.round(v) + 'm）≥ d（' + state.distance + 'm），已被看清追击';
+    } else if (retreatDir === 'west') {
+      escapeText = '逆水向西太慢，被曹军追及';
+    } else {
+      escapeText = 'V（' + Math.round(v) + 'm）< d（' + state.distance + 'm）且顺水向东脱身';
+    }
+
+    const sparksHtml = '<div class="burst-host" id="winBurstHost"><span class="burst-ring"></span>' +
+      Array.from({ length: 12 }, () => '<span class="burst-spark"></span>').join('') + '</div>';
+
+    let html = '<div class="verdict-panel ' + (allPass ? 'pass' : 'fail') + '" id="verdictBox">';
+    html += '<div class="verdict-head">';
+    html += '<h3>' + (allPass ? '功成身退：十万枝箭如期拜纳' : '军令难全：未能全身借箭') + '</h3>';
+    html += '<div class="verdict-seal">' + (allPass ? '功成身退' : '军令难全') + (allPass ? sparksHtml : '') + '</div>';
+    html += '</div>';
+    if (earlyReason) {
+      html += '<p style="color:#ff8e86; margin:10px 0 0; font-size:0.9rem;">' + earlyReason + '</p>';
+    }
+    html += '<ul class="check-list">';
+    html += '<li><span class="check-tag ' + (okArrows ? 'ok' : 'no') + '">' + (okArrows ? '[达成]' : '[未达]') + '</span><span>累计箭数：' + total.toLocaleString('en-US') + ' 支（需 ≥ 100,000）</span></li>';
+    html += '<li><span class="check-tag ' + (okBalance ? 'ok' : 'no') + '">' + (okBalance ? '[达成]' : '[未达]') + '</span><span>船身平衡：' + (okBalance ? '最大倾角 ' + sim.maxAbsTilt.toFixed(1) + '° ≤ 18°' : '倾角逾 18° 翻覆') + '</span></li>';
+    html += '<li><span class="check-tag ' + (okEscape ? 'ok' : 'no') + '">' + (okEscape ? '[达成]' : '[未达]') + '</span><span>安全离场：' + escapeText + '</span></li>';
+    html += '</ul>';
+
+    html += '<div class="verdict-actions">';
+    html += '<div style="display:flex; gap:10px; flex-wrap:wrap;">';
+    html += '<button type="button" class="btn-ghost" id="btnRetryDeploy">改布阵重来</button>';
+    html += '<button type="button" class="btn-ghost" id="btnRetryDay">改天时重来</button>';
+    html += '</div>';
+    if (state.revealUnlocked) {
+      html += '<button type="button" class="btn-gold" id="btnGoReveal">' + (allPass ? '查看原文揭晓 →' : '已试两次，看揭晓 →') + '</button>';
+    } else {
+      html += '<span style="font-size:0.78rem; color:var(--bone-dim);">失败 2 次可直看揭晓（当前第 ' + state.failCount + ' 次）</span>';
+    }
+    html += '</div></div>';
+
+    const vCont = document.getElementById('verdictContainer');
+    vCont.innerHTML = html;
+
+    if (allPass) {
+      audio.playWinChime();
+      fireLikeBurst(document.getElementById('winBurstHost'));
+    } else {
+      audio.playFailThud();
+      triggerShake(document.getElementById('verdictBox'));
+    }
+
+    document.getElementById('btnRetryDeploy').addEventListener('click', () => goToStep(2));
+    document.getElementById('btnRetryDay').addEventListener('click', () => goToStep(1));
+    const revBtn = document.getElementById('btnGoReveal');
+    if (revBtn) revBtn.addEventListener('click', () => goToStep(5));
+  }
+
+  /* ===== 第 5 关：揭晓四幕与逐字原文切换 ===== */
+  const alignQuotes = [
+    '「第三日四更时分」',
+    '「是夜大雾漫天，长江之中，雾气更甚，对面不相见。」',
+    '「头西尾东，一带摆开，就船上擂鼓呐喊。」',
+    '「把船掉转，头东尾西，逼近水寨受箭」',
+    '「待至日高雾散，孔明令收船急回。」',
+    '「船轻水急，已放回二十余里，追之不及」',
+    '「每船上箭约五六千矣。」'
+  ];
+
+  const alignChips = Array.from(document.querySelectorAll('#alignChips .align-chip'));
+  const alignQuoteText = document.getElementById('alignQuoteText');
+  alignChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      const idx = Number(chip.dataset.idx);
+      alignChips.forEach((c, i) => c.classList.toggle('active', i === idx));
+      alignQuoteText.textContent = alignQuotes[idx];
+    });
+  });
+
+  const revealTabs = Array.from(document.querySelectorAll('.reveal-tab'));
+  const revealPanes = [0, 1, 2, 3].map(i => document.getElementById('reveal-pane-' + i));
+  const btnNextRevealPane = document.getElementById('btnNextRevealPane');
+  let curRevealPane = 0;
+
+  function showRevealPane(idx) {
+    curRevealPane = idx % 4;
+    revealTabs.forEach((t, i) => t.classList.toggle('active', i === curRevealPane));
+    revealPanes.forEach((p, i) => p.classList.toggle('active', i === curRevealPane));
+    btnNextRevealPane.textContent = curRevealPane === 3 ? '回到原文对照 ↺' : '下一幕 →';
+  }
+
+  revealTabs.forEach(tab => {
+    tab.addEventListener('click', () => showRevealPane(Number(tab.dataset.pane)));
+  });
+  btnNextRevealPane.addEventListener('click', () => showRevealPane((curRevealPane + 1) % 4));
+
+  /* ===== 初始化 ===== */
+  syncStep1UI();
+  syncStep2UI();
+  updateNav();
+})();
+</script>
+</body>
+</html>
