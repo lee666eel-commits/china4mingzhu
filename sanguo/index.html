@@ -1847,6 +1847,27 @@ body{background:radial-gradient(ellipse 40% 35% at 82% 12%,rgba(223,230,232,.10)
 .retreat-card-title{font-family:var(--kai);font-weight:400;font-size:clamp(22px,3.2vh,38px)}
 .footer-bar{font-size:12px}
 @media (max-width:640px){html,body{font-size:15px}.s0-title{font-size:52px}#stage-0::before{display:none}}
+.s0-rules{list-style:none;counter-reset:r;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:4px auto 0;padding:0;font-size:clamp(15px,2vh,22px);color:var(--bone)}
+.s0-rules li{counter-increment:r}
+.s0-rules li::before{content:counter(r,cjk-ideographic) "、";color:var(--seal)}
+.s0-rules b{color:var(--gold);font-weight:700}
+.s0-board{margin:6px 0 0;font-size:clamp(14px,1.7vh,18px);color:var(--bone-dim)}
+.sim-tip{margin:4px 0 0;font-size:clamp(13px,1.6vh,17px);color:var(--bone-dim);line-height:1.5}
+.merit{margin:0 0 18px;padding:14px 16px;border:1px solid var(--gold-soft);border-radius:4px;background:rgba(201,164,92,.06)}
+.merit-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.merit-rank{font-family:var(--kai);font-size:clamp(26px,3.4vh,40px);color:var(--gold);letter-spacing:.08em}
+.merit-num{font-size:clamp(18px,2.2vh,24px);color:var(--bone)}
+.merit-note,.merit-next{margin:6px 0 0;font-size:.92rem;color:var(--bone-dim);line-height:1.6}
+.merit-next b{color:var(--gold)}
+.merit-form{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.merit-form input{flex:1 1 140px;min-height:44px;padding:0 12px;background:rgba(0,0,0,.3);border:1px solid var(--line-strong);border-radius:3px;color:var(--bone);font:inherit}
+.merit-saved{color:var(--safe);font-size:.95rem;line-height:44px}
+.merit-board{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.merit-board li{display:grid;grid-template-columns:2em 1fr auto auto;gap:10px;padding:5px 10px;font-size:.9rem;background:rgba(232,222,196,.04);border-radius:3px}
+.merit-board li.me{outline:1px solid var(--gold)}
+.merit-board li.empty{display:block;color:var(--bone-dim)}
+.merit-board li span:first-child{color:var(--seal)}
+.merit-board li span:last-child{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -1893,6 +1914,12 @@ body{background:radial-gradient(ellipse 40% 35% at 82% 12%,rgba(223,230,232,.10)
       </div>
 
       <p class="s0-brief">周瑜限十日造十万箭。按住盖印，立三日军令状。</p>
+      <ol class="s0-rules" aria-label="军令三条">
+        <li>借足<b>十万</b>枝箭</li>
+        <li>二十只船<b>不翻</b>（倾角 ≤ 18°）</li>
+        <li>雾散前<b>收船</b>，平安脱身</li>
+      </ol>
+      <p class="s0-board" id="s0Board">借得越多，战功越高，可登「战功榜」。</p>
 
       <div class="hold-seal-wrap">
         <button class="hold-seal-btn" id="btnHoldSeal" type="button" aria-describedby="holdSealHint">
@@ -1910,7 +1937,7 @@ body{background:radial-gradient(ellipse 40% 35% at 82% 12%,rgba(223,230,232,.10)
     <div class="stage-top">
       <div class="stage-title-wrap">
         <span class="stage-kicker">第 1 关 · 观天</span>
-        <p class="stage-lead">观三日天象，定出船日与时辰。</p>
+        <p class="stage-lead">要有大雾掩护，曹军才看不清草人。哪一天、几更出发？</p>
       </div>
       <span class="stage-badge">天文 ／ 气象</span>
     </div>
@@ -2088,7 +2115,7 @@ body{background:radial-gradient(ellipse 40% 35% at 82% 12%,rgba(223,230,232,.10)
     <div class="stage-top">
       <div class="stage-title-wrap">
         <span class="stage-kicker">第 2 关 · 布阵</span>
-        <p class="stage-lead">调船距与擂鼓，落入亮带方可借箭。</p>
+        <p class="stage-lead">V＝雾中看得多远。船距 d 要大于 V（看不清草人），又小于 150 米（箭射得到）；还得擂鼓，曹军才放箭。</p>
       </div>
       <span class="stage-badge">数学 ／ 地理</span>
     </div>
@@ -2232,6 +2259,7 @@ body{background:radial-gradient(ellipse 40% 35% at 82% 12%,rgba(223,230,232,.10)
           <span id="simHeaderInfo">--</span>
           <span id="simOrientationBadge" style="color:var(--gold); font-weight:700;">头西尾东（左舷迎箭）</span>
         </div>
+        <p class="sim-tip">箭只射向迎箭那一舷：倾斜仪变红，就滑动掉转船头；能见度 V 快追上船距 d，就按「收船离场」。</p>
         <div class="sim-top-right">
           <button type="button" class="icon-btn" id="btnPause">暂停</button>
           <button type="button" class="icon-btn" id="btnSpeed">速度 ×1</button>
@@ -2530,7 +2558,7 @@ body{background:radial-gradient(ellipse 40% 35% at 82% 12%,rgba(223,230,232,.10)
   const motionEnabled = () => !reducedMotion.matches;
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
-  /* ===== 状态（仅存内存，不用 localStorage） ===== */
+  /* ===== 状态（仅存内存；只有战功榜存 localStorage） ===== */
   const state = {
     step: 0,
     maxUnlockedStep: 0,
@@ -3289,6 +3317,7 @@ body{background:radial-gradient(ellipse 40% 35% at 82% 12%,rgba(223,230,232,.10)
       const sim = state.sim;
       if (!sim || sim.ended || sim.turningRemain > 0) return;
       sim.turningRemain = TURN_DURATION;
+      sim.turns = (sim.turns || 0) + 1;
       setPos(0);
     }
 
@@ -3978,7 +4007,9 @@ body{background:radial-gradient(ellipse 40% 35% at 82% 12%,rgba(223,230,232,.10)
     updateNav();
 
     let escapeText = '';
-    if (sim.spotted || v >= state.distance) {
+    if (sim.capsized) {
+      escapeText = '船已翻覆，无从离场';
+    } else if (sim.spotted || v >= state.distance) {
       escapeText = '能见度 V（' + Math.round(v) + 'm）≥ d（' + state.distance + 'm），已被看清追击';
     } else if (retreatDir === 'west') {
       escapeText = '逆水向西太慢，被曹军追及';
@@ -4002,6 +4033,7 @@ body{background:radial-gradient(ellipse 40% 35% at 82% 12%,rgba(223,230,232,.10)
     html += '<li><span class="check-tag ' + (okBalance ? 'ok' : 'no') + '">' + (okBalance ? '[达成]' : '[未达]') + '</span><span>船身平衡：' + (okBalance ? '最大倾角 ' + sim.maxAbsTilt.toFixed(1) + '° ≤ 18°' : '倾角逾 18° 翻覆') + '</span></li>';
     html += '<li><span class="check-tag ' + (okEscape ? 'ok' : 'no') + '">' + (okEscape ? '[达成]' : '[未达]') + '</span><span>安全离场：' + escapeText + '</span></li>';
     html += '</ul>';
+    if (allPass) html += renderMerit(total, sim);
 
     html += '<div class="verdict-actions">';
     html += '<div style="display:flex; gap:10px; flex-wrap:wrap;">';
@@ -4030,7 +4062,77 @@ body{background:radial-gradient(ellipse 40% 35% at 82% 12%,rgba(223,230,232,.10)
     document.getElementById('btnRetryDay').addEventListener('click', () => goToStep(1));
     const revBtn = document.getElementById('btnGoReveal');
     if (revBtn) revBtn.addEventListener('click', () => goToStep(5));
+    if (allPass) bindMerit(total, sim);
   }
+
+  /* ===== 战功与战功榜（只叠在判定之上，模拟本身不动；榜存本机浏览器） ===== */
+  // ponytail: 榜只存在这台设备的 localStorage；全班共用一张榜需后端（例如 Google 表单），要时再加
+  const BOARD_KEY = 'sg46-board-v1';
+  const RANKS = [
+    [280000, '多智近妖', '鲁迅评《三国演义》：「状诸葛之多智而近妖」'],
+    [220000, '神机妙算', '远超原著所得'],
+    [150000, '折曹十五六万', '原著：「曹操平白折了十五六万箭」'],
+    [120000, '孔明之数', '原著：「每船上箭约五六千矣」，二十船合十万余'],
+    [100000, '如期交令', '军令状达标']
+  ];
+  function rankOf(n) { return RANKS.find(r => n >= r[0]) || null; }
+  function loadBoard() { try { return JSON.parse(localStorage.getItem(BOARD_KEY)) || []; } catch (e) { return []; } }
+  function saveBoard(b) { try { localStorage.setItem(BOARD_KEY, JSON.stringify(b)); } catch (e) {} }
+  function sortBoard(b) { return b.sort((x, y) => y.a - x.a || x.t - y.t).slice(0, 8); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function fmt(n) { return n.toLocaleString('en-US'); }
+
+  function meritHint(total, sim) {
+    const v = getVisibility(state.day, sim.tMin), d = state.distance;
+    const turns = sim.turns || 0;
+    if (d - v > 15) return '收船早了：雾的能见度离船距还差 ' + Math.round(d - v) + ' 米，可以再撑一会儿。';
+    if (d > 70) return '船再靠近曹营些，命中率更高；但雾散到船距的时刻也会提早。';
+    if (state.watch === 4) return '早一更出发，能多受一个时辰的箭；只是船要多掉转几次才不会翻。';
+    if (sim.maxAbsTilt > 14) return '倾角逼近 18°：掉转的时机再算准些，让两舷箭数更平均。';
+    return '每掉转一次，就有 10 分钟不受箭。能不能少转一次，又不翻船？';
+  }
+
+  function renderMerit(total, sim) {
+    const r = rankOf(total);
+    const next = RANKS.slice().reverse().find(x => x[0] > total);
+    const board = loadBoard();
+    const best = board.length ? board[0].a : 0;
+    let h = '<div class="merit">';
+    h += '<div class="merit-head"><span class="merit-rank">' + r[1] + '</span><span class="merit-num">' + fmt(total) + ' 支</span></div>';
+    h += '<p class="merit-note">' + r[2] + (sim.maxAbsTilt <= 10 ? '　·　另得「箭均船平」：最大倾角不过 10°' : '') + '</p>';
+    if (next) h += '<p class="merit-next">距「' + next[1] + '」还差 <b>' + fmt(next[0] - total) + '</b> 支。' + meritHint(total, sim) + '</p>';
+    else h += '<p class="merit-next">已是最高战功。' + meritHint(total, sim) + '</p>';
+    if (state.watch === 3) h += '<p class="merit-next">原著孔明是四更才到。你早一更出发、借得更多——他为什么不更早？想一想。</p>';
+    if (best) h += '<p class="merit-next">本机最佳：' + esc(board[0].n) + ' ' + fmt(best) + ' 支' + (total > best ? '　<b>你刷新了纪录！</b>' : '') + '</p>';
+    h += '<form class="merit-form" id="meritForm"><input id="meritName" maxlength="8" placeholder="留下名号（可不填）" aria-label="名号"><button type="submit" class="btn-gold">登上战功榜</button></form>';
+    h += '<ol class="merit-board" id="meritBoard">' + boardHtml(board) + '</ol>';
+    h += '</div>';
+    return h;
+  }
+  function boardHtml(b, hiTs) {
+    if (!b.length) return '<li class="empty">战功榜还空着，第一个留名吧。</li>';
+    return b.map((e, i) => '<li' + (e.ts === hiTs ? ' class="me"' : '') + '><span>' + (i + 1) + '</span><span>' + esc(e.n) + '</span><span>' + fmt(e.a) + ' 支</span><span>' + e.r + '</span></li>').join('');
+  }
+  function bindMerit(total, sim) {
+    const form = document.getElementById('meritForm');
+    if (!form) return;
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      if (sim.recorded) return;
+      sim.recorded = true;
+      const e = { n: (document.getElementById('meritName').value.trim() || '无名小卒').slice(0, 8), a: total, t: +sim.maxAbsTilt.toFixed(1), r: rankOf(total)[1], ts: Date.now() };
+      const b = sortBoard(loadBoard().concat(e));
+      saveBoard(b);
+      document.getElementById('meritBoard').innerHTML = boardHtml(b, e.ts);
+      form.innerHTML = '<span class="merit-saved">' + (b.some(x => x.ts === e.ts) ? '已登榜。' : '这次没挤进前八名。') + '再来一局，冲更高？</span>';
+      syncS0Board();
+    });
+  }
+  function syncS0Board() {
+    const b = loadBoard(), el = document.getElementById('s0Board');
+    if (el && b.length) el.textContent = '战功榜首：' + b[0].n + '　' + fmt(b[0].a) + ' 支（' + b[0].r + '）。你能超过吗？';
+  }
+  syncS0Board();
 
   /* ===== 第 5 关：揭晓四幕与逐字原文切换 ===== */
   const alignQuotes = [
