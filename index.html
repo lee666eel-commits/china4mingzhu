@@ -1,22 +1,60 @@
 <!doctype html>
 <html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>四大名著·引起动机</title>
+<title>四大名著引起动机</title>
+<meta name="description" content="南华独中名著课：四部名著、四个经典情节的十分钟互动引起动机">
+<link rel="icon" href="assets/crest.webp">
 <style>
-:root{--paper:#f6f1e7;--ink:#1f1b16;--muted:#6b6257;--seal:#b2382b;--line:#d8cfc0}
-@media (prefers-color-scheme:dark){:root{--paper:#1b1916;--ink:#ece6da;--muted:#a59b8c;--line:#3a352e}}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif}
-main{max-width:640px;margin:0 auto;padding:12vh 16px 10vh}
-h1{font-size:clamp(28px,5vw,40px);letter-spacing:.12em;margin:0 0 .4em}
-p.sub{color:var(--muted);margin:0 0 3em}
-a,span.todo{display:flex;justify-content:space-between;align-items:baseline;padding:1.1em 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:clamp(19px,3vw,24px)}
-a:hover b{color:var(--seal)} small{color:var(--muted);font-size:.7em} span.todo{color:var(--muted)}
-nav{border-bottom:1px solid var(--line)}
-</style></head><body><main>
-<h1>四大名著·引起动机</h1>
-<p class="sub">南华独中名著课　每部一个经典情节，十分钟走进原著</p>
-<nav>
-<a href="xiyouji/"><b>初一　西游记　三打白骨精</b><small>第二十七回</small></a>
-<span class="todo">初二　水浒传　宋江落不落草<small>制作中</small></span>
-<a href="sanguo/"><b>初三　三国演义　草船借箭</b><small>第四十六回</small></a>
-<span class="todo">高一　红楼梦　应对的智慧<small>制作中</small></span>
-</nav></main></body></html>
+:root{--bg:#100e0d;--bone:#ece2cc;--muted:#a1968a;--gold:#c9a45c;--seal:#b8322a;--line:rgba(236,226,204,.14)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--bone);font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;overflow-x:hidden}
+body{min-height:100vh;background:radial-gradient(ellipse 70% 50% at 50% 0%,#2a2219 0%,transparent 70%),var(--bg)}
+header{display:flex;flex-direction:column;align-items:center;text-align:center;padding:5vh 16px 3vh}
+.crest{width:clamp(84px,8vw,120px);height:auto;filter:drop-shadow(0 0 24px rgba(201,164,92,.25));animation:rise 1.2s ease both}
+.school{margin:.9em 0 0;font-size:clamp(14px,1.2vw,18px);letter-spacing:.5em;color:var(--muted);padding-left:.5em}
+h1{margin:.3em 0 .2em;font-size:clamp(34px,4.4vw,64px);letter-spacing:.22em;padding-left:.22em;font-weight:700}
+.sub{margin:0;color:var(--muted);font-size:clamp(15px,1.3vw,20px);letter-spacing:.12em}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.4vw,24px);max-width:1600px;margin:0 auto;padding:2vh clamp(16px,3vw,48px) 3vh}
+.card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(340px,54vh,600px);border:1px solid var(--line);border-radius:6px;overflow:hidden;color:inherit;text-decoration:none;background:var(--c,#151311);isolation:isolate;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .4s;animation:rise 1s ease both;animation-delay:calc(var(--i)*.12s + .2s)}
+.card:hover,.card:focus-visible{transform:translateY(-6px);border-color:var(--gold);outline:none}
+.art{position:absolute;inset:0;z-index:-1}
+.art img{width:100%;height:100%;object-fit:cover;object-position:center 30%;opacity:.55;transition:opacity .5s,transform 6s ease;-webkit-mask-image:radial-gradient(ellipse 80% 75% at 50% 40%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 80% 75% at 50% 40%,#000 45%,transparent 100%)}
+.card:hover .art img{opacity:.85;transform:scale(1.05)}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(10,9,8,.92) 82%)}
+.txt{padding:clamp(16px,1.6vw,28px)}
+.grade{display:inline-block;border:1px solid var(--seal);color:#e8a79f;font-size:clamp(13px,1vw,16px);letter-spacing:.2em;padding:.15em .6em;margin-bottom:.8em}
+.book{display:block;font-size:clamp(14px,1.05vw,18px);color:var(--muted);letter-spacing:.1em;white-space:nowrap}
+.title{display:block;font-size:clamp(24px,1.9vw,36px);font-weight:700;letter-spacing:.06em;margin:.2em 0 .35em;white-space:nowrap}
+.hook{display:block;font-size:clamp(14px,1.05vw,17px);color:var(--muted);line-height:1.6}
+.go{display:inline-block;margin-top:1em;color:var(--gold);font-size:clamp(14px,1vw,16px);letter-spacing:.2em}
+footer{text-align:center;color:#6f665c;font-size:13px;line-height:1.8;padding:1vh 16px 4vh}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (max-width:1100px){main{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){main{grid-template-columns:1fr}.card{min-height:280px}.school{letter-spacing:.25em}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header>
+  <img class="crest" src="assets/crest.webp" alt="南华独中校徽">
+  <p class="school">霹雳曼绒南华独立中学</p>
+  <h1>四大名著</h1>
+  <p class="sub">名著课 · 十分钟引起动机 · 四个经典情节，自己动手走进原著</p>
+</header>
+<main>
+  <a class="card" href="xiyouji/" style="--i:0;--c:#0f1813">
+    <span class="art"><img src="xiyouji/img/plate27a-ink.webp" alt=""></span>
+    <span class="txt"><span class="grade">初一</span><span class="book">西游记 · 第二十七回</span><span class="title">打，还是不打？</span><span class="hook">你是孙悟空：三个人走向师父，你能不能看穿？</span><span class="go">进入 →</span></span>
+  </a>
+  <a class="card" href="shuihu/" style="--i:1;--c:#1b1210">
+    <span class="art"><img src="shuihu/img/songjiang-ink.webp" alt=""></span>
+    <span class="txt"><span class="grade">初二</span><span class="book">水浒传 · 第二十二至四十二回</span><span class="title">宋江人格配比器</span><span class="hook">把一百分分给忠、孝、义，看你的宋江会不会落草。</span><span class="go">进入 →</span></span>
+  </a>
+  <a class="card" href="sanguo/" style="--i:2;--c:#0c1418">
+    <span class="art"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a44"/><stop offset="1" stop-color="#0c1418"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="14"/></filter></defs><rect width="400" height="500" fill="url(#f)"/><g stroke="#ece2cc" stroke-width="1.4" fill="none" opacity=".7"><path d="M0 300 Q100 290 200 300 T400 298"/><path d="M0 330 Q120 322 220 332 T400 328" opacity=".5"/><g transform="translate(60 250)"><path d="M0 30 L90 30 L76 46 L12 46 Z"/><path d="M45 30 V4 M30 30 V10 M60 30 V10"/></g><g transform="translate(230 262) scale(.8)"><path d="M0 30 L90 30 L76 46 L12 46 Z"/><path d="M45 30 V4 M30 30 V10 M60 30 V10"/></g><g stroke="#c9a45c" opacity=".8"><path d="M330 120 L280 170 M350 140 L300 190 M310 100 L262 148 M370 170 L320 218"/></g></g><g filter="url(#b)" fill="#dfe6e8" opacity=".35"><ellipse cx="120" cy="230" rx="180" ry="60"/><ellipse cx="300" cy="300" rx="160" ry="50"/></g></svg></span>
+    <span class="txt"><span class="grade">初三</span><span class="book">三国演义 · 第四十六回</span><span class="title">三日十万箭</span><span class="hook">观天、布阵、受箭、平衡船身，调对参数才借得到。</span><span class="go">进入 →</span></span>
+  </a>
+  <a class="card" href="honglou/" style="--i:3;--c:#17131b">
+    <span class="art"><img src="honglou/img/xiaohong-ink.webp" alt=""></span>
+    <span class="txt"><span class="grade">高一</span><span class="book">红楼梦 · 第三至三十二回</span><span class="title">荣国府招聘会</span><span class="hook">没有文凭、没有关系，只有一张嘴。</span><span class="go">进入 →</span></span>
+  </a>
+</main>
+<footer>插图：明《李卓吾先生批评西游记》刊本 · 明 陈洪绶《水浒叶子》 · 清 改琦《红楼梦图咏》（公有领域，Wikimedia Commons）<br>动效参考 ui-moments（MIT）· AI 赋能备课示范</footer>
+</body></html>
