@@ -1806,6 +1806,47 @@ button:focus-visible, input:focus-visible {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ===== 飞鑫重做：视觉覆盖层（只改样式，脚本逐字未动） ===== */
+@font-face{font-family:"WK";src:url(../fonts/wk.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"NS";src:url(../fonts/ns.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{--font-serif:"NS","Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;--kai:"WK","LXGW WenKai","Kaiti SC","STKaiti","KaiTi",var(--font-serif)}
+html,body{font-size:clamp(16px,2vh,24px)}
+body{background:radial-gradient(ellipse 40% 35% at 82% 12%,rgba(223,230,232,.10),transparent 70%),radial-gradient(ellipse 90% 60% at 50% 110%,#16232a,transparent 70%),var(--bg-deep)}
+.topbar{height:clamp(52px,6.4vh,70px);background:linear-gradient(180deg,rgba(11,18,22,.9),rgba(11,18,22,0));border-bottom:0;backdrop-filter:none}
+.brand-title{font-family:var(--kai);font-weight:400;font-size:1.15rem;letter-spacing:.2em}
+.brand-sub{font-size:.75rem}
+.step-btn{font-size:.8rem;padding:.35em .8em}
+.icon-btn{font-size:.78rem}
+.stage{padding-top:clamp(66px,8vh,92px)}
+.stage-badge{display:none}
+.stage-kicker{font-size:.85rem;letter-spacing:.3em;font-weight:500}
+.stage-lead{font-family:var(--kai);font-weight:400;font-size:clamp(22px,3.5vh,42px);letter-spacing:.06em}
+.hero-quote{word-break:normal;line-break:strict;font-family:var(--kai);font-weight:400;font-size:clamp(26px,4.6vh,58px);line-height:1.5;text-wrap:balance}
+.hero-quote-src{font-size:.85rem}
+#stage-0::before{content:"草船借箭";position:absolute;right:5vw;top:12vh;writing-mode:vertical-rl;font-family:var(--kai);font-size:min(17vh,12vw);letter-spacing:.12em;color:var(--bone);opacity:.07;pointer-events:none}
+#stage-0::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34vh;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 22px,rgba(223,230,232,.035) 22px 23px);-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+.s0-title{font-family:var(--kai);font-weight:400;font-size:clamp(56px,13vh,150px);letter-spacing:.14em;padding-left:.14em}
+.s0-sub{text-wrap:balance;font-size:.95rem;letter-spacing:.3em;margin-top:0}
+.s0-quote-stage,.reveal-quote-card{border:0;background:none}
+.s0-brief{font-size:clamp(18px,2.6vh,30px)}
+.hold-seal-label{font-size:1rem}
+.sky-card{background:linear-gradient(180deg,rgba(18,28,34,.35),rgba(11,18,22,.15));border:1px solid rgba(232,222,196,.12);border-radius:0}
+.sky-card.selected{border:1px solid var(--gold);background:linear-gradient(180deg,rgba(201,164,92,.10),rgba(11,18,22,.1))}
+.sky-day{font-family:var(--kai);font-weight:400;font-size:clamp(24px,3.6vh,42px);letter-spacing:.12em}
+.meteo-cell{border:0;background:none}
+.meteo-num{font-family:var(--font-serif);font-size:clamp(18px,2.7vh,32px)}
+.meteo-label{font-size:.8rem}
+.watch-btn{font-size:.95rem}
+.dock-label{font-size:.78rem}
+.dock-val{font-family:var(--font-serif);font-size:clamp(22px,3.3vh,40px)}
+.hud-pill,.summary-chip,.sim-log-pill{font-size:.85rem}
+.reveal-tab,.align-chip{font-size:.9rem}
+.reveal-note{font-family:var(--kai);font-size:clamp(20px,3vh,36px)}
+.final-cue{font-family:var(--kai);font-size:clamp(22px,3.2vh,38px)}
+.retreat-card-title{font-family:var(--kai);font-weight:400;font-size:clamp(22px,3.2vh,38px)}
+.footer-bar{font-size:12px}
+@media (max-width:640px){html,body{font-size:15px}.s0-title{font-size:52px}#stage-0::before{display:none}}
 </style>
 </head>
 <body>
