@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>打，还是不打？</title>
+<meta name="description" content="《西游记》第二十七回三打白骨精：你是孙悟空，按住铜镜照妖，再看原著怎么写">
+<style>
+@font-face{font-family:"WK";src:url(../fonts/wk.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"NS";src:url(../fonts/ns.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{
+  --ink:#0c1511;--ink2:#13201a;--moss:#2c4637;--bone:#e8dec4;--gold:#c9a45c;--zhu:#b8322a;--mute:#9aa596;--line:rgba(232,222,196,.16);
+  --serif:"NS","Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  --kai:"WK","LXGW WenKai","Kaiti SC","STKaiti","KaiTi",var(--serif);
+  --t-body:clamp(16px,2.3vh,26px);--t-lead:clamp(19px,3.1vh,36px);--t-h:clamp(26px,4.6vh,54px);--t-q:clamp(24px,4.2vh,48px);
+  --D:min(66vh,42vw);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);font-family:var(--serif);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{background:linear-gradient(115deg,transparent 30%,rgba(201,214,190,.05) 45%,transparent 60%),radial-gradient(ellipse 60% 70% at 70% 30%,#16271e,transparent 75%),var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.v{writing-mode:vertical-rl;text-orientation:mixed}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#bg .plate{position:absolute;right:-4vw;top:-6vh;height:118vh;opacity:.16;animation:kb 40s ease-in-out infinite alternate}
+#bg .tree{position:absolute;left:-6vw;top:-8vh;width:min(44vw,640px);opacity:.22;transform:scaleX(-1)}
+@keyframes kb{to{transform:scale(1.08) translate(-2vw,1vh)}}
+#mist{position:fixed;inset:0;z-index:1;pointer-events:none}
+#vig{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 26vmin rgba(0,0,0,.85);z-index:6}
+
+#chrome{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(10px,1.6vh,20px) clamp(14px,2vw,36px);z-index:20;pointer-events:none}
+#chrome>*{pointer-events:auto}
+.brand{font-size:clamp(15px,2vh,22px);letter-spacing:.3em;color:var(--mute)}
+.brand b{color:var(--bone);font-weight:600}
+.nav{display:flex;align-items:center;gap:clamp(6px,.8vw,12px)}
+.dot{min-width:clamp(36px,4.6vh,48px);height:clamp(36px,4.6vh,48px);padding:0 .5em;border-radius:24px;border:1px solid var(--line);font-size:clamp(15px,2vh,21px);color:var(--mute);white-space:nowrap}
+.dot.on{border-color:var(--gold);color:var(--ink);background:var(--gold)}
+.arrow{width:clamp(40px,5vh,52px);height:clamp(40px,5vh,52px);border-radius:50%;border:1px solid var(--line);font-size:clamp(17px,2.4vh,24px)}
+.arrow:hover,.dot:hover{border-color:var(--gold)}
+.again{white-space:nowrap;font-size:clamp(15px,2vh,21px);letter-spacing:.2em;color:var(--mute);padding:0 .4em;min-height:44px}
+
+.act{position:fixed;inset:0;display:none;z-index:3}
+.act.on{display:block;animation:enter .8s ease both}
+@keyframes enter{from{opacity:0}to{opacity:1}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:clamp(46px,6.4vh,64px);padding:0 1.3em;font-size:clamp(17px,2.5vh,26px);letter-spacing:.25em;border:1px solid var(--line);border-radius:2px;transition:.25s;white-space:nowrap}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.btn[hidden]{display:none}
+.row{display:flex;gap:clamp(10px,1.2vw,18px);flex-wrap:wrap;align-items:center}
+.chap{font-size:clamp(15px,2.1vh,22px);letter-spacing:.3em;color:var(--gold)}
+.h{font-size:var(--t-h);font-weight:700;letter-spacing:.06em;margin:0;line-height:1.3;text-wrap:balance}
+.say{font-size:var(--t-body);color:var(--mute);margin:0;letter-spacing:.08em}
+.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(5px)}}
+
+/* 开场 */
+#a0 .wrap{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+#a0 .wk{justify-self:end;height:72vh;margin-right:3vw;animation:float 6s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(201,164,92,.25))}
+@keyframes float{50%{transform:translateY(-1.6vh)}}
+#a0 .txt{display:flex;flex-direction:column;gap:clamp(14px,2.6vh,30px);align-items:flex-start;padding-right:6vw}
+#a0 h1{margin:0;font-family:var(--kai);font-weight:400;font-size:clamp(46px,10vh,120px);line-height:1.15;letter-spacing:.06em}
+#a0 h1 em{font-style:normal;color:var(--gold)}
+#a0 .lead{font-family:var(--kai);font-size:var(--t-lead);margin:0}
+.orb{position:relative;width:clamp(100px,14vh,150px);height:clamp(100px,14vh,150px);border-radius:50%;display:grid;place-items:center;font-family:var(--kai);font-size:clamp(24px,3.6vh,38px);color:var(--ink);background:radial-gradient(circle at 50% 45%,#f3d58f,#c9a45c 55%,#7d5f2a);box-shadow:0 0 40px rgba(201,164,92,.5)}
+.orb::before,.orb::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px solid rgba(201,164,92,.5);animation:breath 2.6s ease-in-out infinite}
+.orb::after{inset:-30px;animation-delay:1.3s;border-color:rgba(201,164,92,.25)}
+@keyframes breath{50%{transform:scale(1.08);opacity:.3}}
+
+/* 回合：铜镜 */
+.round .mirrorbox{position:absolute;left:5vw;top:50%;transform:translateY(-46%);width:var(--D);display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,18px)}
+.mirror{position:relative;width:var(--D);height:var(--D);border-radius:50%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:radial-gradient(circle at 42% 38%,#1d3127,#0e1913 70%);box-shadow:0 0 0 2px rgba(201,164,92,.55),0 0 0 12px #1a2219,0 0 0 13px rgba(201,164,92,.35),0 20px 60px rgba(0,0,0,.7),inset 0 0 50px rgba(0,0,0,.8)}
+.mirror::before{content:"";position:absolute;inset:-20px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+.mirror .poem{position:absolute;inset:16%;display:flex;align-items:center;justify-content:center;transition:opacity .6s}
+.mirror .poem div{writing-mode:vertical-rl;font-family:var(--kai);font-size:calc(var(--D)*.062);line-height:1.5;letter-spacing:.08em;color:var(--bone);text-shadow:0 0 12px rgba(0,0,0,.8)}
+.mirror .fig{position:absolute;inset:6% 0 0;background-size:contain;background-position:center bottom;background-repeat:no-repeat;opacity:.22;-webkit-mask-image:radial-gradient(circle,#000 45%,transparent 72%);mask-image:radial-gradient(circle,#000 45%,transparent 72%)}
+.mirror .true{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#24392d,#0d1712 70%);clip-path:circle(0 at 50% 50%);transition:clip-path 1.1s cubic-bezier(.6,0,.2,1)}
+.mirror .true svg{width:56%;height:56%}
+.mirror .true .seal{position:absolute;right:16%;top:20%;writing-mode:vertical-rl;background:var(--zhu);color:#fff3e4;font-family:var(--kai);font-size:calc(var(--D)*.06);padding:.3em .15em;letter-spacing:.1em;border-radius:3px}
+.mirror .sweep{position:absolute;inset:0;border-radius:50%;background:linear-gradient(100deg,transparent 35%,rgba(255,240,200,.65) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.round.rev .mirror .true{clip-path:circle(75% at 50% 50%)}
+.round.rev .mirror .poem{opacity:0}
+.round.rev .mirror .sweep{animation:sweep 1s ease-out}
+@keyframes sweep{to{transform:translateX(120%)}}
+.mhint{font-size:clamp(16px,2.2vh,24px);letter-spacing:.3em;color:var(--gold)}
+.round.rev .mhint{visibility:hidden}
+
+.round .side{overflow:hidden;position:absolute;left:calc(5vw + var(--D) + 5vw);right:5vw;top:10vh;bottom:6vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.2vh,28px)}
+.clues{display:flex;gap:clamp(10px,1.2vw,18px)}
+.clue{position:relative;width:clamp(76px,9vh,104px);height:clamp(150px,22vh,240px);border:1px solid rgba(201,164,92,.4);background:linear-gradient(#1b2b22,#14211a);display:flex;align-items:center;justify-content:center;transition:.3s}
+.clue b{writing-mode:vertical-rl;font-family:var(--kai);font-weight:400;font-size:clamp(22px,3.4vh,38px);letter-spacing:.12em}
+.clue.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.clue.seen:not(.on){border-color:rgba(201,164,92,.85)}
+.cluetext{font-family:var(--kai);font-size:clamp(20px,3.2vh,36px);line-height:1.55;margin:0;min-height:3.1em;max-width:30em;text-wrap:pretty}
+.cluetext.dim{color:var(--mute);font-size:var(--t-body);font-family:var(--serif)}
+.votes{display:flex;gap:clamp(16px,2.4vw,40px);align-items:center}
+.vote{position:relative;display:flex;align-items:center;gap:.4em}
+.vote .s{width:clamp(76px,10.5vh,118px);height:clamp(76px,10.5vh,118px);border-radius:12px;display:grid;place-items:center;font-family:var(--kai);font-size:clamp(28px,4.4vh,50px);border:3px solid var(--zhu);color:var(--zhu);transition:transform .12s}
+.vote.da .s{background:var(--zhu);color:#fff3e4}
+.vote.bu .s{border-color:var(--bone);color:var(--bone);font-size:clamp(24px,3.6vh,40px)}
+.vote:active .s{transform:scale(.94)}
+.vote b{font-size:clamp(40px,8vh,92px);font-weight:300;min-width:1.4em;font-variant-numeric:tabular-nums}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;border:2px solid rgba(201,164,92,.75);transform:translate(-50%,-50%) scale(0);animation:rip 1s ease-out forwards}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.ask,.revside{display:flex;flex-direction:column;gap:clamp(12px,2.2vh,28px)}
+.revside{display:none}
+.round.rev .ask{display:none}
+.round.rev .revside{display:flex;animation:enter .8s ease both}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tab{min-height:48px;padding:0 1em;border:1px solid var(--line);font-size:clamp(17px,2.4vh,26px);letter-spacing:.15em}
+.tab.on{border-color:var(--gold);color:var(--gold)}
+.tab.red.on{border-color:var(--zhu);color:#ef8f84}
+.big{font-family:var(--kai);font-size:var(--t-q);line-height:1.5;margin:0;min-height:3em;text-wrap:pretty}
+.big.red{color:#efc4b8}
+.gauges{display:flex;gap:clamp(24px,4vw,64px);align-items:flex-end}
+.gauge{display:flex;align-items:flex-end;gap:14px}
+.gauge .lab{font-size:clamp(15px,2.1vh,22px);color:var(--mute);letter-spacing:.2em;writing-mode:vertical-rl}
+.vial{position:relative;width:clamp(44px,6vh,64px);height:clamp(90px,13vh,140px);border:1.5px solid var(--bone);border-radius:6px 6px 30px 30px;overflow:hidden}
+.vial i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--lv,1)*100%);background:linear-gradient(#7fa3a0,#3d6461);transition:height 1.6s cubic-bezier(.3,.9,.2,1)}
+.vial.low i{background:linear-gradient(#d0675c,#8d2b23)}
+.vial i::before{content:"";position:absolute;left:-20%;right:-20%;top:-6px;height:12px;border-radius:50%;background:rgba(255,255,255,.25);animation:wave 2.4s ease-in-out infinite}
+@keyframes wave{50%{transform:translateX(10%)}}
+.bells{display:flex;gap:10px}
+.bell{width:clamp(30px,4.2vh,44px);height:clamp(36px,5vh,52px);transform-origin:50% 10%}
+.bell path{fill:none;stroke:var(--bone);stroke-width:2}
+.bell.on path{fill:var(--zhu);stroke:var(--zhu)}
+.bell.ring{animation:ring .9s ease}
+@keyframes ring{20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(7deg)}80%{transform:rotate(-4deg)}}
+.hoop{position:fixed;left:50%;top:50%;width:80vmin;height:80vmin;border-radius:50%;border:6px solid var(--gold);transform:translate(-50%,-50%) scale(1);opacity:0;pointer-events:none;z-index:15}
+.hoop.go{animation:hoop 1.2s cubic-bezier(.6,0,.3,1)}
+@keyframes hoop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}25%{opacity:1}70%{border-color:var(--zhu);transform:translate(-50%,-50%) scale(.25);opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.2)}}
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--gold);pointer-events:none;z-index:40;animation:spk .9s ease-out forwards}
+@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+/* 贬书 */
+#a4 .plate{position:absolute;left:4vw;top:9vh;bottom:3vh;width:calc(87vh*.61);background:url(img/plate27b-ink.webp) center/contain no-repeat;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 60%,transparent 100%);animation:kb 30s ease-in-out infinite alternate}
+#a4 .side{position:absolute;left:calc(4vw + 87vh*.61 + 5vw);right:6vw;top:10vh;bottom:6vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.6vh,32px)}
+#a4 .poem4{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:clamp(10px,1.6vw,26px)}
+#a4 .poem4 div{writing-mode:vertical-rl;font-family:var(--kai);font-size:clamp(24px,4.3vh,48px);letter-spacing:.1em;line-height:1.3}
+
+/* 最后一问 */
+#a5 .wrap{position:absolute;inset:12vh 7vw 8vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(20px,4vh,48px);text-align:center}
+#a5 h2{text-wrap:balance;margin:0;font-family:var(--kai);font-weight:400;font-size:clamp(36px,7vh,84px);letter-spacing:.08em}
+.pads{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.6vw,24px);width:min(1100px,100%)}
+.pad{position:relative;overflow:hidden;border:1px solid var(--line);padding:clamp(16px,3vh,36px) 10px;display:flex;flex-direction:column;align-items:center;gap:.2em;min-height:56px;background:rgba(12,21,17,.5)}
+.pad span{font-family:var(--kai);font-size:clamp(24px,3.8vh,44px);letter-spacing:.12em}
+.pad b{font-size:clamp(44px,9vh,104px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.pad:hover{border-color:var(--gold)}
+.end{font-family:var(--kai);font-size:var(--t-lead);color:var(--gold);letter-spacing:.15em;margin:0;text-wrap:balance}
+
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(680px,94vw);background:#111d17;border-left:1px solid var(--line);transform:translateX(102%);transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:30;display:flex;flex-direction:column}
+#drawer.on{transform:none}
+#drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line)}
+#drawer h3{margin:0;font-size:clamp(18px,2.4vh,24px);letter-spacing:.1em;color:var(--gold);font-weight:600}
+#drawer .x{width:48px;height:48px;font-size:26px}
+#drawer .body{overflow:auto;padding:8px 28px 40px;font-size:clamp(17px,2.2vh,22px);line-height:2}
+#drawer h4{margin:1.4em 0 .3em;color:var(--mute);font-weight:500;letter-spacing:.2em;font-size:.9em}
+#drawer p{margin:.4em 0;text-indent:2em}
+footer{position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:12px;color:#5f6c61;pointer-events:none;z-index:7}
+
+@media (max-width:760px){
+  :root{--D:min(84vw,46vh);--t-q:clamp(21px,3.3vh,27px);--t-h:clamp(23px,3.6vh,29px);--t-lead:clamp(18px,2.7vh,22px)}
+  .act.on{overflow-y:auto;overflow-x:hidden}
+  .brand,#dots{display:none}
+  #chrome{background:linear-gradient(var(--ink),rgba(12,21,17,0))}
+  #a0 .wrap{position:relative;display:flex;flex-direction:column;padding:64px 20px 50px;gap:20px}
+  #a0 .wk{height:38vh;margin:0;justify-self:center}
+  #a0 .txt{align-items:center;text-align:center;padding:0}
+  .round .mirrorbox{position:relative;left:auto;top:auto;transform:none;margin:62px auto 0}
+  .round .side{position:relative;left:auto;right:auto;top:auto;bottom:auto;padding:18px 16px 60px;overflow:hidden}
+  .clue{width:64px;height:auto;min-height:130px;padding:10px 0}
+  .votes{gap:14px}.vote .s{width:64px;height:64px;font-size:28px}.vote.bu .s{font-size:22px}.vote b{font-size:44px;min-width:1em}
+  #a5 h2{font-size:32px}
+  #a4 .plate{position:relative;left:auto;top:auto;bottom:auto;display:block;width:auto;height:52vh;margin-top:56px}
+  #a4 .side{position:relative;left:auto;right:auto;top:auto;bottom:auto;padding:10px 16px 60px}
+  #a4 .poem4 div{font-size:22px}
+  #a5 .wrap{position:relative;inset:auto;padding:80px 16px 60px}
+  .pads{grid-template-columns:1fr}
+  footer{display:none}body:has(#a0.on) footer{display:block;background:linear-gradient(transparent,rgba(0,0,0,.7));padding:10px 8px 4px;bottom:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#mist{display:none}}
+</style>
+</head>
+<body>
+<div id="bg"><img class="plate" src="img/plate27a-ink.webp" alt=""><img class="tree" src="img/tree-ink.webp" alt=""></div>
+<canvas id="mist"></canvas><div id="vig"></div><div class="hoop" id="hoop"></div>
+<div id="chrome">
+  <div class="brand"><b>打，还是不打？</b>　《西游记》第二十七回</div>
+  <div class="nav"><div class="nav" id="dots"></div>
+    <button class="arrow" id="prev" aria-label="上一幕">←</button><button class="arrow" id="next" aria-label="下一幕">→</button><button class="again" id="reset">重来</button></div>
+</div>
+
+<section class="act" id="a0">
+  <div class="wrap">
+    <img class="wk" src="img/wukong-cloud-ink.webp" alt="悟空驾云（明刊本木刻）">
+    <div class="txt">
+      <div class="chap">第二十七回　尸魔三戏唐三藏　圣僧恨逐美猴王</div>
+      <h1>打，还是<br><em>不打</em>？</h1>
+      <p class="lead">你就是孙悟空。南山摘桃归来，<br>有人正朝师父走去。</p>
+      <button class="orb" id="start">开始</button>
+    </div>
+  </div>
+</section>
+
+<section class="act round" id="a1" data-r="0"></section>
+<section class="act round" id="a2" data-r="1"></section>
+<section class="act round" id="a3" data-r="2"></section>
+
+<section class="act" id="a4">
+  <div class="plate" role="img" aria-label="圣僧恨逐美猴王（明刊本木刻）"></div>
+  <div class="side">
+    <div class="chap">三打之后</div>
+    <h2 class="h">打对了三次，换来一纸贬书。</h2>
+    <div class="tabs" id="tabs4"></div>
+    <div id="big4"></div>
+    <div class="row"><button class="btn" data-drawer="end">原文全段</button><button class="btn gold" id="toFinal">最后一问　→</button></div>
+  </div>
+</section>
+
+<section class="act" id="a5">
+  <div class="wrap">
+    <h2>真正的妖精，是谁？</h2>
+    <div class="pads">
+      <button class="pad" data-v="0"><span>白骨精</span><b>0</b></button>
+      <button class="pad" data-v="1"><span>八戒的嘴</span><b>0</b></button>
+      <button class="pad" data-v="2"><span>唐僧的耳软</span><b>0</b></button>
+    </div>
+    <p class="end">请带着你的答案，翻开第二十七回。</p>
+  </div>
+</section>
+
+<aside id="drawer"><header><h3 id="dtitle"></h3><button class="x" id="dclose" aria-label="关闭">×</button></header><div class="body" id="dbody"></div></aside>
+<footer>插图：明《李卓吾先生批评西游记》刊本（公有领域，Wikimedia Commons）· 动效参考 ui-moments（MIT）</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* —— 原文（逐字取自 原文/xy27.txt） —— */
+const R=[
+ {lab:'一打',who:'送饭斋僧的女子',fig:'img/woman-ink.webp',
+  poem:['圣僧歇马在山岩，','忽见裙钗女近前。','翠袖轻摇笼玉笋，','湘裙斜拽显金莲。','汗流粉面花含露，','尘拂蛾眉柳带烟。','仔细定睛观看处，','看看行至到身边。'],
+  clues:[['旷野行人','三藏见了，叫：「八戒、沙僧，悟空才说这里旷野无人，你看那里不走出一个人来了？」'],['青砂罐','那女子连声答应道：「长老，我这青罐里是香米饭，绿瓶里是炒面筋。特来此处无他故，因还誓愿要斋僧。」'],['自西而来','书中写她「从西向东，径奔唐僧」。']],
+  spots:[['悟空一棒',0,'「行者又发起性来，掣铁棒，望妖精劈脸一下。」'],['八戒唆嘴',1,'八戒唆嘴：「故意的使个障眼法儿，变做这等样东西，演幌你眼，使不念咒哩。」'],['师父念咒',1,'三藏「果然信那呆子撺唆，手中捻诀，口里念咒。」']],
+  dr:[['悟空出手','行者又发起性来，掣铁棒，望妖精劈脸一下。','沙僧搀着长老，近前看时，那里是甚香米饭，却是一罐子拖尾巴的长蛆；也不是面觔，却是几个青蛙、癞虾蟆，满地乱跳。长老才有三分儿信了。'],['八戒唆嘴','怎禁猪八戒气不忿，在傍漏八分儿唆嘴道：「师父，说起这个女子，他是此间农妇，因为送饭下田，路遇我等，却怎么栽他是个妖怪？哥哥的棍重，走将来试手打他一下，不期就打杀了。怕你念甚么紧箍儿咒，故意的使个障眼法儿，变做这等样东西，演幌你眼，使不念咒哩。」'],['唐僧','三藏自此一言，就是晦气到了。果然信那呆子撺唆，手中捻诀，口里念咒。行者就叫：「头疼，头疼。莫念，莫念，有话便说。」']]},
+ {lab:'二打',who:'寻女哭泣的老妇',
+  poem:['两鬓如冰雪。','走路慢腾腾，','行步虚怯怯。','弱体瘦伶仃，','脸如枯菜叶。','颧骨望上翘，','嘴唇往下别。','老年不比少年时，','满脸都是荷叶折。'],
+  clues:[['八戒认亲','八戒道：「师兄打杀的定是他女儿，这个定是他娘寻将来了。」'],['十八与八十','书中写她「年满八旬，手拄着一根弯头竹杖，一步一声的哭着走来。」']],
+  spots:[['悟空识破',0,'行者道：「那女子十八岁，这老妇有八十岁，怎么六十多岁还生产？」'],['八戒添柴',1,'八戒道：「师父，他要和你分行李哩。」'],['二十遍咒',1,'唐僧「只是把紧箍儿咒颠倒足足念了二十遍。」']],
+  dr:[['悟空','行者道：「兄弟莫要胡说，那女子十八岁，这老妇有八十岁，怎么六十多岁还生产？断乎是个假的，等老孙去看来。」','行者认得他是妖精，更不理论，举棒照头便打。'],['八戒','八戒道：「师父，他要和你分行李哩。跟着你做了这几年和尚，不成空着手回去？你把那包袱内的甚么旧褊衫，破帽子、分两件与他罢。」'],['唐僧','唐僧一见，惊下马来，睡在路傍，更无二话，只是把紧箍儿咒颠倒足足念了二十遍。可怜把个行者头勒得似个亚腰儿葫芦，十分疼痛难忍，滚将来哀告道：「师父莫念了，有甚话说了罢。」','长老又没奈何道：「你且起来，我再饶你这一次，却不可再行凶了。」']]},
+ {lab:'三打',who:'诵经寻亲的老公公',
+  poem:['白发如彭祖，','苍髯赛寿星。','耳中鸣玉磬，','眼里幌金星。','手拄龙头拐，','身穿鹤氅轻。','数珠掐在手，','口诵南无经。'],
+  clues:[['西方福地','唐僧心中大喜道：「阿弥陀佛！西方真是福地，那公公路也走不上来，逼法的还念经哩。」'],['祸的根','八戒道：「师父，你且莫要夸奖，那个是祸的根哩。」'],['老汉自述','老汉说：「今早送饭下田，想是遭逢虎口。老妻先来找寻，也不见回去。」']],
+  spots:[['现出本相',0,'「却是一堆粉骷髅在那里。」'],['八戒再唆',1,'八戒唆嘴：「故意变化这个模样，掩你的眼目哩。」'],['果然耳软',1,'「唐僧果然耳软，又信了他，随复念起。」']],
+  dilemma:'悟空也犹豫过：「若要不打他，显得他倒弄个风儿；若要打他，又怕师父念那话儿咒语。」',
+  dr:[['悟空请神作证','好大圣，念动咒语，叫当坊土地、本处山神道：「这妖精三番来戏弄我师父，这一番却要打杀他。你与我在半空中作证，不许走了。」众神听令，谁敢不从，都在云端里照应。那大圣棍起处，打倒妖魔，才断绝了灵光。','却是一堆粉骷髅在那里。唐僧大惊道：「悟空，这个人才死了，怎么就化作一堆骷髅？」行者道：「他是个潜灵作怪的僵尸，在此迷人败本，被我打杀，他就现了本相。他那脊梁上有一行字，叫做『白骨夫人』。」唐僧闻说，倒也信了。'],['八戒','怎禁那八戒傍边唆嘴道：「师父，他的手重棍凶，把人打死，只怕你念那话儿，故意变化这个模样，掩你的眼目哩。」'],['唐僧','唐僧果然耳软，又信了他，随复念起。'],['悟空的犹豫','行者掣出棒来，自忖道：「若要不打他，显得他倒弄个风儿；若要打他，又怕师父念那话儿咒语。」又思量道：「不打杀他，他一时间抄空儿把师父捞了去，却不又费心劳力去救他？还打的是。就一棍子打杀，师父念起那咒，常言道：『虎毒不吃儿。』凭着我巧言花语，嘴伶舌便，哄他一哄，好道也罢了。」']]}
+];
+const END=[
+ ['一纸贬书','<p class="big red">唐僧写了一纸贬书：「猴头，执此为照，再不要你做徒弟了；如再与你相见，我就堕了阿鼻地狱。」</p>'],
+ ['噙泪辞别','<div class="poem4"><div>噙泪叩头辞长老，</div><div>含悲留意嘱沙僧。</div><div>一头拭迸坡前草，</div><div>两脚蹬翻地上藤。</div><div>上天下地如轮转，</div><div>跨海飞山第一能。</div><div>顷刻之间不见影，</div><div>霎时疾返旧途程。</div></div>'],
+ ['停云泪坠','<p class="big">路过东洋大海，「一见了，又想起唐僧，止不住腮边泪坠，停云住步，良久方去。」</p>']
+];
+const DR={end:['贬书与离别',[['一纸贬书','滚鞍下马来，叫沙僧包袱内取出纸笔，即于涧下取水，石上磨墨，写了一纸贬书，递于行者道：「猴头，执此为照，再不要你做徒弟了；如再与你相见，我就堕了阿鼻地狱。」'],['别离诗','噙泪叩头辞长老，含悲留意嘱沙僧。一头拭迸坡前草，两脚蹬翻地上藤。上天下地如轮转，跨海飞山第一能。顷刻之间不见影，霎时疾返旧途程。'],['东洋大海','独自个凄凄惨惨，忽闻得水声聒耳。大圣在那半空里看时，原来是东洋大海潮发的声响。一见了，又想起唐僧，止不住腮边泪坠，停云住步，良久方去。']]]};
+R.forEach((r,i)=>DR['r'+i]=[`${r.lab}　原著怎么写`,r.dr]);
+
+const SKULL='<svg viewBox="0 0 200 220" fill="none" stroke="#e8dec4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M100 14c-46 0-76 32-76 74 0 26 12 44 28 54v28c0 6 5 10 10 10h76c5 0 10-4 10-10v-28c16-10 28-28 28-54 0-42-30-74-76-74z"/><path d="M62 96c0-12 9-20 20-20s18 9 18 20-8 20-19 20-19-8-19-20zM100 96c0-11 7-20 18-20s20 8 20 20-8 20-19 20-19-9-19-20z" fill="#0c1511"/><path d="M100 124l-9 20h18zM72 180v-18M88 180v-18M100 180v-18M112 180v-18M128 180v-18"/><path d="M30 60c8-14 18-22 30-28M150 38c10 6 18 14 22 24" opacity=".4"/></svg>';
+const BELL='<svg class="bell" viewBox="0 0 40 48"><path d="M20 4v4M8 34c2-4 3-8 3-14a9 9 0 0118 0c0 6 1 10 3 14zM6 34h28M16 40a4 4 0 008 0"/></svg>';
+
+let S;function fresh(){S={act:0,clue:[-1,-1,-1],seen:[[],[],[]],v:[[0,0],[0,0],[0,0]],rev:[0,0,0],spot:[0,0,0],end:0,fv:[0,0,0]}}fresh();
+
+/* —— 建回合 —— */
+function buildRound(i){
+  const r=R[i],sec=$('#a'+(i+1));
+  sec.innerHTML=`<div class="mirrorbox"><div class="mirror" tabindex="0" aria-label="按住铜镜照妖">${r.fig?`<div class="fig" style="background-image:url(${r.fig})"></div>`:''}<div class="poem"><div>${r.poem.join('<br>')}</div></div><div class="true">${SKULL}<span class="seal">白骨夫人</span></div><div class="sweep"></div></div><div class="mhint">按住铜镜　照妖</div></div>
+  <div class="side">
+    <div class="chap">${r.lab}　·　来了一个${r.who}</div>
+    <div class="ask">
+      <h2 class="h">${i===0?'她是人，还是妖？':i===1?'又来一个。这次呢？':'第三个来了。打不打？'}</h2>
+      <div class="clues">${r.clues.map((c,k)=>`<button class="clue" data-k="${k}"><b>${c[0]}</b></button>`).join('')}</div>
+      <p class="cluetext dim">点开线索，再全班表决。</p>
+      <div class="votes"><button class="vote da" data-v="0"><span class="s">打</span><b>0</b></button><button class="vote bu" data-v="1"><span class="s">不打</span><b>0</b></button></div>
+    </div>
+    <div class="revside">
+      <div class="tabs">${r.spots.map((s,k)=>`<button class="tab${s[1]?' red':''}" data-k="${k}">${s[0]}</button>`).join('')}</div>
+      <p class="big"></p>
+      <div class="gauges">
+        <div class="gauge"><span class="lab">师父的信任</span><div class="vial"><i></i></div></div>
+        <div class="gauge"><span class="lab">八戒的嘴</span><div class="bells">${BELL.repeat(3)}</div></div>
+      </div>
+      <div class="row"><button class="btn" data-drawer="r${i}">原文全段</button><button class="btn gold nx">${i<2?'下一回合':'三打之后'}　→</button></div>
+    </div>
+  </div>`;
+  sec.querySelectorAll('.clue').forEach(c=>c.onclick=()=>{const k=+c.dataset.k;S.clue[i]=k;if(!S.seen[i].includes(k))S.seen[i].push(k);paintRound(i)});
+  sec.querySelectorAll('.vote').forEach(v=>v.addEventListener('click',e=>{const k=+v.dataset.v;S.v[i][k]++;v.querySelector('b').textContent=S.v[i][k];ripple(v,e)}));
+  sec.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{S.spot[i]=+t.dataset.k;paintRound(i);if(+t.dataset.k===2)hoop()});
+  sec.querySelector('.nx').onclick=()=>go(S.act+1);
+  holdMirror(sec.querySelector('.mirror'),i);
+}
+function paintRound(i){
+  const r=R[i],sec=$('#a'+(i+1));
+  sec.classList.toggle('rev',!!S.rev[i]);
+  sec.querySelectorAll('.clue').forEach((c,k)=>{c.classList.toggle('on',S.clue[i]===k);c.classList.toggle('seen',S.seen[i].includes(k))});
+  const ct=sec.querySelector('.cluetext');if(S.clue[i]>=0){ct.className='cluetext';ct.innerHTML=r.clues[S.clue[i]][1]}
+  sec.querySelectorAll('.vote b').forEach((b,k)=>b.textContent=S.v[i][k]);
+  sec.querySelectorAll('.tab').forEach((t,k)=>t.classList.toggle('on',S.spot[i]===k));
+  const sp=r.spots[S.spot[i]],big=sec.querySelector('.big');
+  let html=sp[2];if(i===2&&S.spot[i]===0&&S.v[2][1]>S.v[2][0])html+=`<br><span style="font-size:.7em;color:var(--mute)">${r.dilemma}</span>`;
+  big.innerHTML=html;big.className='big'+(sp[1]?' red':'');
+  const lv=S.rev[i]?(2-i)/3:(3-i)/3,vial=sec.querySelector('.vial');vial.style.setProperty('--lv',lv);vial.classList.toggle('low',lv<=1/3);
+  sec.querySelectorAll('.bell').forEach((b,k)=>b.classList.toggle('on',k<(S.rev[i]?i+1:i)));
+}
+function holdMirror(m,i){
+  let t0=0,raf=0;const done=()=>{S.rev[i]=1;S.spot[i]=0;m.style.setProperty('--p',0);paintRound(i);burst(m);const sec=$('#a'+(i+1));if(!RM){sec.classList.remove('shake');void sec.offsetWidth;sec.classList.add('shake')}setTimeout(()=>{const b=sec.querySelectorAll('.bell')[i];if(b){b.classList.add('ring');setTimeout(()=>b.classList.remove('ring'),900)}},700)};
+  const tick=t=>{const p=Math.min(1,(t-t0)/1200);m.style.setProperty('--p',p);if(p<1)raf=requestAnimationFrame(tick);else done()};
+  m.addEventListener('pointerdown',e=>{if(S.rev[i])return;m.setPointerCapture(e.pointerId);t0=performance.now();raf=requestAnimationFrame(tick)});
+  const stop=()=>{cancelAnimationFrame(raf);if(!S.rev[i])m.style.setProperty('--p',0)};m.addEventListener('pointerup',stop);m.addEventListener('pointercancel',stop);
+  m.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!S.rev[i]){e.preventDefault();done()}});
+}
+[0,1,2].forEach(buildRound);
+
+/* —— 贬书 —— */
+$('#tabs4').innerHTML=END.map((e,k)=>`<button class="tab" data-k="${k}">${e[0]}</button>`).join('');
+$('#tabs4').onclick=e=>{const b=e.target.closest('.tab');if(b){S.end=+b.dataset.k;paintEnd()}};
+function paintEnd(){$$('#tabs4 .tab').forEach((t,k)=>t.classList.toggle('on',k===S.end));$('#big4').innerHTML=END[S.end][1]}
+$('#toFinal').onclick=()=>go(5);
+
+/* —— 最后一问 —— */
+$$('.pad').forEach(p=>p.addEventListener('click',e=>{const v=+p.dataset.v;S.fv[v]++;p.querySelector('b').textContent=S.fv[v];ripple(p,e)}));
+
+/* —— 切幕 —— */
+const ACTS=$$('.act'),LBL=['序','一打','二打','三打','贬书','一问'];
+$('#dots').innerHTML=LBL.map((l,i)=>`<button class="dot" data-i="${i}">${l}</button>`).join('');
+function go(i){i=Math.max(0,Math.min(ACTS.length-1,i));S.act=i;ACTS.forEach((a,k)=>a.classList.toggle('on',k===i));$$('.dot').forEach((d,k)=>d.classList.toggle('on',k===i));closeDrawer();
+  if(i>=1&&i<=3)paintRound(i-1);if(i===4)paintEnd()}
+$('#dots').onclick=e=>{const b=e.target.closest('.dot');if(b)go(+b.dataset.i)};
+$('#prev').onclick=()=>go(S.act-1);$('#next').onclick=()=>go(S.act+1);
+addEventListener('keydown',e=>{if(e.target.classList&&e.target.classList.contains('mirror'))return;if(e.key==='ArrowRight')go(S.act+1);if(e.key==='ArrowLeft')go(S.act-1);if(e.key==='Escape')closeDrawer()});
+$('#reset').onclick=()=>{fresh();[0,1,2].forEach(buildRound);$$('.pad b').forEach(b=>b.textContent=0);go(0)};
+$('#start').onclick=()=>go(1);
+
+/* —— 小效果 —— */
+function ripple(el,e){const r=el.getBoundingClientRect(),d=document.createElement('i');d.className='ripple';const s=Math.max(r.width,r.height)*1.6;d.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;width:${s}px;height:${s}px`;el.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function burst(el){if(RM)return;const r=el.getBoundingClientRect();for(let k=0;k<22;k++){const s=document.createElement('i');s.className='spark';const a=Math.random()*6.283,d=r.width*.35+Math.random()*120;s.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
+function hoop(){if(RM)return;const h=$('#hoop');h.classList.remove('go');void h.offsetWidth;h.classList.add('go');const a=ACTS[S.act];a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+
+/* —— 抽屉 —— */
+function openDrawer(k){const[t,secs]=DR[k];$('#dtitle').textContent=t+'（原文全段）';$('#dbody').innerHTML=secs.map(([h,...ps])=>`<h4>${h}</h4>`+ps.map(p=>`<p>${p}</p>`).join('')).join('');$('#drawer').classList.add('on')}
+function closeDrawer(){$('#drawer').classList.remove('on')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-drawer]');if(b)openDrawer(b.dataset.drawer)});
+$('#dclose').onclick=closeDrawer;
+
+/* —— 林雾与萤火 —— */
+(()=>{if(RM)return;const c=$('#mist'),x=c.getContext('2d');let W,H;const size=()=>{W=c.width=innerWidth;H=c.height=innerHeight};size();addEventListener('resize',size);
+  const fog=[...Array(7)].map(()=>({x:Math.random(),y:.55+Math.random()*.5,r:.25+Math.random()*.3,v:(Math.random()-.5)*.00012}));
+  const fl=[...Array(36)].map(()=>({x:Math.random(),y:.3+Math.random()*.7,p:Math.random()*6,v:.3+Math.random()}));
+  (function f(t){x.clearRect(0,0,W,H);
+    for(const g of fog){g.x+=g.v;if(g.x<-.3)g.x=1.3;if(g.x>1.3)g.x=-.3;const gr=x.createRadialGradient(g.x*W,g.y*H,0,g.x*W,g.y*H,g.r*W);gr.addColorStop(0,'rgba(190,210,190,.07)');gr.addColorStop(1,'rgba(190,210,190,0)');x.fillStyle=gr;x.fillRect(0,0,W,H)}
+    for(const p of fl){const a=(Math.sin(t/700*p.v+p.p)+1)/2;p.x+=Math.sin(t/3000+p.p)*.0003;p.y+=Math.cos(t/2600+p.p)*.0002;x.fillStyle=`rgba(214,230,150,${.15+a*.6})`;x.shadowColor='rgba(214,230,150,.9)';x.shadowBlur=8;x.beginPath();x.arc(p.x*W,p.y*H,1.2+a*1.2,0,6.283);x.fill()}
+    x.shadowBlur=0;requestAnimationFrame(f)})(0)})();
+
+go(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>荣国府招聘会</title>
+<meta name="description" content="《红楼梦》里的履历与面试：贾芸求差、小红传话、黛玉改口、宝钗点戏">
+<style>
+@font-face{font-family:"WK";src:url(../fonts/wk.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"NS";src:url(../fonts/ns.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{
+  --ink:#14121a;--ink2:#1d1a24;--jiang:#7a1f2b;--zhu:#b8322a;--gold:#c9a45c;--bone:#ece2cc;--mute:#a59c8e;--line:rgba(236,226,204,.16);
+  --serif:"NS","Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  --kai:"WK","LXGW WenKai","Kaiti SC","STKaiti","KaiTi",var(--serif);
+  --t-body:clamp(16px,2.3vh,26px);--t-lead:clamp(19px,3.1vh,36px);--t-h:clamp(26px,4.6vh,54px);--t-q:clamp(24px,4.1vh,48px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);font-family:var(--serif);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(ellipse 60% 45% at 78% 8%,rgba(201,164,92,.13),transparent 70%),radial-gradient(ellipse 50% 60% at 10% 100%,rgba(122,31,43,.22),transparent 70%),var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.v{writing-mode:vertical-rl;text-orientation:mixed}
+.kai{font-family:var(--kai)}
+.mute{color:var(--mute)}
+.mbw{display:none}
+#glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 80% 6%,rgba(224,164,88,.10),transparent 38%);animation:flick 6s ease-in-out infinite alternate;z-index:1}
+@keyframes flick{0%{opacity:.7}40%{opacity:1}55%{opacity:.82}100%{opacity:.95}}
+#vig{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 22vmin rgba(0,0,0,.75);z-index:6}
+#petals{position:fixed;inset:0;pointer-events:none;z-index:5}
+
+/* —— 顶栏：只留卷次与方向 —— */
+#chrome{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(10px,1.6vh,20px) clamp(14px,2vw,36px);z-index:20;pointer-events:none}
+#chrome>*{pointer-events:auto}
+.brand{font-size:clamp(15px,2vh,22px);letter-spacing:.3em;color:var(--mute)}
+.brand b{color:var(--bone);font-weight:600}
+.nav{display:flex;align-items:center;gap:clamp(6px,.8vw,12px)}
+.dot{width:clamp(36px,4.6vh,48px);height:clamp(36px,4.6vh,48px);border-radius:50%;border:1px solid var(--line);font-size:clamp(15px,2vh,21px);color:var(--mute);display:grid;place-items:center;transition:.3s}
+.dot.on{border-color:var(--gold);color:var(--ink);background:var(--gold)}
+.arrow{width:clamp(40px,5vh,52px);height:clamp(40px,5vh,52px);border-radius:50%;border:1px solid var(--line);font-size:clamp(17px,2.4vh,24px)}
+.arrow:hover,.dot:hover{border-color:var(--gold)}
+.again{white-space:nowrap;font-size:clamp(15px,2vh,21px);letter-spacing:.2em;color:var(--mute);padding:0 .4em;min-height:44px}
+
+/* —— 舞台 —— */
+.act{position:fixed;inset:0;display:none;z-index:3}
+.act.on{display:block;animation:enter .9s ease both}
+@keyframes enter{from{opacity:0}to{opacity:1}}
+.fig{position:absolute;background-repeat:no-repeat;background-size:contain;background-position:center bottom;-webkit-mask-image:radial-gradient(ellipse 62% 60% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 62% 60% at 50% 50%,#000 55%,transparent 100%)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:clamp(46px,6.4vh,64px);padding:0 1.3em;font-size:clamp(17px,2.5vh,26px);letter-spacing:.25em;border:1px solid var(--line);border-radius:2px;transition:.25s}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.red{background:var(--zhu);border-color:var(--zhu);color:#fff3e4}
+.btn.red:hover{background:#cf3b31;color:#fff}
+.btn[hidden]{display:none}
+.row{display:flex;gap:clamp(10px,1.2vw,18px);flex-wrap:wrap;align-items:center}
+.chapter{font-size:clamp(15px,2vh,22px);letter-spacing:.3em;color:var(--gold)}
+
+/* —— 开场：屏风 —— */
+#a0 .screen{position:absolute;inset:0;display:flex}
+#a0 .leaf{flex:1;position:relative;overflow:hidden;border-right:1px solid rgba(201,164,92,.18);opacity:0;animation:leaf 1.6s ease forwards}
+#a0 .leaf:last-child{border-right:0}
+#a0 .leaf i{position:absolute;inset:-2% -40%;background-size:cover;background-position:var(--x,50%) 42%;opacity:.5;transition:opacity .6s,transform 8s ease}
+#a0 .leaf:hover i{opacity:.8;transform:scale(1.04)}
+#a0 .leaf span{position:absolute;bottom:clamp(14px,3vh,36px);left:50%;transform:translateX(-50%);font-family:var(--kai);font-size:clamp(17px,2.6vh,28px);letter-spacing:.3em;color:var(--bone);text-shadow:0 0 12px #000}
+@keyframes leaf{from{opacity:0;transform:translateY(3%)}to{opacity:1;transform:none}}
+#a0 .veil{position:absolute;inset:0;background:radial-gradient(ellipse 36% 62% at 50% 46%,rgba(20,18,26,.92) 30%,rgba(20,18,26,.55) 62%,transparent 100%)}
+#a0 .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.6vh,30px);text-align:center;padding:0 16px}
+.qian{background:linear-gradient(#efe5cf,#e3d6b9);color:#2a2018;padding:clamp(14px,2.4vh,26px) clamp(10px,1.4vh,16px);outline:1px solid #e3d6b9;outline-offset:3px;border:2px solid var(--jiang);box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:clamp(28px,4.6vh,56px);font-weight:700;letter-spacing:.14em;line-height:1;white-space:nowrap}
+.sub{font-family:var(--kai);font-size:var(--t-lead);color:var(--mute);letter-spacing:.12em}
+.lead{text-wrap:balance;font-family:var(--kai);font-size:var(--t-lead);letter-spacing:.06em;line-height:1.6;max-width:22em}
+
+/* 印章按钮（按住盖印） */
+.seal{position:relative;width:clamp(96px,13vh,138px);height:clamp(96px,13vh,138px);border-radius:10px;border:3px solid var(--zhu);color:var(--zhu);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .15s}
+.seal b{display:flex;flex-direction:row-reverse;gap:.12em;font-family:var(--kai);font-weight:400;font-size:clamp(26px,3.8vh,40px);line-height:1.05}.seal b span{writing-mode:vertical-rl;letter-spacing:.06em}
+.seal::before{content:"";position:absolute;inset:-12px;border-radius:16px;background:conic-gradient(var(--gold) calc(var(--p,0)*1turn),transparent 0);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:3px;opacity:.9}
+.seal:active{transform:scale(.97)}
+.seal.done{background:var(--zhu);color:#fff3e4;animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{0%{transform:scale(1.35);opacity:.3}100%{transform:scale(1);opacity:1}}
+.hint{font-size:clamp(15px,2vh,21px);color:var(--mute);letter-spacing:.2em}
+
+/* —— 第一幕：贾芸·竹简 —— */
+.split{position:absolute;inset:0;display:grid;grid-template-columns:40% 60%}
+.split .left{position:relative}
+.split .left .fig{inset:7vh 0 0 2vw}
+.split .right{display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.8vh,24px);padding:8vh 5vw 4vh 1vw}
+.h{text-wrap:balance;font-size:var(--t-h);font-weight:700;letter-spacing:.08em;margin:0;line-height:1.25}
+.say{font-size:var(--t-body);color:var(--mute);letter-spacing:.1em;margin:0}
+.jian{position:relative;height:clamp(220px,36vh,400px);width:100%;max-width:min(860px,52vw)}
+.slip{position:absolute;top:0;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#2b241d,#3a3026 45%,#2a231c);border-radius:3px;box-shadow:inset 0 0 0 1px rgba(236,226,204,.08),0 10px 26px rgba(0,0,0,.45);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1),box-shadow .3s,opacity .3s}
+.slip b{writing-mode:vertical-rl;font-family:var(--kai);font-weight:400;font-size:clamp(24px,3.9vh,44px);letter-spacing:.12em;color:var(--bone)}
+.slip.drag{cursor:grabbing;transition:none;z-index:5;box-shadow:inset 0 0 0 2px var(--gold),0 22px 40px rgba(0,0,0,.6)}
+.slip.pick{box-shadow:inset 0 0 0 2px var(--gold),0 10px 26px rgba(0,0,0,.45)}
+.slip.lit{box-shadow:inset 0 0 0 2px var(--gold),0 0 36px rgba(201,164,92,.35)}
+.slip.dim{opacity:.45}
+.slip .mark{position:absolute;top:10px;left:50%;transform:translateX(-50%) scale(0);width:clamp(30px,4.2vh,46px);height:clamp(30px,4.2vh,46px);border-radius:6px;display:grid;place-items:center;font-family:var(--kai);font-size:clamp(18px,2.7vh,28px);transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
+.slip .mark.ok{background:var(--gold);color:var(--ink)}
+.slip .mark.no{background:var(--zhu);color:#fff3e4}
+.slip .mark.show{transform:translateX(-50%) scale(1)}
+.cord{position:absolute;left:-14px;right:-14px;height:2px;background:linear-gradient(90deg,transparent,#8a6a3a 6%,#8a6a3a 94%,transparent);pointer-events:none;z-index:6}
+.slotnum{position:absolute;top:-1.7em;font-size:clamp(15px,2.1vh,22px);color:var(--gold);letter-spacing:.2em;transform:translateX(-50%)}
+.qline{font-family:var(--kai);font-size:clamp(22px,3.6vh,42px);line-height:1.45;min-height:2.9em;max-width:min(860px,52vw);margin:0;opacity:0;transition:opacity .6s}
+.qline.on{opacity:1}
+.point{font-family:var(--kai);font-size:var(--t-lead);color:var(--gold);letter-spacing:.1em;margin:0;opacity:0;transition:opacity .8s}
+.point.on{opacity:1}
+
+/* —— 第二幕：小红两次 —— */
+#a2 .halves{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+.half{position:relative;overflow:hidden;cursor:pointer;border:0;text-align:left;padding:0}
+.half .fig{inset:8vh 4% 0}
+.half.l .fig{filter:saturate(.4) brightness(.8)}
+.half:first-child{border-right:1px solid var(--line)}
+.half .tag{position:absolute;left:clamp(16px,3vw,56px);bottom:clamp(18px,5vh,64px);display:flex;flex-direction:column;gap:.3em;z-index:2}
+.half .tag em{font-style:normal;font-size:clamp(15px,2vh,22px);color:var(--gold);letter-spacing:.3em}
+.half .tag strong{text-shadow:0 0 14px #000,0 0 5px #000;font-family:var(--kai);font-weight:400;font-size:var(--t-lead);letter-spacing:.06em;max-width:12em;line-height:1.4}
+.half .cnt{position:absolute;right:clamp(16px,3vw,56px);bottom:clamp(14px,4.4vh,56px);font-size:clamp(48px,10vh,120px);font-weight:300;color:var(--bone);line-height:1;z-index:2;font-variant-numeric:tabular-nums}
+.half .vq{position:absolute;top:32vh;right:clamp(18px,4vw,80px);font-family:var(--kai);font-size:var(--t-q);line-height:1.55;letter-spacing:.06em;opacity:0;transition:opacity .9s;text-shadow:0 0 18px #000,0 0 6px #000;z-index:2;max-height:52vh}
+.half.l .vq{color:#d9dde4}
+.half.r .vq{color:var(--gold)}
+#a2.rev .vq{opacity:1}
+#a2.rev .half.l .fig{filter:saturate(0) brightness(.45)}
+#a2.rev .half .tag strong{text-shadow:0 0 14px #000,0 0 5px #000;opacity:.55}
+#a2 .top{position:absolute;top:9vh;left:0;right:0;text-align:center;pointer-events:none;z-index:3}
+#a2 .bottom{position:absolute;left:0;right:0;top:calc(9vh + clamp(26px,4.6vh,54px)*1.25 + clamp(15px,2vh,22px) + 3.2vh);display:flex;justify-content:center;z-index:4;pointer-events:none}
+#a2 .bottom>*{pointer-events:auto}
+#a2 .pt{position:absolute;left:0;right:0;top:calc(9vh + clamp(26px,4.6vh,54px)*1.25 + clamp(15px,2vh,22px) + 4.2vh);text-align:center;z-index:3}
+#a2.rev .bottom #rev2{display:none}
+#a2.rev .bottom{transform:translateY(5.5vh)}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;border:2px solid rgba(201,164,92,.7);transform:translate(-50%,-50%) scale(0);animation:rip 1s ease-out forwards;z-index:3}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+
+/* —— 第三幕：三道面试题 —— */
+#a3 .left .fig{transition:opacity .6s}
+.tabs{display:flex;gap:12px}
+.tab{width:clamp(42px,5.6vh,58px);height:clamp(42px,5.6vh,58px);border-radius:8px;border:1px solid var(--line);font-family:var(--kai);font-size:clamp(20px,3vh,32px);color:var(--mute)}
+.tab.on{border-color:var(--zhu);color:#fff3e4;background:var(--zhu)}
+.opts{display:flex;flex-direction:column;border-top:1px solid var(--line);max-width:min(980px,54vw)}
+.opt{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(12px,1.4vw,24px);padding:clamp(8px,1.3vh,16px) 4px;border-bottom:1px solid var(--line);text-align:left;overflow:hidden;min-height:56px}
+.opt .k{width:clamp(36px,4.8vh,52px);height:clamp(36px,4.8vh,52px);border:1.5px solid var(--zhu);color:var(--zhu);border-radius:6px;display:grid;place-items:center;font-family:var(--kai);font-size:clamp(19px,2.8vh,30px)}
+.opt .t{font-size:clamp(17px,2.7vh,30px);line-height:1.4;letter-spacing:.03em}
+.opt .n{font-size:clamp(26px,4.4vh,50px);font-weight:300;min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.opt::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(201,164,92,.28),rgba(201,164,92,.06));clip-path:circle(0 at 0 50%);transition:clip-path .9s cubic-bezier(.6,0,.2,1);pointer-events:none}
+.opt.hit::before{clip-path:circle(150% at 0 50%)}
+.opt.hit .k{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.opt.wrong{opacity:.38}
+#a3.rev .say{display:none}
+#a3.rev .opt{padding-top:6px;padding-bottom:6px}
+.ans{max-width:min(980px,54vw);display:none;flex-direction:column;gap:clamp(6px,1.2vh,14px)}
+.ans.on{display:flex;animation:enter .8s ease both}
+.ans .q{font-family:var(--kai);font-size:var(--t-q);line-height:1.45;margin:0}
+.ans .tri{display:grid;grid-template-columns:auto 1fr;gap:clamp(6px,1vh,12px) 18px;align-items:baseline}
+.ans .tri i{font-style:normal;font-size:clamp(15px,2.1vh,22px);color:#fff3e4;background:var(--zhu);padding:.15em .5em;letter-spacing:.1em;white-space:nowrap}
+.ans .tri span{font-family:var(--kai);font-size:clamp(22px,3.6vh,42px);line-height:1.4}
+.ans .eff{font-size:var(--t-body);color:var(--gold);margin:0;letter-spacing:.06em}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--gold);pointer-events:none;z-index:9;animation:spk .9s ease-out forwards}
+@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+/* —— 第四幕：井 —— */
+#well{position:absolute;inset:0;width:100%;height:100%}
+#a4 .fig{left:2vw;top:10vh;bottom:0;width:34vw;opacity:.32}
+#a4 .poem{position:absolute;top:12vh;right:7vw;display:flex;flex-direction:row-reverse;gap:clamp(18px,3vw,54px);align-items:flex-start}
+#a4 .poem .src{font-size:clamp(15px,2.1vh,22px);color:var(--gold);letter-spacing:.3em}
+#a4 .vq4{font-family:var(--kai);font-size:clamp(24px,4.2vh,48px);line-height:1.75;letter-spacing:.08em;max-height:56vh}
+#a4 .ask{position:absolute;left:38vw;right:7vw;bottom:clamp(16px,5vh,60px);display:flex;flex-direction:column;gap:clamp(10px,1.8vh,22px)}
+.votes{display:flex;gap:clamp(10px,1.4vw,22px)}
+.vote{position:relative;flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(10px,1.6vh,18px) clamp(14px,1.6vw,26px);border:1px solid var(--line);overflow:hidden;min-height:56px}
+.vote span{font-family:var(--kai);font-size:clamp(20px,3vh,34px);letter-spacing:.08em}
+.vote b{font-size:clamp(28px,5vh,56px);font-weight:300;font-variant-numeric:tabular-nums}
+.vote:hover{border-color:var(--gold)}
+.end{font-family:var(--kai);font-size:var(--t-lead);color:var(--gold);letter-spacing:.12em;margin:0}
+
+/* —— 原文抽屉 —— */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(680px,94vw);background:#1b1820;border-left:1px solid var(--line);transform:translateX(102%);transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:30;display:flex;flex-direction:column}
+#drawer.on{transform:none}
+#drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line)}
+#drawer h3{margin:0;font-size:clamp(18px,2.4vh,24px);letter-spacing:.1em;color:var(--gold);font-weight:600}
+#drawer .x{width:48px;height:48px;font-size:26px}
+#drawer .body{overflow:auto;padding:8px 28px 40px;font-size:clamp(17px,2.2vh,22px);line-height:2}
+#drawer h4{margin:1.4em 0 .3em;color:var(--mute);font-weight:500;letter-spacing:.2em;font-size:.9em}
+#drawer p{margin:.4em 0;text-indent:2em}
+footer{position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:12px;color:#6d6574;pointer-events:none;z-index:7}
+
+/* —— 窄屏 —— */
+@media (max-width:760px){
+  :root{--t-q:clamp(21px,3.4vh,28px);--t-h:clamp(24px,3.8vh,30px);--t-lead:clamp(18px,2.7vh,22px)}
+  html,body{overflow:hidden}
+  .act.on{overflow-y:auto;overflow-x:hidden}
+  .brand{display:none}
+  #dots{display:none}
+  .pcw{display:none}.mbw{display:inline}
+  #a2.on{display:flex;flex-direction:column}
+  #a2 .top,#a2 .pt,#a2 .bottom{position:static;padding:0 16px}
+  #a2 .top{padding-top:68px}
+  #a2 .bottom{margin:12px 0}
+  #a2 .pt{margin:0 0 8px}
+  #a2 .pt:not(.on){display:none}
+  #a2 .halves{padding-top:0!important}
+  .half .tag strong,.half .tag em{text-shadow:0 0 10px #000,0 0 4px #000}
+  #chrome{background:linear-gradient(var(--ink),rgba(20,18,26,0))}
+  .split{position:relative;inset:auto;display:block;min-height:100%}
+  .split .left{height:34vh}
+  .split .left .fig{inset:56px 0 0 0}
+  .split .right{padding:10px 16px 60px;gap:14px}
+  .jian{max-width:none;height:auto}
+  .slip b{writing-mode:horizontal-tb;font-size:22px;letter-spacing:.08em}
+  .slip{background:linear-gradient(#2b241d,#3a3026 45%,#2a231c)}
+  .cord{display:none}
+  .slotnum{left:-4px!important;top:auto;transform:translateY(-50%);font-size:15px}
+  .slip .mark{top:50%;left:auto;right:10px;transform:translateY(-50%) scale(0)}
+  .slip .mark.show{transform:translateY(-50%) scale(1)}
+  .qline,.opts,.ans{max-width:none}
+  #a2 .halves{position:relative;grid-template-columns:1fr;grid-template-rows:auto auto}
+  .half{height:42vh;min-height:300px}
+  .half:first-child{border-right:0;border-bottom:1px solid var(--line)}
+  .half .vq{top:16px;font-size:21px}
+  #a4 .fig{width:70vw;opacity:.18}
+  #a4 .poem{position:relative;top:auto;right:auto;margin:76px 16px 0;justify-content:flex-start}
+  #a4 .vq4{font-size:22px;max-height:none}
+  #a4 .ask{position:relative;left:auto;right:auto;bottom:auto;padding:24px 16px 70px}
+  .votes{flex-direction:column}
+  #a0 .leaf span{font-size:15px;letter-spacing:.1em}
+  footer{display:none}body:has(#a0.on) footer{display:block;background:linear-gradient(transparent,rgba(0,0,0,.7));padding:10px 8px 4px;bottom:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}#petals{display:none}}
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<canvas id="petals"></canvas>
+<div id="vig"></div>
+
+<div id="chrome">
+  <div class="brand"><b>荣国府招聘会</b>　《红楼梦》里的履历与面试</div>
+  <div class="nav">
+    <div class="nav" id="dots"></div>
+    <button class="arrow" id="prev" aria-label="上一幕">←</button>
+    <button class="arrow" id="next" aria-label="下一幕">→</button>
+    <button class="again" id="reset">重来</button>
+  </div>
+</div>
+
+<!-- 开场 -->
+<section class="act" id="a0">
+  <div class="screen">
+    <div class="leaf" style="animation-delay:.05s;--x:52%"><i style="background-image:url(img/jiayun-ink.webp)"></i><span>贾芸</span></div>
+    <div class="leaf" style="animation-delay:.2s;--x:36%"><i style="background-image:url(img/xiaohong-ink.webp)"></i><span>小红</span></div>
+    <div class="leaf" style="animation-delay:.35s;--x:46%"><i style="background-image:url(img/qiuwen-ink.webp)"></i><span>秋纹</span></div>
+    <div class="leaf" style="animation-delay:.5s;--x:44%"><i style="background-image:url(img/xifeng-ink.webp)"></i><span>王熙凤</span></div>
+    <div class="leaf" style="animation-delay:.65s;--x:52%"><i style="background-image:url(img/daiyu-ink.webp)"></i><span>林黛玉</span></div>
+    <div class="leaf" style="animation-delay:.8s;--x:52%"><i style="background-image:url(img/baochai-ink.webp)"></i><span>薛宝钗</span></div>
+  </div>
+  <div class="veil"></div>
+  <div class="center">
+    <div class="qian v">荣国府招聘会</div>
+    <p class="lead">荣国府在招人。没有文凭、没有关系——<br>你只有一张嘴。</p>
+    <button class="seal" id="apply" aria-label="按住盖印，投递履历"><b><span>投递</span><span>履历</span></b></button>
+    <div class="hint">按住盖印</div>
+  </div>
+</section>
+
+<!-- 第一幕 贾芸 -->
+<section class="act" id="a1">
+  <div class="split">
+    <div class="left"><div class="fig" style="background-image:url(img/jiayun-ink.webp)"></div></div>
+    <div class="right">
+      <div class="chapter">第二十四回　贾芸</div>
+      <h2 class="h">一个远房穷亲戚，想在府里谋份差事。</h2>
+      <p class="say">拖动竹简，<span class="pcw">由右往左</span><span class="mbw">由上往下</span>排出他的求职顺序。</p>
+      <div style="height:clamp(6px,1.2vh,16px)"></div>
+      <div class="jian" id="jian"></div>
+      <p class="qline" id="qline"></p>
+      <p class="point" id="pt1">找对人，先给价值，不急着开口。</p>
+      <div class="row">
+        <button class="btn red" id="check1">对照原著</button>
+        <button class="btn" id="more1" hidden>下一句　→</button>
+        <button class="btn" data-drawer="act1">原文全段</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 第二幕 小红 -->
+<section class="act" id="a2">
+  <div class="top"><div class="chapter">第二十四回　·　第二十七回</div><h2 class="h" style="margin-top:.3em">同一个小红，两次开口。哪一次成功？</h2></div>
+  <p class="point pt" id="pt2">同样的能力，场合和对象选对了，结果就相反。</p>
+  <div class="halves">
+    <button class="half l" data-v="0">
+      <div class="fig" style="background-image:url(img/qiuwen-ink.webp)"></div>
+      <div class="vq v">「你也拿镜子照照，<br>配递茶递水不配！」</div>
+      <div class="tag"><em>其一</em><strong>趁屋里没人，自己替宝玉倒了一杯茶</strong></div>
+      <div class="cnt">0</div>
+    </button>
+    <button class="half r" data-v="1">
+      <div class="fig" style="background-image:url(img/xifeng-ink.webp)"></div>
+      <div class="vq v">「好孩子，<br>难为你说的齐全。」<br>「说话虽不多，<br>听那口声就简断。」</div>
+      <div class="tag"><em>其二</em><strong>替凤姐跑腿，把四五门子的话传回来</strong></div>
+      <div class="cnt">0</div>
+    </button>
+  </div>
+  <div class="bottom"><div class="row"><button class="btn red" id="rev2">揭晓原著</button><button class="btn" data-drawer="act2">原文全段</button></div></div>
+</section>
+
+<!-- 第三幕 三道面试题 -->
+<section class="act" id="a3">
+  <div class="split">
+    <div class="left"><div class="fig" id="por3"></div></div>
+    <div class="right">
+      <div class="row" style="justify-content:space-between;max-width:min(980px,54vw)">
+        <div class="chapter" id="ch3"></div>
+        <div class="tabs" id="tabs3"></div>
+      </div>
+      <h2 class="h" id="sit3"></h2>
+      <p class="say">换作是你，你会怎么说？（点选项计票）</p>
+      <div class="opts" id="opts3"></div>
+      <div class="ans" id="ans3"></div>
+      <div class="row">
+        <button class="btn red" id="rev3">揭晓原著</button>
+        <button class="btn" id="next3" hidden>下一题　→</button>
+        <button class="btn" id="dr3">原文全段</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 第四幕 最后一问 -->
+<section class="act" id="a4">
+  <canvas id="well"></canvas>
+  <div class="fig" style="background-image:url(img/baochai-ink.webp)"></div>
+  <div class="poem">
+    <div class="src v">第三十二回　金钏投井后　宝钗劝慰王夫人</div>
+    <div class="vq4 v">「多半他下去住着，<br>或是在井跟前憨顽，<br>失了脚掉下去的。<br>……<br>纵然有这样大气，<br>也不过是个糊涂人，<br>也不为可惜。」</div>
+  </div>
+  <div class="ask">
+    <h2 class="h">这算面试高手，还是另一回事？<br><span style="color:var(--mute);font-weight:400">会说话的边界，在哪里？</span></h2>
+    <div class="votes">
+      <button class="vote" data-v="0"><span>面试高手</span><b>0</b></button>
+      <button class="vote" data-v="1"><span>另一回事</span><b>0</b></button>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <p class="end">请带着你的答案，翻开第二十四回。</p>
+      <button class="btn" data-drawer="act4">原文全段</button>
+    </div>
+  </div>
+</section>
+
+<aside id="drawer" aria-hidden="true"><header><h3 id="dtitle"></h3><button class="x" id="dclose" aria-label="关闭">×</button></header><div class="body" id="dbody"></div></aside>
+<footer>人物像：清 改琦《红楼梦图咏》（公有领域，Wikimedia Commons）· 动效参考 ui-moments（MIT）</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NUM='〇一二三四五六七八九';
+
+/* —— 原文（逐字取自 原文/） —— */
+const STEPS=[
+  {t:'先找二叔贾琏',q:'贾琏告诉他：「前儿倒有一件事情出来，偏生你婶子再三求了我，给了贾芹了。」'},
+  {t:'借钱买冰麝',q:'「次日一早起来，洗了脸，便出南门，大香舖里买了冰麝，便往荣国府来。」'},
+  {t:'送礼只字不提差',q:'「因此想来想去，只孝顺婶子一个人才合式，方不算遭塌这东西。」'},
+  {t:'隔天再开口',q:'凤姐冷笑道：「你们要拣远路儿走，叫我也难说。早告诉我一声儿，有什么不成的，多大点子事，耽误到这会子。」'}
+];
+const QUIZ=[
+  {ch:'第三回　林黛玉',img:'img/daiyu-ink.webp',sit:'贾母刚说完：自家姑娘不过认得两个字。宝玉问你读过什么书？',
+   opts:['照实说：刚念完《四书》','改口说：没读什么，只上了一年学','反问表哥：你平日读什么书？'],ok:1,
+   ans:'<p class="q">「不曾读，只上了一年学，些须认得几个字。」</p><p class="eff">先前她答贾母：「只刚念了《四书》。」</p>',dr:'q1'},
+  {ch:'第三回　林黛玉',img:'img/daiyu-ink.webp',sit:'大舅母邢夫人苦留你吃晚饭，可你还要去拜见二舅舅。',
+   opts:['推说累了没胃口，改天再来','先谢盛情，说要拜见二舅舅，改日再领','不好驳面子，先留下吃完再走'],ok:1,
+   ans:'<div class="tri"><i>先谢</i><span>「舅母爱惜赐饭，原不应辞，」</span><i>更高的理由</i><span>「只是还要过去拜见二舅舅，恐领了赐去不恭，」</span><i>留台阶</i><span>「异日再领，未为不可。望舅母容谅。」</span></div><p class="eff">邢夫人听说，笑道：「这倒是了。」</p>',dr:'q2'},
+  {ch:'第二十二回　薛宝钗',img:'img/baochai-ink.webp',sit:'贾母替你过生日，问你爱听什么戏、爱吃什么菜？',
+   opts:['照实说：自己爱的清雅戏、清淡菜','照贾母平日爱的热闹戏、甜烂菜来说','推辞：全凭老太太做主'],ok:1,
+   ans:'<p class="q">「宝钗深知贾母年老人，喜热闹戏文，爱吃甜烂之食，便总依贾母往日素喜者说了出来。」</p><p class="eff">「贾母更加欢悦。」</p>',dr:'q3'}
+];
+const DR={
+ act1:['第二十四回　贾芸求差事',[['问贾琏','且说贾芸进去见了贾琏，因打听可有什么事情。贾琏告诉他：“前儿倒有一件事情出来，偏生你婶子再三求了我，给了贾芹了。他许了我，说明儿园里还有几处要栽花木的地方，等这个工程出来，一定给你就是了。”贾芸听了，半晌说道：“既是这样，我就等着罢。叔叔也不必先在婶子跟前提我今儿来打听的话，到跟前再说也不迟。”'],['买香送礼','次日一早起来，洗了脸，便出南门，大香舖里买了冰麝，便往荣国府来。','贾芸道：“有个原故，只因我有个朋友，家里有几个钱，现开香舖。只因他身上捐着个通判，前儿选了云南不知那一处，连家眷一齐去，把这香舖也不在这里开了。便把帐物攒了一攒，该给人的给人，该贱发的贱发了，象这细贵的货，都分着送与亲朋。他就一共送了我些冰片，麝香。我就和我母亲商量，若要转买，不但卖不出原价来，而且谁家拿这些银子买这个作什么，便是很有钱的大家子，也不过使个几分几钱就挺折腰了，若说送人，也没个人配使这些，倒叫他一文不值半文转卖了。因此我就想起婶子来。往年间我还见婶子大包的银子买这些东西呢，别说今年贵妃宫中，就是这个端阳节下，不用说这些香料自然是比往常加上十倍去的。因此想来想去，只孝顺婶子一个人才合式，方不算遭塌这东西。”一边说，一边将一个锦匣举起来。','凤姐正是要办端阳的节礼，采买香料药饵的时节，忽见贾芸如此一来，听这一篇话，心下又是得意又是欢喜，便命丰儿：“接过芸哥儿的来，送了家去，交给平儿。”'],['次日领差','凤姐冷笑道：“你们要拣远路儿走，叫我也难说。早告诉我一声儿，有什么不成的，多大点子事，耽误到这会子。那园子里还要种花，我只想不出一个人来，你早来不早完了。”贾芸笑道：“既这样，婶子明儿就派我罢。”凤姐半晌道：“这个我看着不大好。等明年正月里烟火灯烛那个大宗儿下来，再派你罢。”贾芸道：“好婶子，先把这个派了我罢。果然这个办的好，再派我那个。”凤姐笑道：“你倒会拉长线儿。罢了，要不是你叔叔说，我不管你的事。我也不过吃了饭就过来，你到午错的时候来领银子，后儿就进去种树。”']]],
+ act2:['第二十四回　·　第二十七回　小红',[['第二十四回　怡红院倒茶','秋纹听了，兜脸啐了一口，骂道：“没脸的下流东西！正经叫你去催水去，你说有事故，倒叫我们去，你可等着做这个巧宗儿。一里一里的，这不上来了。难道我们倒跟不上你了？你也拿镜子照照，配递茶递水不配！”碧痕道：“明儿我说给他们，凡要茶要水送东送西的事，咱们都别动，只叫他去便是了。”秋纹道：“这么说，不如我们散了，单让他在这屋里呢。”'],['第二十七回　替凤姐传话','红玉道：“平姐姐说：我们奶奶问这里奶奶好。原是我们二爷不在家，虽然迟了两天，只管请奶奶放心。等五奶奶好些，我们奶奶还会了五奶奶来瞧奶奶呢。五奶奶前儿打发了人来说，舅奶奶带了信来了，问奶奶好，还要和这里的姑奶奶寻两丸延年神验万全丹。若有了，奶奶打发人来，只管送在我们奶奶这里。明儿有人去，就顺路给那边舅奶奶带去的。”','话未说完，李氏道：“嗳哟哟！这些话我就不懂了。什么‘奶奶’‘爷爷’的一大堆。”凤姐笑道：“怨不得你不懂，这是四五门子的话呢。”说着又向红玉笑道：“好孩子，难为你说的齐全。别象他们扭扭捏捏的蚊子似的。嫂子你不知道，如今除了我随手使的几个丫头老婆之外，我就怕和他们说话。他们必定把一句话拉长了作两三截儿，咬文咬字，拿着腔儿，哼哼唧唧的，急的我冒火，他们那里知道！先时我们平儿也是这么着，我就问着他：难道必定装蚊子哼哼就是美人了？说了几遭才好些儿了。”李宫裁笑道：“都象你泼皮破落户才好。”凤姐又道：“这一个丫头就好。方才两遭，说话虽不多，听那口声就简断。”说着又向红玉笑道：“你明儿伏侍我去罢。我认你作女儿，我一调理你就出息了。”']]],
+ q1:['第三回　黛玉读书改口',[['答贾母','贾母因问黛玉念何书。黛玉道：“只刚念了《四书》。”黛玉又问姊妹们读何书。贾母道：“读的是什么书，不过是认得两个字，不是睁眼的瞎子罢了！”'],['答宝玉','宝玉便走近黛玉身边坐下，又细细打量一番，因问：“妹妹可曾读书？”黛玉道：“不曾读，只上了一年学，些须认得几个字。”']]],
+ q2:['第三回　黛玉辞饭',[['大舅母留饭','邢夫人苦留吃过晚饭去，黛玉笑回道：“舅母爱惜赐饭，原不应辞，只是还要过去拜见二舅舅，恐领了赐去不恭，异日再领，未为不可。望舅母容谅。”邢夫人听说，笑道：“这倒是了。”遂令两三个嬷嬷用方才的车好生送了姑娘过去，于是黛玉告辞。']]],
+ q3:['第二十二回　宝钗点戏点菜',[['贾母问戏问菜','到晚间，众人都在贾母前，定昏之余，大家娘儿姊妹等说笑时，贾母因问宝钗爱听何戏，爱吃何物等语。宝钗深知贾母年老人，喜热闹戏文，爱吃甜烂之食，便总依贾母往日素喜者说了出来。贾母更加欢悦。']]],
+ act4:['第三十二回　金钏投井后',[['宝钗劝慰王夫人','王夫人道：“原是前儿他把我一件东西弄坏了，我一时生气，打了他几下，撵了他下去。我只说气他两天，还叫他上来，谁知他这么气性大，就投井死了。岂不是我的罪过。”宝钗叹道：“姨娘是慈善人，固然这么想。据我看来，他并不是赌气投井。多半他下去住着，或是在井跟前憨顽，失了脚掉下去的。他在上头拘束惯了，这一出去，自然要到各处去顽顽逛逛，岂有这样大气的理！纵然有这样大气，也不过是个糊涂人，也不为可惜。”王夫人点头叹道：“这话虽然如此说，到底我心不安。”宝钗叹道：“姨娘也不必念念于兹，十分过不去，不过多赏他几两银子发送他，也就尽主仆之情了。”']]]
+};
+
+/* —— 状态（只在记忆体） —— */
+let S;
+function fresh(){S={act:0,order:[2,0,3,1],checked:false,qi:-1,v2:[0,0],rev2:false,qz:0,v3:[[0,0,0],[0,0,0],[0,0,0]],rev3:[false,false,false],v4:[0,0]};}
+fresh();
+
+/* —— 切幕 —— */
+const ACTS=$$('.act');
+$('#dots').innerHTML=ACTS.map((_,i)=>`<button class="dot" data-i="${i}" aria-label="第${i}幕">${i?NUM[i]:'序'}</button>`).join('');
+function go(i){
+  i=Math.max(0,Math.min(ACTS.length-1,i));S.act=i;
+  ACTS.forEach((a,k)=>a.classList.toggle('on',k===i));
+  $$('.dot').forEach((d,k)=>d.classList.toggle('on',k===i));
+  closeDrawer();
+  if(i===1)layoutJian();
+  if(i===3)renderQ();
+}
+$('#dots').onclick=e=>{const b=e.target.closest('.dot');if(b)go(+b.dataset.i)};
+$('#prev').onclick=()=>go(S.act-1);$('#next').onclick=()=>go(S.act+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(S.act+1);if(e.key==='ArrowLeft')go(S.act-1);if(e.key==='Escape')closeDrawer()});
+$('#reset').onclick=()=>{fresh();resetAll();go(0)};
+
+/* —— 按住盖印 —— */
+function hold(el,ms,done){
+  let t0=0,raf=0;
+  const tick=t=>{const p=Math.min(1,(t-t0)/ms);el.style.setProperty('--p',p);if(p<1)raf=requestAnimationFrame(tick);else{el.classList.add('done');setTimeout(done,650)}};
+  el.addEventListener('pointerdown',e=>{if(el.classList.contains('done'))return;el.setPointerCapture(e.pointerId);t0=performance.now();raf=requestAnimationFrame(tick)});
+  const stop=()=>{cancelAnimationFrame(raf);if(!el.classList.contains('done'))el.style.setProperty('--p',0)};
+  el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.classList.add('done');setTimeout(done,500)}});
+}
+hold($('#apply'),900,()=>go(1));
+
+/* —— 涟漪、碎金 —— */
+function ripple(el,e){const r=el.getBoundingClientRect(),d=document.createElement('i');d.className='ripple';const s=Math.max(r.width,r.height)*1.2;d.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;width:${s}px;height:${s}px`;el.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function burst(el){if(RM)return;const r=el.getBoundingClientRect();for(let k=0;k<16;k++){const s=document.createElement('i');s.className='spark';const a=Math.random()*6.283,d=50+Math.random()*90;s.style.cssText=`left:${r.left+40}px;top:${r.top+r.height/2}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;position:fixed`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
+
+/* —— 第一幕：竹简排序 —— */
+const jian=$('#jian');let slips=[],drag=null,pick=null;
+function buildJian(){
+  jian.innerHTML='<div class="cord" style="top:16%"></div><div class="cord" style="top:84%"></div>'+[0,1,2,3].map(s=>`<div class="slotnum" data-s="${s}">${NUM[s+1]}</div>`).join('');
+  slips=STEPS.map((st,i)=>{const d=document.createElement('div');d.className='slip';d.dataset.i=i;d.innerHTML=`<b>${st.t}</b><span class="mark"></span>`;jian.appendChild(d);return d});
+  slips.forEach(d=>{
+    d.addEventListener('pointerdown',e=>{if(S.checked)return;d.setPointerCapture(e.pointerId);drag={d,i:+d.dataset.i,x0:e.clientX,y0:e.clientY,moved:false,l:d.offsetLeft,t:d.offsetTop}});
+    d.addEventListener('pointermove',e=>{if(!drag||drag.d!==d)return;const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;if(!drag.moved&&Math.hypot(dx,dy)<6)return;drag.moved=true;d.classList.add('drag');
+      if(mobile()){d.style.top=drag.t+dy+'px'}else{d.style.left=drag.l+dx+'px'}
+      const slot=nearestSlot(d),cur=S.order.indexOf(drag.i);if(slot!==cur){S.order.splice(cur,1);S.order.splice(slot,0,drag.i);layoutJian(drag.i)}});
+    const up=()=>{if(!drag||drag.d!==d)return;const moved=drag.moved;d.classList.remove('drag');drag=null;if(!moved)tapSwap(d);layoutJian()};
+    d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
+  });
+}
+const mobile=()=>innerWidth<=760;
+function geom(){const W=jian.clientWidth,n=4;if(mobile()){const h=56,g=12;jian.style.height=(h+g)*n-g+'px';return{w:W-28,h,pos:s=>({l:28,t:s*(h+g)})}}jian.style.height='';const H=jian.clientHeight,g=Math.max(14,W*.03),w=Math.min((W-g*(n-1))/n,H*.42);const total=w*n+g*(n-1),x0=W-total;return{w,h:H,pos:s=>({l:x0+(n-1-s)*(w+g),t:0})}}
+function layoutJian(skip){const G=geom();S.order.forEach((i,s)=>{const d=slips[i],p=G.pos(s);d.style.width=G.w+'px';d.style.height=G.h+'px';if(i!==skip){d.style.left=p.l+'px';d.style.top=p.t+'px'}});
+  $$('.slotnum').forEach(n=>{const p=G.pos(+n.dataset.s);if(mobile()){n.style.left='0px';n.style.top=p.t+G.h/2+'px'}else{n.style.left=p.l+G.w/2+'px';n.style.top=''}})}
+function nearestSlot(d){const G=geom(),r=d.getBoundingClientRect(),jr=jian.getBoundingClientRect();let best=0,bd=1e9;for(let s=0;s<4;s++){const p=G.pos(s);const dist=mobile()?Math.abs(r.top-jr.top-p.t):Math.abs(r.left-jr.left-p.l);if(dist<bd){bd=dist;best=s}}return best}
+function tapSwap(d){if(S.checked)return;if(!pick){pick=d;d.classList.add('pick');return}if(pick!==d){const a=S.order.indexOf(+pick.dataset.i),b=S.order.indexOf(+d.dataset.i);[S.order[a],S.order[b]]=[S.order[b],S.order[a]]}pick.classList.remove('pick');pick=null}
+addEventListener('resize',()=>{if(S.act===1)layoutJian()});
+$('#check1').onclick=()=>{
+  if(S.checked)return;S.checked=true;$('#check1').hidden=true;
+  S.order.forEach((i,s)=>{const m=slips[i].querySelector('.mark');const ok=i===s;m.textContent=ok?'对':'错';m.className='mark '+(ok?'ok':'no');setTimeout(()=>m.classList.add('show'),s*260)});
+  setTimeout(()=>{S.order=[0,1,2,3];layoutJian();S.qi=-1;nextQuote()},1500);
+};
+function nextQuote(){S.qi++;const q=$('#qline');slips.forEach((d,k)=>{d.classList.toggle('lit',k===S.qi);d.classList.toggle('dim',k!==S.qi&&S.qi<4)});
+  q.classList.remove('on');setTimeout(()=>{if(S.qi<4){q.innerHTML=STEPS[S.qi].q;q.classList.add('on')}},250);
+  $('#more1').hidden=S.qi>=3;if(S.qi>=3)setTimeout(()=>$('#pt1').classList.add('on'),1600)}
+$('#more1').onclick=nextQuote;
+
+/* —— 第二幕 —— */
+$$('#a2 .half').forEach(h=>h.addEventListener('click',e=>{S.v2[+h.dataset.v]++;h.querySelector('.cnt').textContent=S.v2[+h.dataset.v];ripple(h,e)}));
+$('#rev2').onclick=()=>{$('#a2').classList.add('rev');setTimeout(()=>$('#pt2').classList.add('on'),900);burst($('#a2 .half.r .tag'))};
+
+/* —— 第三幕 —— */
+$('#tabs3').innerHTML=QUIZ.map((_,i)=>`<button class="tab" data-i="${i}">${NUM[i+1]}</button>`).join('');
+$('#tabs3').onclick=e=>{const b=e.target.closest('.tab');if(b){S.qz=+b.dataset.i;renderQ()}};
+function renderQ(){const Q=QUIZ[S.qz],rev=S.rev3[S.qz];
+  $$('.tab').forEach((t,i)=>t.classList.toggle('on',i===S.qz));
+  $('#por3').style.backgroundImage=`url(${Q.img})`;$('#ch3').textContent=Q.ch;$('#sit3').textContent=Q.sit;
+  $('#opts3').innerHTML=Q.opts.map((o,i)=>`<button class="opt${rev?(i===Q.ok?' hit':' wrong'):''}" data-i="${i}"><span class="k">${'甲乙丙'[i]}</span><span class="t">${o}</span><span class="n">${S.v3[S.qz][i]}</span></button>`).join('');
+  $('#ans3').innerHTML=Q.ans;$('#ans3').classList.toggle('on',rev);
+  $('#a3').classList.toggle('rev',rev);$('#rev3').hidden=rev;$('#next3').hidden=!rev||S.qz===2;}
+$('#opts3').onclick=e=>{const b=e.target.closest('.opt');if(!b||S.rev3[S.qz])return;const i=+b.dataset.i;S.v3[S.qz][i]++;b.querySelector('.n').textContent=S.v3[S.qz][i];ripple(b,e)};
+$('#rev3').onclick=()=>{S.rev3[S.qz]=true;renderQ();setTimeout(()=>burst($('#opts3 .opt.hit')),350)};
+$('#next3').onclick=()=>{S.qz=Math.min(2,S.qz+1);renderQ()};
+$('#dr3').onclick=()=>openDrawer(QUIZ[S.qz].dr);
+
+/* —— 第四幕 —— */
+$$('#a4 .vote').forEach(v=>v.addEventListener('click',e=>{S.v4[+v.dataset.v]++;v.querySelector('b').textContent=S.v4[+v.dataset.v];ripple(v,e)}));
+
+/* —— 抽屉 —— */
+function openDrawer(k){const [t,secs]=DR[k];$('#dtitle').textContent=t+'（原文全段）';$('#dbody').innerHTML=secs.map(([h,...ps])=>`<h4>${h}</h4>`+ps.map(p=>`<p>${p}</p>`).join('')).join('');$('#drawer').classList.add('on');$('#drawer').setAttribute('aria-hidden','false')}
+function closeDrawer(){$('#drawer').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-drawer]');if(b)openDrawer(b.dataset.drawer)});
+$('#dclose').onclick=closeDrawer;
+
+function resetAll(){
+  $('#apply').classList.remove('done');$('#apply').style.setProperty('--p',0);
+  buildJian();S.checked=false;$('#check1').hidden=false;$('#more1').hidden=true;$('#qline').classList.remove('on');$('#pt1').classList.remove('on');
+  $('#a2').classList.remove('rev');$('#pt2').classList.remove('on');$$('#a2 .cnt').forEach(c=>c.textContent=0);
+  $$('#a4 .vote b').forEach(b=>b.textContent=0);S.qz=0;
+}
+resetAll();go(0);
+
+/* —— 花瓣（少量） —— */
+(()=>{if(RM)return;const c=$('#petals'),x=c.getContext('2d');let W,H,P=[];
+  const size=()=>{W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio};size();addEventListener('resize',size);
+  for(let i=0;i<16;i++)P.push({x:Math.random(),y:Math.random(),s:.6+Math.random(),v:.00025+Math.random()*.0004,r:Math.random()*6,w:Math.random()*6});
+  (function f(t){x.clearRect(0,0,W,H);for(const p of P){p.y+=p.v;p.x+=Math.sin(t/2200+p.w)*.0004;p.r+=.01;if(p.y>1.05){p.y=-.05;p.x=Math.random()}
+    x.save();x.translate(p.x*W,p.y*H);x.rotate(p.r);x.scale(p.s*devicePixelRatio,p.s*devicePixelRatio*.6);x.fillStyle=p.w>3?'rgba(184,50,42,.55)':'rgba(236,226,204,.35)';x.beginPath();x.ellipse(0,0,6,3.2,0,0,6.283);x.fill();x.restore()}
+    requestAnimationFrame(f)})(0)})();
+
+/* —— 井（同心水纹） —— */
+(()=>{const c=$('#well'),x=c.getContext('2d');let W,H;const size=()=>{W=c.width=c.clientWidth*devicePixelRatio;H=c.height=c.clientHeight*devicePixelRatio};
+  (function f(t){if(S.act===4){if(c.width!==Math.round(c.clientWidth*devicePixelRatio))size();x.clearRect(0,0,W,H);const cx=W*.58,cy=H*.98;
+    for(let k=0;k<7;k++){const p=((t/9000)+k/7)%1;x.strokeStyle=`rgba(201,164,92,${.22*(1-p)})`;x.lineWidth=1.2*devicePixelRatio;x.beginPath();x.ellipse(cx,cy,p*W*.55,p*H*.16,0,0,6.283);x.stroke()}}
+    requestAnimationFrame(f)})(0)})();
+</script>
+</body>
+</html>

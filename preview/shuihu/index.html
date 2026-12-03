@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宋江人格配比器</title>
+<meta name="description" content="《水浒传》第二十二至四十二回：把一百分分给忠、孝、义，看你的宋江会不会落草">
+<style>
+@font-face{font-family:"WK";src:url(../fonts/wk.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"NS";src:url(../fonts/ns.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{
+  --ink:#120d0b;--ink2:#1b1411;--fire:#e0a458;--zhu:#b8322a;--bone:#ece0c6;--mute:#a39582;--blue:#7d97b3;--line:rgba(236,224,198,.16);
+  --serif:"NS","Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  --kai:"WK","LXGW WenKai","Kaiti SC","STKaiti","KaiTi",var(--serif);
+  --t-body:clamp(16px,2.3vh,26px);--t-lead:clamp(19px,3.1vh,36px);--t-h:clamp(26px,4.6vh,54px);--t-q:clamp(24px,4.2vh,48px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);font-family:var(--serif);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(ellipse 55% 50% at 30% 70%,rgba(224,164,88,.12),transparent 70%),radial-gradient(ellipse 50% 40% at 90% 0%,rgba(184,50,42,.12),transparent 70%),var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.v{writing-mode:vertical-rl;text-orientation:mixed}
+#torch{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(circle at 26% 78%,rgba(224,164,88,.16),transparent 42%);animation:flick 3.2s ease-in-out infinite alternate}
+@keyframes flick{0%{opacity:.65}30%{opacity:1}45%{opacity:.8}70%{opacity:.95}100%{opacity:.75}}
+#embers{position:fixed;inset:0;pointer-events:none;z-index:5}
+#vig{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 24vmin rgba(0,0,0,.8);z-index:6}
+
+#chrome{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(10px,1.6vh,20px) clamp(14px,2vw,36px);z-index:20;pointer-events:none}
+#chrome>*{pointer-events:auto}
+.brand{font-size:clamp(15px,2vh,22px);letter-spacing:.3em;color:var(--mute)}
+.brand b{color:var(--bone);font-weight:600}
+.nav{display:flex;align-items:center;gap:clamp(6px,.8vw,12px)}
+.dot{width:clamp(36px,4.6vh,48px);height:clamp(36px,4.6vh,48px);border-radius:50%;border:1px solid var(--line);font-size:clamp(15px,2vh,21px);color:var(--mute);display:grid;place-items:center}
+.dot.on{border-color:var(--zhu);color:#fff3e4;background:var(--zhu)}
+.arrow{width:clamp(40px,5vh,52px);height:clamp(40px,5vh,52px);border-radius:50%;border:1px solid var(--line);font-size:clamp(17px,2.4vh,24px)}
+.arrow:hover,.dot:hover{border-color:var(--fire)}
+.again{white-space:nowrap;font-size:clamp(15px,2vh,21px);letter-spacing:.2em;color:var(--mute);padding:0 .4em;min-height:44px}
+
+.act{position:fixed;inset:0;display:none;z-index:3}
+.act.on{display:block;animation:enter .8s ease both}
+@keyframes enter{from{opacity:0}to{opacity:1}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:clamp(46px,6.4vh,64px);padding:0 1.3em;font-size:clamp(17px,2.5vh,26px);letter-spacing:.25em;border:1px solid var(--line);border-radius:2px;transition:.25s;white-space:nowrap}
+.btn:hover{border-color:var(--fire);color:var(--fire)}
+.btn.red{background:var(--zhu);border-color:var(--zhu);color:#fff3e4}
+.btn.red:hover{background:#cf3b31;color:#fff}
+.btn[hidden]{display:none}
+.row{display:flex;gap:clamp(10px,1.2vw,18px);flex-wrap:wrap;align-items:center}
+.h{font-size:var(--t-h);font-weight:700;letter-spacing:.06em;margin:0;line-height:1.3;text-wrap:balance}
+.say{font-size:var(--t-body);color:var(--mute);letter-spacing:.08em;margin:0;text-wrap:balance}
+.chap{font-size:clamp(15px,2.1vh,22px);letter-spacing:.3em;color:var(--fire)}
+
+/* 叶子牌 */
+.card{position:relative;aspect-ratio:542/900;height:100%;perspective:1400px}
+.card .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.9,.2,1)}
+.card.back .in{transform:rotateY(180deg)}
+.card .face,.card .rear{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px}
+.card .face{background:#1b1411;box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(236,224,198,.28),inset 0 0 0 7px #1b1411,inset 0 0 0 8px rgba(236,224,198,.16)}
+.card .face i{position:absolute;inset:4% 5%;background-size:contain;background-position:center;background-repeat:no-repeat;-webkit-mask-image:radial-gradient(ellipse 75% 72% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 75% 72% at 50% 52%,#000 62%,transparent 100%)}
+.card .rear{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#7a1e19 0 10px,#8c241e 10px 20px);box-shadow:inset 0 0 0 1px rgba(236,224,198,.3),inset 0 0 0 8px #7a1e19,inset 0 0 0 9px rgba(236,224,198,.25);display:grid;place-items:center}
+.card .rear b{writing-mode:vertical-rl;font-family:var(--kai);font-weight:400;font-size:clamp(28px,5vh,56px);color:var(--bone);border:2px solid var(--bone);padding:.3em .15em;letter-spacing:.2em}
+.card.paper .face{background:#e9dcc0}
+.card.paper .face i{-webkit-mask-image:none;mask-image:none}
+
+/* 开场 */
+#a0 .stage{position:absolute;inset:8vh 4vw 4vh;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3vw}
+#a0 .motto{justify-self:center;font-family:var(--kai);font-size:clamp(30px,5.4vh,62px);line-height:1.6;letter-spacing:.1em;max-height:80vh}
+#a0 .motto em{font-style:normal;color:var(--fire)}
+#a0 .mid{position:relative;height:74vh;aspect-ratio:1/1.05}
+#a0 .mid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#a0 .mid .card{position:absolute;left:50%;top:50%;height:70%;transform:translate(-50%,-50%)}
+#a0 .side{display:flex;flex-direction:column;gap:clamp(16px,3vh,34px);align-items:flex-start;max-width:24em}
+#a0 .lead{font-family:var(--kai);font-size:var(--t-lead);line-height:1.6;margin:0;text-wrap:balance}
+.corner{font-family:var(--kai);font-size:clamp(30px,5vh,58px);fill:var(--bone)}
+.corner-s{font-size:clamp(14px,2vh,22px);fill:var(--mute);letter-spacing:.2em}
+
+/* 配比盘 */
+.board{position:absolute;inset:9vh 46vw 4vh 3vw}
+.board svg{width:100%;height:100%;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none}
+.tri-bg{fill:rgba(236,224,198,.025);stroke:rgba(236,224,198,.35);stroke-width:1.5}
+.grid line{stroke:rgba(236,224,198,.07);stroke-width:1}
+.rope{fill:none;stroke-linecap:round}
+.knot{cursor:grab}
+.knot circle.halo{fill:rgba(184,50,42,.18);stroke:var(--zhu);stroke-width:2}
+.knot rect{fill:var(--zhu)}
+.knot text{font-family:var(--kai);font-size:44px;fill:#fff3e4}
+.region{fill:rgba(184,50,42,.22);stroke:var(--zhu);stroke-width:2;stroke-dasharray:6 6;opacity:0;transition:opacity .8s}
+.region.on{opacity:1}
+.ancient{opacity:0;transition:opacity .6s}
+.ancient.on{opacity:1}
+.panel{position:absolute;top:10vh;bottom:5vh;right:4vw;width:40vw;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,30px)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.num{padding:clamp(8px,1.6vh,18px) 0;text-align:center}
+.num+.num{border-left:1px solid var(--line)}
+.num b{display:block;font-family:var(--kai);font-weight:400;font-size:clamp(20px,3vh,34px);letter-spacing:.2em}
+.num small{display:block;font-size:clamp(14px,1.9vh,20px);color:var(--mute);letter-spacing:.2em}
+.num span{display:block;font-size:clamp(48px,10vh,116px);font-weight:300;line-height:1.05;font-variant-numeric:tabular-nums}
+.num.z span{color:var(--bone)}.num.x span{color:var(--fire)}.num.y span{color:#e58b7f}
+.presets{display:flex;gap:10px;flex-wrap:wrap}
+.presets .btn{letter-spacing:.12em;padding:0 1em}
+.presets .btn.on{border-color:var(--fire);color:var(--fire)}
+.trk{width:100%;height:auto;overflow:visible}
+.trk .lbl{font-size:28px;fill:var(--mute);letter-spacing:2px}
+.trk .lbl.on{fill:var(--bone)}
+.trk .seg{fill:none;stroke-width:4;stroke-linecap:round}
+.trk .seg.c{stroke:var(--zhu)}.trk .seg.a{stroke:var(--blue);stroke-dasharray:3 12}
+.trk .seg.off{stroke:rgba(236,224,198,.12)}
+.trk circle{fill:var(--ink);stroke:rgba(236,224,198,.3);stroke-width:3}
+.trk circle.c{stroke:var(--zhu);fill:var(--zhu)}.trk circle.a{stroke:var(--blue);fill:var(--ink)}
+.trk circle.cur{r:16;stroke:var(--fire);stroke-width:4}
+.verdict{font-family:var(--kai);font-size:var(--t-lead);margin:0;min-height:1.6em}
+.verdict.alt{color:var(--blue)}.verdict.canon{color:#e58b7f}
+
+/* 按住出发 */
+.hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold::before{content:"";position:absolute;inset:0;background:var(--fire);transform-origin:left;transform:scaleX(var(--p,0));opacity:.35}
+.hold span{position:relative}
+
+/* 人生线 */
+#a2 .track{position:absolute;top:8.5vh;left:6vw;right:6vw}
+#a2 .track svg{height:12vh;width:100%}
+#a2 .cardwrap{position:absolute;left:6vw;top:22vh;bottom:5vh;display:flex;align-items:center}
+#a2 .text{position:absolute;left:calc(6vw + 73vh*.6 + 5vw);right:6vw;top:22vh;bottom:5vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2vh,26px)}
+#a2 .ctx{font-size:var(--t-h);font-weight:700;margin:0;line-height:1.3;text-wrap:balance}
+.badge{align-self:flex-start;font-size:clamp(15px,2.1vh,22px);letter-spacing:.2em;padding:.25em .8em;border:1px solid}
+.badge.c{border-color:var(--zhu);color:#e58b7f}.badge.a{border-color:var(--blue);color:var(--blue)}.badge.m{border-color:var(--fire);color:var(--fire)}
+.judge{font-size:clamp(20px,3.2vh,38px);display:flex;align-items:baseline;gap:.4em;flex-wrap:wrap;color:var(--mute)}
+.judge b{font-family:var(--kai);font-weight:400;color:var(--bone)}
+.judge strong{font-weight:300;font-size:1.3em;color:var(--bone);font-variant-numeric:tabular-nums}
+.judge.grey{opacity:.35;text-decoration:line-through}
+.judge em{font-style:normal;color:var(--fire)}
+.quote{font-family:var(--kai);font-size:var(--t-q);line-height:1.5;margin:0;min-height:3em;text-wrap:pretty}
+.quote .q{display:block;opacity:0;transform:translateY(8px);transition:.7s}
+.quote .q.on{opacity:1;transform:none}
+.quote .q+.q{margin-top:.5em}
+.alttxt{font-size:var(--t-lead);line-height:1.6;color:#c7d3e0;margin:0;font-family:var(--kai)}
+.merge{font-size:var(--t-lead);color:var(--fire);margin:0;font-family:var(--kai)}
+.foot2{display:flex;gap:12px;flex-wrap:wrap}
+
+/* 最后一问 */
+#a4 .wrap{position:absolute;inset:12vh 6vw 6vh;display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center}
+.pollq{display:flex;flex-direction:column;gap:clamp(14px,2.4vh,28px)}
+.pollq h2{font-family:var(--kai);font-weight:400;font-size:var(--t-h);line-height:1.4;margin:0;text-wrap:balance}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pad{position:relative;overflow:hidden;border:1px solid var(--line);padding:clamp(14px,2.6vh,30px) 10px;display:flex;flex-direction:column;align-items:center;gap:.2em;min-height:56px}
+.pad span{font-family:var(--kai);font-size:clamp(22px,3.4vh,40px);letter-spacing:.15em}
+.pad b{font-size:clamp(40px,8vh,92px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.pad:hover{border-color:var(--fire)}
+.end{text-wrap:balance;position:absolute;left:0;right:0;bottom:6vh;text-align:center;font-family:var(--kai);font-size:var(--t-lead);color:var(--fire);letter-spacing:.15em;margin:0}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;border:2px solid rgba(224,164,88,.75);transform:translate(-50%,-50%) scale(0);animation:rip 1s ease-out forwards}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--fire);pointer-events:none;z-index:40;animation:spk .9s ease-out forwards}
+@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(680px,94vw);background:#1d1612;border-left:1px solid var(--line);transform:translateX(102%);transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:30;display:flex;flex-direction:column}
+#drawer.on{transform:none}
+#drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line)}
+#drawer h3{margin:0;font-size:clamp(18px,2.4vh,24px);letter-spacing:.1em;color:var(--fire);font-weight:600}
+#drawer .x{width:48px;height:48px;font-size:26px}
+#drawer .body{overflow:auto;padding:8px 28px 40px;font-size:clamp(17px,2.2vh,22px);line-height:2}
+#drawer p{margin:.8em 0;text-indent:2em}
+footer{position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:12px;color:#6f6356;pointer-events:none;z-index:7}
+
+@media (max-width:760px){
+  :root{--t-q:clamp(21px,3.3vh,27px);--t-h:clamp(23px,3.6vh,29px);--t-lead:clamp(18px,2.7vh,22px)}
+  .act.on{overflow-y:auto;overflow-x:hidden}
+  .brand,#dots{display:none}
+  #chrome{background:linear-gradient(var(--ink),rgba(18,13,11,0))}
+  #a0 .stage{position:relative;inset:auto;display:flex;flex-direction:column;padding:64px 16px 40px;gap:18px}
+  #a0 .motto{writing-mode:horizontal-tb;font-size:26px;max-height:none;text-align:center}
+  #a0 .mid{height:auto;width:100%;max-width:340px}
+  #a0 .side{align-items:center;text-align:center}
+  .board{position:relative;inset:auto;height:auto;margin:58px 8px 0}
+  .board svg{height:auto}
+  .panel{position:relative;inset:auto;width:auto;padding:4px 16px 40px;top:auto;bottom:auto;right:auto}
+  .num span{font-size:46px}
+  #a2 .track{position:relative;top:auto;left:auto;right:auto;margin:64px 12px 0}
+  #a2 .cardwrap{position:relative;inset:auto;height:44vh;justify-content:center;margin-top:10px}
+  #card2{height:100%!important}
+  .corner{font-size:84px}.corner-s{font-size:40px}
+  .trk .lbl{font-size:34px}
+  .ancient text{font-size:44px!important}
+  #a2 .text{position:relative;inset:auto;padding:16px 16px 40px}
+  #a4 .wrap{position:relative;inset:auto;display:flex;flex-direction:column;padding:70px 16px 20px;gap:30px}
+  .end{position:static;padding:0 16px 50px}
+  footer{display:none}body:has(#a0.on) footer{display:block;background:linear-gradient(transparent,rgba(0,0,0,.7));padding:10px 8px 4px;bottom:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}#embers{display:none}}
+</style>
+</head>
+<body>
+<div id="torch"></div><canvas id="embers"></canvas><div id="vig"></div>
+<div id="chrome">
+  <div class="brand"><b>宋江人格配比器</b>　《水浒传》第二十二至四十二回</div>
+  <div class="nav"><div class="nav" id="dots"></div>
+    <button class="arrow" id="prev" aria-label="上一幕">←</button><button class="arrow" id="next" aria-label="下一幕">→</button><button class="again" id="reset">重来</button></div>
+</div>
+
+<section class="act" id="a0">
+  <div class="stage">
+    <div class="motto v">这世上有一种<em>不可以</em>，<br>叫作——<br>爸爸说：不可以！</div>
+    <div class="mid">
+      <svg viewBox="0 0 1000 1050" id="ropes0"></svg>
+      <div class="card"><div class="in"><div class="face"><i style="background-image:url(img/songjiang-ink.webp)"></i></div><div class="rear"><b>水浒叶子</b></div></div></div>
+    </div>
+    <div class="side">
+      <p class="lead">郓城押司宋江，<br>人称孝义黑三郎。<br>他心里，忠、孝、义各占几分？</p>
+      <button class="btn red" id="start">开始调配　→</button>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="a1">
+  <div class="board"><svg viewBox="0 0 1000 900" id="tri1"></svg></div>
+  <div class="panel">
+    <h2 class="h">拖动「宋」字，把一百分分给忠、孝、义。</h2>
+    <div class="nums" id="nums1"></div>
+    <div class="presets" id="presets"></div>
+    <svg class="trk" id="trk1" viewBox="0 0 1000 120"></svg>
+    <p class="verdict" id="ver1"></p>
+    <div class="row"><button class="btn red hold" id="go2"><span>按住出发</span></button></div>
+  </div>
+</section>
+
+<section class="act" id="a2">
+  <div class="track"><svg class="trk" id="trk2" viewBox="0 0 1000 120"></svg></div>
+  <div class="cardwrap"><div class="card" id="card2" style="height:73vh"><div class="in"><div class="face"><i id="img2"></i></div><div class="rear"><b>水浒叶子</b></div></div></div></div>
+  <div class="text">
+    <div class="chap" id="ch2"></div>
+    <h2 class="ctx" id="ctx2"></h2>
+    <div class="badge" id="bd2"></div>
+    <div class="judge" id="jd2"></div>
+    <div class="quote" id="q2"></div>
+    <div class="foot2">
+      <button class="btn" id="more2">下一句　→</button>
+      <button class="btn red" id="step2">下一站　→</button>
+      <button class="btn" id="dr2">原文全段</button>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="a3">
+  <div class="board"><svg viewBox="0 0 1000 900" id="tri3"></svg></div>
+  <div class="panel">
+    <div class="chap">反推</div>
+    <h2 class="h">找出一个配比，让人生线和原著一模一样。</h2>
+    <div class="nums" id="nums3"></div>
+    <svg class="trk" id="trk3" viewBox="0 0 1000 120"></svg>
+    <p class="verdict" id="ver3"></p>
+    <div class="row"><button class="btn red" id="reveal3">揭晓</button><button class="btn" id="anc3">古人落点</button></div>
+    <p class="say" id="msg3"></p>
+  </div>
+</section>
+
+<section class="act" id="a4">
+  <div class="wrap">
+    <div class="pollq"><h2>上梁山，是宋江选的，还是被逼的？</h2><div class="pads"><button class="pad" data-v="0"><span>选的</span><b>0</b></button><button class="pad" data-v="1"><span>被逼的</span><b>0</b></button></div></div>
+    <div class="pollq"><h2>宋太公那句不可以，是保护了宋江，还是困住了宋江？</h2><div class="pads"><button class="pad" data-v="2"><span>保护</span><b>0</b></button><button class="pad" data-v="3"><span>困住</span><b>0</b></button></div></div>
+  </div>
+  <p class="end">请带着你的答案，翻开第三十五回。</p>
+</section>
+
+<aside id="drawer"><header><h3 id="dtitle"></h3><button class="x" id="dclose" aria-label="关闭">×</button></header><div class="body" id="dbody"></div></aside>
+<footer>人物像：明 陈洪绶《水浒叶子》清初刻本（公有领域，Wikimedia Commons）· 动效参考 ui-moments（MIT）</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NUM='〇一二三四五六七八九';
+const NS='http://www.w3.org/2000/svg';
+
+/* —— 六站（原文逐字取自 原文/） —— */
+const ST=[
+ {ch:'第二十二回',lbl:'二十二',img:'songjiang',ctx:'父亲三年前就到官府告他忤逆，出了籍。',
+  q:['知县喝道：「他父亲已自三年前告了他忤逆在官，出了他籍」','阎婆告道：「相公，谁不知道他叫做孝义黑三郎？」'],
+  full:['那张三又挑唆阎婆去厅上披头散发来告道：「宋江实是宋清隐藏在家，不令出官。相公如何不与老身做主去拿宋江？」知县喝道：「他父亲已自三年前告了他忤逆在官，出了他籍，现有执凭公文存照，如何拿得他父亲兄弟来比捕？」阎婆告道：「相公，谁不知道他叫做孝义黑三郎？这执凭是个假的，只是相公做主则个！」']},
+ {ch:'第三十五回',lbl:'三十五',img:'huarong',ctx:'正带花荣等兄弟投梁山，家书说：父亲死了。',
+  q:['「宋江恨不得一步跨到家中，飞也似独自一个去了。」','父亲却没死：「又怕你一时被人撺掇，落草去了，做个不忠不孝的人。」'],
+  alt:'义气压过了孝心。宋江收起家书，不回家奔丧，跟着花荣、秦明一齐上了梁山。',
+  full:['宋江道：「我不等了，我的书去，并无阻滞。石家贤弟，自说备细。可为我上覆众兄弟们，可怜见宋江奔丧之急，休怪则个。」宋江恨不得一步跨到家中，飞也似独自一个去了。','宋清却待分说，只见屏风背后转出宋太公来叫道：「我儿不要焦躁，这个不干你兄弟之事。是我每日思量，要见你一面，因此教四郎只写道我殁了，你便归得快。我又听得人说，白虎山地面多有强人，又怕你一时被人撺掇，落草去了，做个不忠不孝的人。为此急急寄书去，唤你归家。又得柴大官人那里来的石勇，寄书去与他。这件事尽都是我主意，不干四郎之事，你休埋怨他。我恰才在张社长店里回来，听得是你归来了。」']},
+ {ch:'第三十六回',lbl:'三十六',img:'liutang',ctx:'刺配江州途中，刘唐拦路，要杀了公差请他上山。',
+  q:['临行，父亲叮嘱：「切不可依随他，教人骂做不忠不孝。」','「这个不是你们弟兄抬举宋江，倒要陷我于不忠不孝之地……我自不如死了。」把刀望喉下自刎。'],
+  alt:'兄弟情义压过了对朝廷的忠。宋江丢下行枷，跟刘唐上了梁山。',
+  full:['宋太公唤宋江到僻静处叮嘱道：「我知江州是个好地面，鱼米之乡，特地使钱买将那里去。你可宽心守耐，我自使四郎来望你，盘缠有便人常常寄来。你如今此去，正从梁山泊过，倘或他们下山来劫夺你入伙，切不可依随他，教人骂做不忠不孝。此一节，牢记于心。孩儿路上慢慢地去，天可怜见，早得回来，父子团圆，兄弟完聚。」','宋江道：「这个不是你们弟兄抬举宋江，倒要陷我于不忠不孝之地。若是如此来挟我，只是逼宋江性命，我自不如死了。」把刀望喉下自刎。刘唐慌忙攀住肐膊道：「哥哥，且慢慢地商量。」就手里夺了刀。']},
+ {ch:'第三十九回',lbl:'三十九',img:'songjiang',ctx:'江州浔阳楼，独自喝醉了，提笔题诗。',
+  q:['「他时若遂凌云志，敢笑黄巢不丈夫！」','反诗被告发，宋江招道：「自不合一时酒后，误写反诗，别无主意。」'],
+  full:['宋江写罢，自看了，大喜大笑，一面又饮了数杯酒，不觉欢喜，自狂荡起来，手舞足蹈，又拿起笔来，去那《西江月》后再写下四句诗，道是：心在山东身在吴，飘蓬江海谩嗟吁。他时若遂凌云志，敢笑黄巢不丈夫！宋江写罢诗，又去后面大书五字道：「郓城宋江作。」','宋江初时也胡言乱语，次后吃拷打不过，只得招道：「自不合一时酒后，误写反诗，别无主意。」蔡九知府即取了招状，将一面二十五斤死囚枷枷了，推放大牢里收禁。']},
+ {ch:'第四十回',lbl:'四十',img:'likui',ctx:'江州法场，午时三刻，宋江、戴宗问斩。',
+  q:['黑旋风李逵从茶坊楼上跳下：「手起斧落，早砍翻了两个行刑的刽子，便望监斩官马前砍将来。」','「两个客商钻将入来，一个背了宋江，一个背了戴宗」'],
+  full:['没多时，法场中间人分开处，一个报道一声：「午时三刻！」监斩官便道：「斩讫报来。」两势下刀棒刽子，便去开枷，行刑之人，执定法刀在手。','又见十字路口茶坊楼上一个虎形黑大汉，脱得赤条条的，两只手握两把板斧，大吼一声，却似半天起个霹雳，从半空中跳将下来。手起斧落，早砍翻了两个行刑的刽子，便望监斩官马前砍将来。','北边那伙客人，都跳下车来，推过车子，拦住了人。两个客商钻将入来，一个背了宋江，一个背了戴宗;其余的人，也有取出弓箭来射的，也有取出石子来打的，也有取出标鎗来标的。']},
+ {ch:'第四十二回',lbl:'四十二',img:'songjiang',paper:1,ctx:'上了梁山，宋江把老父也接上山来。',
+  q:['「老父惊恐，宋江做了不孝之子，负累了父亲吃惊受怕。」'],
+  full:['宋江急问道：「老父何在？」晁盖便叫请宋太公出来，不多时，「铁扇子」宋清策着一乘山轿，抬着宋太公到来，众人扶策下轿上厅来。宋江见了，喜从天降，笑逐颜开。宋江再拜道：「老父惊恐，宋江做了不孝之子，负累了父亲吃惊受怕。」']}
+];
+const PRE=[['孝子宋江',[20,70,10]],['好汉宋江',[10,20,70]],['忠臣宋江',[70,20,10]]];
+const OLD=[{n:'李密',s:[16,78,6],d:'辞官奉养祖母，上《陈情表》'},{n:'徐庶',s:[10,66,24],d:'为救母亲，离开刘备去曹营'},{n:'朱寿昌',s:[22,70,8],d:'弃官，走遍天下寻生母'}];
+
+/* —— 判定：第一站 孝≥义；第二站 忠≥义 —— */
+function route([z,x,y]){
+  if(x<y)return{steps:[[0,'c'],[1,'a'],[4,'m'],[5,'c']],alt:1};
+  if(z<y)return{steps:[[0,'c'],[1,'c'],[2,'a'],[4,'m'],[5,'c']],alt:2};
+  return{steps:[[0,'c'],[1,'c'],[2,'c'],[3,'c'],[4,'c'],[5,'c']],alt:0};
+}
+
+let S;function fresh(){S={act:0,s:[34,33,33],step:0,qn:0,votes:[0,0,0,0],r:null,hit:false}}fresh();
+
+/* —— 切幕 —— */
+const ACTS=$$('.act');
+$('#dots').innerHTML=ACTS.map((_,i)=>`<button class="dot" data-i="${i}">${i?NUM[i]:'序'}</button>`).join('');
+function go(i){i=Math.max(0,Math.min(ACTS.length-1,i));S.act=i;ACTS.forEach((a,k)=>a.classList.toggle('on',k===i));$$('.dot').forEach((d,k)=>d.classList.toggle('on',k===i));closeDrawer();
+  if(i===0)deal($('#a0 .card'));if(i===1)T1.set(S.s);if(i===2){S.r=route(S.s);S.step=0;showStep()}if(i===3)T3.set(S.s)}
+$('#dots').onclick=e=>{const b=e.target.closest('.dot');if(b)go(+b.dataset.i)};
+$('#prev').onclick=()=>go(S.act-1);$('#next').onclick=()=>go(S.act+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(S.act+1);if(e.key==='ArrowLeft')go(S.act-1);if(e.key==='Escape')closeDrawer()});
+$('#reset').onclick=()=>{fresh();$$('.pad b').forEach(b=>b.textContent=0);$$('.region,.ancient').forEach(e=>e.classList.remove('on'));$('#msg3').textContent='';go(0)};
+$('#start').onclick=()=>go(1);
+function deal(c){c.classList.add('back');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>c.classList.remove('back'),RM?0:250)))}
+
+/* —— 三角配比盘 —— */
+const A={z:[500,70],x:[70,830],y:[930,830]};
+function toXY([z,x,y]){return[(z*A.z[0]+x*A.x[0]+y*A.y[0])/100,(z*A.z[1]+x*A.x[1]+y*A.y[1])/100]}
+function bary(px,py){const[x1,y1]=A.z,[x2,y2]=A.x,[x3,y3]=A.y,d=(y2-y3)*(x1-x3)+(x3-x2)*(y1-y3);const a=((y2-y3)*(px-x3)+(x3-x2)*(py-y3))/d,b=((y3-y1)*(px-x3)+(x1-x3)*(py-y3))/d;return[a,b,1-a-b]}
+function closestOnSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));return[a[0]+t*dx,a[1]+t*dy]}
+function clampPt(px,py){const l=bary(px,py);if(l.every(v=>v>=0))return l;let best,bd=1e9;for(const[a,b]of[[A.z,A.x],[A.x,A.y],[A.y,A.z]]){const c=closestOnSeg([px,py],a,b),d=(c[0]-px)**2+(c[1]-py)**2;if(d<bd){bd=d;best=c}}return bary(...best)}
+function to100(l){const r=l.map(v=>Math.round(Math.max(0,v)*100));const diff=100-r.reduce((a,b)=>a+b,0);r[r.indexOf(Math.max(...r))]+=diff;return r}
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e}
+
+function makeTri(svg,onChange){
+  svg.innerHTML='';
+  const g=el('g',{class:'grid'},svg);
+  for(let k=1;k<10;k++){const t=k/10;for(const[a,b,c]of[['z','x','y'],['x','y','z'],['y','z','x']]){const p1=[A[a][0]+(A[b][0]-A[a][0])*t,A[a][1]+(A[b][1]-A[a][1])*t],p2=[A[a][0]+(A[c][0]-A[a][0])*t,A[a][1]+(A[c][1]-A[a][1])*t];el('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1]},g)}}
+  el('polygon',{class:'tri-bg',points:[A.z,A.x,A.y].map(p=>p.join(',')).join(' ')},svg);
+  const c=toXY([33.33,33.33,33.34]);
+  const region=el('polygon',{class:'region',points:[A.z,A.x,c].map(p=>p.join(',')).join(' ')},svg);
+  const ropes={};for(const k of['z','x','y'])ropes[k]=el('path',{class:'rope'},svg);
+  const L={z:['忠','朝廷',0,-34,'middle'],x:['孝','父亲',-14,58,'end'],y:['义','兄弟',14,58,'start']};
+  for(const k in L){const[t,s,dx,dy,an]=L[k];const tx=el('text',{x:A[k][0]+dx,y:A[k][1]+dy,'text-anchor':an,class:'corner'},svg);tx.textContent=t;const ts=el('text',{x:A[k][0]+dx+(an==='end'?-62:an==='start'?62:0),y:A[k][1]+dy-(k==='z'?0:10),'text-anchor':an,class:'corner-s'},svg);ts.textContent=k==='z'?'':s;if(k==='z'){ts.setAttribute('x',A.z[0]+52);ts.setAttribute('y',A.z[1]-40);ts.setAttribute('text-anchor','start');ts.textContent=s}}
+  const anc=el('g',{class:'ancient'},svg);
+  OLD.forEach((o,oi)=>{const[px,py]=toXY(o.s);el('rect',{x:px-9,y:py-9,width:18,height:18,fill:'#e0a458',transform:`rotate(45 ${px} ${py})`},anc);const t=el('text',{x:oi===1?px+22:px-22,y:py+(oi===2?-14:oi===0?26:8),'text-anchor':oi===1?'start':'end',class:'corner-s',style:'fill:#e0a458;font-size:26px'},anc);t.textContent=o.n});
+  const knot=el('g',{class:'knot'},svg);el('circle',{class:'halo',r:56},knot);el('rect',{x:-30,y:-30,width:60,height:60,rx:6},knot);const kt=el('text',{'text-anchor':'middle',y:15},knot);kt.textContent='宋';
+  let s=[34,33,33],P=toXY(s),sway=[0,0],sv=[0,0],dragging=false,last=null;
+  function draw(){
+    knot.setAttribute('transform',`translate(${P[0]},${P[1]})`);
+    const w={z:s[0],x:s[1],y:s[2]};
+    for(const k of['z','x','y']){const a=A[k],m=[(a[0]+P[0])/2+sway[0]*(1-w[k]/120),(a[1]+P[1])/2+sway[1]*(1-w[k]/120)];
+      const r=ropes[k];r.setAttribute('d',`M${P[0]},${P[1]} Q${m[0]},${m[1]} ${a[0]},${a[1]}`);r.setAttribute('stroke-width',1.5+w[k]/100*16);
+      r.setAttribute('stroke',k==='z'?'rgba(236,224,198,.75)':k==='x'?'rgba(224,164,88,.85)':'rgba(229,139,127,.85)')}}
+  function loop(){sv[0]+=-sway[0]*.12;sv[1]+=-sway[1]*.12;sv[0]*=.86;sv[1]*=.86;sway[0]+=sv[0];sway[1]+=sv[1];draw();if(Math.abs(sway[0])+Math.abs(sway[1])+Math.abs(sv[0])+Math.abs(sv[1])>.2||dragging)requestAnimationFrame(loop);else{sway=[0,0];draw();ticking=false}}
+  let ticking=false;const kick=()=>{if(!ticking){ticking=true;requestAnimationFrame(loop)}};
+  function pt(e){const m=svg.getScreenCTM().inverse();const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]}
+  function moveTo(p){const l=clampPt(p[0],p[1]);s=to100(l);const np=toXY(l.map(v=>v*100));if(last&&!RM){sway[0]-=(np[0]-P[0])*.5;sway[1]-=(np[1]-P[1])*.5}P=np;last=np;onChange(s);kick()}
+  svg.addEventListener('pointerdown',e=>{dragging=true;svg.setPointerCapture(e.pointerId);last=null;moveTo(pt(e))});
+  svg.addEventListener('pointermove',e=>{if(dragging)moveTo(pt(e))});
+  const up=()=>{dragging=false;last=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  return{set(v){s=v.slice();const np=toXY(s);if(!RM){sway[0]-=(np[0]-P[0])*.4;sway[1]-=(np[1]-P[1])*.4}P=np;draw();kick();onChange(s)},region,anc,get:()=>s};
+}
+function nums(box,s){box.innerHTML=[['z','忠','朝廷'],['x','孝','父亲'],['y','义','兄弟']].map(([k,t,sub],i)=>`<div class="num ${k}"><b>${t}</b><small>${sub}</small><span>${s[i]}</span></div>`).join('')}
+function track(svg,r,cur){
+  const X=[60,236,412,588,764,940];svg.innerHTML='';
+  const on=new Set(r.steps.map(s=>s[0]));const kind={};r.steps.forEach(([i,k])=>kind[i]=k);
+  for(let i=0;i<5;i++)el('line',{x1:X[i],y1:40,x2:X[i+1],y2:40,class:'seg off'},svg);
+  for(let k=0;k<r.steps.length-1;k++){const[a]=r.steps[k],[b,kb]=r.steps[k+1];const alt=kb==='m'||r.steps[k][1]==='a';
+    if(alt&&b-a>1)el('path',{d:`M${X[a]},40 Q${(X[a]+X[b])/2},120 ${X[b]},40`,class:'seg a'},svg);else el('line',{x1:X[a],y1:40,x2:X[b],y2:40,class:'seg '+(alt?'a':'c')},svg)}
+  ST.forEach((st,i)=>{const k=kind[i];el('circle',{cx:X[i],cy:40,r:12,class:(on.has(i)?(k==='a'?'a':'c'):'')+(cur===i?' cur':'')},svg);const t=el('text',{x:X[i],y:100,'text-anchor':'middle',class:'lbl'+(on.has(i)?' on':'')},svg);t.textContent=st.lbl})}
+function verdict(p,r){p.className='verdict '+(r.alt?'alt':'canon');p.textContent=r.alt?`假如：第${ST[r.alt].lbl}回就上了梁山`:'和原著走同一条路'}
+
+const T1=makeTri($('#tri1'),s=>{S.s=s;nums($('#nums1'),s);const r=route(s);track($('#trk1'),r);verdict($('#ver1'),r);$$('#presets .btn').forEach((b,i)=>b.classList.toggle('on',PRE[i][1].join()===s.join()))});
+$('#presets').innerHTML=PRE.map(([n,v])=>`<button class="btn">${n}　${v.join('/')}</button>`).join('');
+$$('#presets .btn').forEach((b,i)=>b.onclick=()=>T1.set(PRE[i][1]));
+
+/* 按住出发 */
+(()=>{const b=$('#go2');let t0,raf;const tick=t=>{const p=Math.min(1,(t-t0)/850);b.style.setProperty('--p',p);if(p<1)raf=requestAnimationFrame(tick);else{b.style.setProperty('--p',0);go(2)}};
+  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);t0=performance.now();raf=requestAnimationFrame(tick)});
+  const stop=()=>{cancelAnimationFrame(raf);b.style.setProperty('--p',0)};b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go(2)}})})();
+
+/* —— 人生线逐站 —— */
+function showStep(){
+  const[i,k]=S.r.steps[S.step],st=ST[i],[z,x,y]=S.s;
+  track($('#trk2'),S.r,i);
+  const card=$('#card2');card.classList.toggle('paper',!!st.paper);$('#img2').style.backgroundImage=`url(img/${st.img}-${st.paper?'paper.jpg':'ink.webp'})`;deal(card);
+  $('#ch2').textContent=st.ch;$('#ctx2').textContent=st.ctx;
+  const bd=$('#bd2');bd.className='badge '+k;bd.textContent=k==='a'?'假如 · 非原著':k==='m'?'命运汇合 · 原著':'原著';
+  const J=$('#jd2');J.className='judge';
+  if(i===1)J.innerHTML=`<b>孝</b><strong>${x}</strong>${x>=y?'≥':'＜'}<b>义</b><strong>${y}</strong><em>→ ${x>=y?'回家奔丧':'随兄弟上山'}</em>`;
+  else if(i===2)J.innerHTML=`<b>忠</b><strong>${z}</strong>${z>=y?'≥':'＜'}<b>义</b><strong>${y}</strong><em>→ ${z>=y?'宁死不从':'跟刘唐上山'}</em>`;
+  else if(i===3){J.className='judge grey';J.innerHTML=`<b>忠</b><strong>${z}</strong><b>孝</b><strong>${x}</strong><b>义</b><strong>${y}</strong>`;J.insertAdjacentHTML('afterend','')}
+  else if(i===4)J.innerHTML=`<em>任何配比，都走到这里。</em>`;
+  else J.innerHTML='';
+  const Q=$('#q2');S.qn=0;
+  if(k==='a'){Q.innerHTML=`<p class="alttxt">${st.alt}</p><p class="merge" style="opacity:0;transition:opacity .8s">不管早上山还是晚上山——第四十回之后，宋江都在梁山。</p>`;setTimeout(()=>{const m=Q.querySelector('.merge');if(m)m.style.opacity=1},1400);$('#more2').hidden=true}
+  else{Q.innerHTML=(i===3?'<p class="merge" style="margin-bottom:.4em">这一次，由不得你配。</p>':'')+st.q.map(q=>`<span class="q">${q}</span>`).join('');$('#more2').hidden=st.q.length<2;setTimeout(()=>Q.querySelector('.q').classList.add('on'),300)}
+  $('#step2').textContent=S.step<S.r.steps.length-1?'下一站　→':'反推原著　→';
+  $('#dr2').hidden=k==='a';
+}
+$('#more2').onclick=()=>{const qs=$$('#q2 .q');S.qn=Math.min(qs.length-1,S.qn+1);qs[S.qn].classList.add('on');if(S.qn>=qs.length-1)$('#more2').hidden=true};
+$('#step2').onclick=()=>{if(S.step<S.r.steps.length-1){S.step++;showStep()}else go(3)};
+$('#dr2').onclick=()=>{const st=ST[S.r.steps[S.step][0]];openDrawer(st.ch+'（原文全段）',st.full)};
+
+/* —— 反推 —— */
+const T3=makeTri($('#tri3'),s=>{S.s=s;nums($('#nums3'),s);const r=route(s);track($('#trk3'),r);verdict($('#ver3'),r);
+  if(!r.alt&&!S.hit){S.hit=true;burst($('#ver3'))}if(r.alt)S.hit=false});
+$('#reveal3').onclick=()=>{T3.region.classList.add('on');$('#msg3').textContent='原著宋江落在这一大片：义，永远排最后。可第四十回，所有的点都被拖上了梁山。'};
+$('#anc3').onclick=()=>{T3.anc.classList.add('on');$('#msg3').innerHTML=OLD.map(o=>`<b style="color:var(--fire);font-weight:500">${o.n}</b>　${o.d}`).join('<br>')};
+
+/* —— 投票 —— */
+$$('.pad').forEach(p=>p.addEventListener('click',e=>{const v=+p.dataset.v;S.votes[v]++;p.querySelector('b').textContent=S.votes[v];ripple(p,e)}));
+function ripple(el,e){const r=el.getBoundingClientRect(),d=document.createElement('i');d.className='ripple';const s=Math.max(r.width,r.height)*1.3;d.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;width:${s}px;height:${s}px`;el.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function burst(el){if(RM)return;const r=el.getBoundingClientRect();for(let k=0;k<18;k++){const s=document.createElement('i');s.className='spark';const a=Math.random()*6.283,d=50+Math.random()*110;s.style.cssText=`left:${r.left+60}px;top:${r.top+r.height/2}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
+
+/* —— 抽屉 —— */
+function openDrawer(t,ps){$('#dtitle').textContent=t;$('#dbody').innerHTML=ps.map(p=>`<p>${p}</p>`).join('');$('#drawer').classList.add('on')}
+function closeDrawer(){$('#drawer').classList.remove('on')}
+$('#dclose').onclick=closeDrawer;
+
+/* —— 开场三绳 —— */
+(()=>{const svg=$('#ropes0');const C=[500,525],K={z:[500,40,'忠'],x:[40,1010,'孝'],y:[960,1010,'义']};
+  const paths=Object.entries(K).map(([k,[x,y,t]])=>{const p=el('path',{class:'rope',stroke:k==='z'?'rgba(236,224,198,.6)':k==='x'?'rgba(224,164,88,.75)':'rgba(229,139,127,.75)','stroke-width':3},svg);const tx=el('text',{x,y:k==='z'?y:y+10,'text-anchor':'middle',class:'corner'},svg);tx.textContent=t;return[p,x,y]});
+  (function f(t){paths.forEach(([p,x,y],i)=>{const s=RM?0:Math.sin(t/900+i*2)*18;p.setAttribute('d',`M${C[0]},${C[1]} Q${(C[0]+x)/2+s},${(C[1]+y)/2-s} ${x},${y}`)});if(S.act===0)requestAnimationFrame(f);else setTimeout(()=>requestAnimationFrame(f),500)})(0)})();
+
+/* —— 火星 —— */
+(()=>{if(RM)return;const c=$('#embers'),x=c.getContext('2d');let W,H;const P=[];const size=()=>{W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio};size();addEventListener('resize',size);
+  for(let i=0;i<34;i++)P.push({x:Math.random(),y:Math.random(),v:.0006+Math.random()*.0012,s:.6+Math.random()*1.6,w:Math.random()*6});
+  (function f(t){x.clearRect(0,0,W,H);for(const p of P){p.y-=p.v;p.x+=Math.sin(t/700+p.w)*.0005;if(p.y<-.02){p.y=1.02;p.x=.1+Math.random()*.5}const a=Math.min(1,p.y*1.4)*.8;x.fillStyle=`rgba(240,${150+p.w*12|0},80,${a})`;x.beginPath();x.arc(p.x*W,p.y*H,p.s*devicePixelRatio,0,6.283);x.fill()}requestAnimationFrame(f)})(0)})();
+
+go(0);
+</script>
+</body>
+</html>
