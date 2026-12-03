@@ -1,2713 +1,427 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>宋江人格配比器 · 水浒传</title>
-  <style>
-    :root {
-      --bg-deep: #120d0b;
-      --bg-panel: #1b1411;
-      --bg-card: rgba(27, 20, 17, 0.86);
-      --torch: #e0a458;
-      --torch-soft: rgba(224, 164, 88, 0.22);
-      --cinnabar: #b8322a;
-      --cinnabar-bright: #d9463c;
-      --cinnabar-soft: rgba(184, 50, 42, 0.26);
-      --bone: #ece0c6;
-      --bone-dim: rgba(236, 224, 198, 0.68);
-      --bone-faint: rgba(236, 224, 198, 0.22);
-      --alt-ink: #2a3440;
-      --alt-line: #6d89a8;
-      --line: rgba(236, 224, 198, 0.16);
-      --spring: cubic-bezier(.3, 1.45, .5, 1);
-      --ease: cubic-bezier(.16, 1, .3, 1);
-      --font: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100dvh;
-      background-color: var(--bg-deep);
-      color: var(--bone);
-      font-family: var(--font);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      background:
-        radial-gradient(circle at 50% 38%, rgba(224, 164, 88, 0.14) 0%, rgba(27, 20, 17, 0.4) 44%, #120d0b 82%);
-    }
-
-    /* 背景火把粒子与夜色光晕 */
-    #ember-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* 顶部栏 */
-    .topbar {
-      position: relative;
-      z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 24px;
-      border-bottom: 1px solid var(--line);
-      background: linear-gradient(180deg, rgba(18, 13, 11, 0.92), rgba(18, 13, 11, 0.45));
-      flex: 0 0 auto;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: clamp(18px, 1.8vw, 22px);
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      color: var(--bone);
-      white-space: nowrap;
-    }
-
-    .brand-sub {
-      margin: 0;
-      font-size: clamp(12px, 1.05vw, 14px);
-      color: var(--bone-dim);
-      letter-spacing: 0.06em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .top-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 0 0 auto;
-    }
-
-    .act-nav {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .act-dot {
-      min-width: 34px;
-      min-height: 34px;
-      padding: 0 8px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: rgba(27, 20, 17, 0.65);
-      color: var(--bone-dim);
-      font-family: var(--font);
-      font-size: 12px;
-      cursor: pointer;
-      transition: border-color .25s, color .25s, background .25s, transform .2s var(--spring);
-    }
-
-    .act-dot:hover { border-color: var(--torch); color: var(--bone); }
-    .act-dot[aria-current="step"] {
-      border-color: var(--cinnabar-bright);
-      background: var(--cinnabar);
-      color: var(--bone);
-      font-weight: 700;
-    }
-
-    .btn-ghost {
-      min-height: 44px;
-      min-width: 44px;
-      padding: 0 16px;
-      border-radius: 999px;
-      border: 1px solid var(--bone-faint);
-      background: rgba(27, 20, 17, 0.72);
-      color: var(--bone);
-      font-family: var(--font);
-      font-size: 14px;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      transition: border-color .2s, background .2s, transform .2s var(--spring);
-    }
-
-    .btn-ghost:hover { border-color: var(--torch); background: rgba(224, 164, 88, 0.12); }
-    .btn-ghost:active { transform: scale(0.95); }
-
-    .btn-primary {
-      min-height: 48px;
-      min-width: 148px;
-      padding: 0 28px;
-      border-radius: 999px;
-      border: 1px solid var(--cinnabar-bright);
-      background: linear-gradient(180deg, #c63a31, #98251e);
-      color: var(--bone);
-      font-family: var(--font);
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      cursor: pointer;
-      box-shadow: 0 0 24px rgba(184, 50, 42, 0.35), inset 0 1px 0 rgba(255, 232, 200, 0.25);
-      transition: transform .25s var(--spring), box-shadow .25s, filter .2s;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.08);
-      box-shadow: 0 0 32px rgba(224, 164, 88, 0.32), 0 0 28px rgba(184, 50, 42, 0.5);
-    }
-    .btn-primary:active { transform: scale(0.95); }
-
-    button:focus-visible, [tabindex]:focus-visible {
-      outline: 2px solid var(--torch);
-      outline-offset: 3px;
-    }
-
-    /* 主舞台 */
-    main {
-      position: relative;
-      z-index: 10;
-      flex: 1 1 auto;
-      display: grid;
-      place-items: stretch;
-      min-height: 0;
-    }
-
-    .act {
-      display: none;
-      width: 100%;
-      max-width: 1680px;
-      margin: 0 auto;
-      padding: 16px 28px 46px;
-      animation: actIn .45s var(--ease);
-    }
-
-    .act.is-active {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: calc(100dvh - 70px);
-    }
-
-    @keyframes actIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ==================== 第 0 幕：开场 ==================== */
-    .act0-wrap {
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      align-items: center;
-      justify-items: center;
-      gap: 14px;
-      height: 100%;
-      text-align: center;
-    }
-
-    .hero-line {
-      margin: 0;
-      font-size: clamp(24px, 3.2vw, 46px);
-      font-weight: 700;
-      line-height: 1.35;
-      letter-spacing: 0.06em;
-      color: var(--bone);
-      text-shadow: 0 2px 24px rgba(224, 164, 88, 0.25);
-      max-width: 24em;
-    }
-
-    .hero-line em {
-      font-style: normal;
-      color: var(--torch);
-    }
-
-    .act0-stage {
-      position: relative;
-      width: min(760px, 92vw);
-      height: clamp(280px, 46vh, 460px);
-      display: grid;
-      place-items: center;
-    }
-
-    .act0-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-
-    .act0-portrait {
-      position: relative;
-      z-index: 2;
-      height: 78%;
-      max-height: 360px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 0 28px rgba(224, 164, 88, 0.28));
-      animation: portraitBreath 6s ease-in-out infinite;
-      user-select: none;
-      pointer-events: none;
-    }
-
-    @keyframes portraitBreath {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-4px) scale(1.015); }
-    }
-
-    .rope-label {
-      font-family: var(--font);
-      font-size: 28px;
-      font-weight: 700;
-      fill: var(--bone);
-      text-anchor: middle;
-    }
-
-    .rope-sub {
-      font-family: var(--font);
-      font-size: 13px;
-      fill: var(--bone-dim);
-      text-anchor: middle;
-      letter-spacing: 0.14em;
-    }
-
-    .act0-foot {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .act0-prompt {
-      margin: 0;
-      font-size: clamp(16px, 1.5vw, 22px);
-      color: var(--bone-dim);
-      letter-spacing: 0.06em;
-    }
-
-    /* ==================== 第 1 幕 & 第 3 幕：三角配比盘 ==================== */
-    .mixer-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
-      gap: clamp(20px, 3vw, 48px);
-      align-items: center;
-      width: 100%;
-    }
-
-    .tri-panel {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .tri-box {
-      position: relative;
-      width: min(560px, 86vw, 66vh);
-      aspect-ratio: 400 / 360;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .tri-svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      cursor: grab;
-    }
-
-    .tri-svg.is-dragging { cursor: grabbing; }
-
-    .tri-bg {
-      fill: rgba(27, 20, 17, 0.72);
-      stroke: var(--bone-faint);
-      stroke-width: 1.8;
-    }
-
-    .tri-grid-line {
-      stroke: rgba(236, 224, 198, 0.08);
-      stroke-width: 1;
-      stroke-dasharray: 4 5;
-    }
-
-    .tri-canon-zone {
-      fill: rgba(184, 50, 42, 0.28);
-      stroke: var(--cinnabar-bright);
-      stroke-width: 1.6;
-      stroke-dasharray: 6 4;
-      opacity: 0;
-      transition: opacity .6s var(--ease);
-    }
-
-    .tri-canon-zone.is-shown { opacity: 1; }
-
-    .elastic-rope {
-      fill: none;
-      stroke-linecap: round;
-      transition: stroke .2s;
-    }
-
-    .vertex-node {
-      fill: var(--bg-panel);
-      stroke: var(--torch);
-      stroke-width: 2;
-    }
-
-    .vertex-title {
-      font-family: var(--font);
-      font-size: 24px;
-      font-weight: 700;
-      fill: var(--bone);
-      text-anchor: middle;
-    }
-
-    .vertex-sub {
-      font-family: var(--font);
-      font-size: 12px;
-      fill: var(--bone-dim);
-      text-anchor: middle;
-      letter-spacing: 0.12em;
-    }
-
-    .drag-halo {
-      fill: rgba(224, 164, 88, 0.16);
-      stroke: var(--torch);
-      stroke-width: 1.4;
-      transition: r .2s var(--spring);
-    }
-
-    .drag-core {
-      fill: var(--cinnabar);
-      stroke: var(--bone);
-      stroke-width: 2.2;
-      filter: drop-shadow(0 0 12px rgba(224, 164, 88, 0.5));
-    }
-
-    .drag-text {
-      font-family: var(--font);
-      font-size: 13px;
-      font-weight: 700;
-      fill: var(--bone);
-      text-anchor: middle;
-      dominant-baseline: central;
-      pointer-events: none;
-    }
-
-    .tri-hint {
-      margin: 6px 0 0;
-      font-size: 14px;
-      color: var(--bone-dim);
-      letter-spacing: 0.08em;
-    }
-
-    /* 右侧数据与预览 */
-    .mixer-side {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: clamp(18px, 2.2vw, 28px);
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
-    }
-
-    .scores-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .score-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 12px 8px;
-      border-radius: 12px;
-      background: rgba(18, 13, 11, 0.65);
-      border: 1px solid var(--line);
-    }
-
-    .score-name {
-      font-size: 15px;
-      letter-spacing: 0.12em;
-      color: var(--bone-dim);
-    }
-
-    /* 滚动数字（参考 ref/index.html Odometer Stepper） */
-    .odo {
-      display: inline-flex;
-      align-items: center;
-      margin-top: 4px;
-      font-size: clamp(28px, 2.8vw, 38px);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--torch);
-      line-height: 1.15;
-    }
-
-    .odo-col {
-      height: 1.15em;
-      overflow: hidden;
-      width: 0.64em;
-      text-align: center;
-      mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
-      -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
-    }
-
-    .odo-col[data-dim="true"] { opacity: 0.22; }
-
-    .odo-strip {
-      display: flex;
-      flex-direction: column;
-      transition: transform .32s var(--ease);
-    }
-
-    .odo-strip span {
-      height: 1.15em;
-      line-height: 1.15em;
-    }
-
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .preset-btn {
-      flex: 1 1 auto;
-      min-height: 44px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--bone-faint);
-      background: rgba(236, 224, 198, 0.04);
-      color: var(--bone);
-      font-family: var(--font);
-      font-size: 14px;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      transition: border-color .2s, background .2s, transform .2s var(--spring);
-    }
-
-    .preset-btn:hover { border-color: var(--torch); background: rgba(224, 164, 88, 0.12); }
-    .preset-btn:active { transform: scale(0.96); }
-
-    /* 即时人生线预览 */
-    .preview-box {
-      position: relative;
-      padding: 14px 14px 12px;
-      border-radius: 12px;
-      background: rgba(18, 13, 11, 0.72);
-      border: 1px solid var(--line);
-    }
-
-    .preview-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 13px;
-      color: var(--bone-dim);
-      letter-spacing: 0.08em;
-    }
-
-    .preview-badge {
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-    }
-
-    .preview-badge.is-canon {
-      background: var(--cinnabar-soft);
-      color: #f3a29b;
-      border: 1px solid var(--cinnabar);
-    }
-
-    .preview-badge.is-alt {
-      background: rgba(42, 52, 64, 0.65);
-      color: #b4cbe4;
-      border: 1px solid var(--alt-line);
-    }
-
-    .preview-svg {
-      width: 100%;
-      height: 82px;
-      display: block;
-      overflow: visible;
-    }
-
-    /* Hold to Confirm（参考 ref/index.html） */
-    .hold-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      margin-top: 2px;
-    }
-
-    .hold-btn {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: 220px;
-      height: 52px;
-      padding: 0;
-      border: 1.5px solid var(--cinnabar-bright);
-      border-radius: 26px;
-      background: rgba(184, 50, 42, 0.16);
-      color: var(--bone);
-      font-family: var(--font);
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      overflow: hidden;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      touch-action: manipulation;
-      transition: width .5s var(--spring), transform .22s var(--spring), background .3s;
-    }
-
-    .hold-btn[data-holding] { transform: scale(0.96); }
-
-    .hold-fill {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, var(--cinnabar), var(--torch));
-      transform-origin: left center;
-      transform: scaleX(0);
-      opacity: 0.85;
-    }
-
-    .hold-label {
-      position: relative;
-      z-index: 2;
-      white-space: nowrap;
-      transition: opacity .2s;
-    }
-
-    .hold-check {
-      position: absolute;
-      z-index: 2;
-      width: 24px;
-      height: 24px;
-      fill: none;
-      stroke: var(--bone);
-      stroke-width: 2.6;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-dasharray: 28;
-      stroke-dashoffset: 28;
-      transition: stroke-dashoffset .35s var(--ease) .1s;
-    }
-
-    .hold-btn[data-done] {
-      width: 52px;
-      background: var(--cinnabar);
-    }
-
-    .hold-btn[data-done] .hold-label { opacity: 0; }
-    .hold-btn[data-done] .hold-check { stroke-dashoffset: 0; }
-
-    .hold-hint {
-      margin: 0;
-      min-height: 20px;
-      font-size: 13px;
-      color: var(--torch);
-      letter-spacing: 0.06em;
-    }
-
-    /* ==================== 第 2 幕：人生线 ==================== */
-    .act2-wrap {
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      gap: 14px;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Step Track（参考 ref/gestures.html） */
-    .track-bar {
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px 20px 10px;
-    }
-
-    .track-svg {
-      width: 100%;
-      height: 64px;
-      display: block;
-      overflow: visible;
-    }
-
-    .track-node-btn {
-      cursor: pointer;
-    }
-
-    .station-stage {
-      position: relative;
-      display: grid;
-      grid-template-columns: minmax(260px, 0.92fr) minmax(0, 1.08fr);
-      gap: clamp(18px, 2.8vw, 40px);
-      align-items: center;
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: clamp(18px, 2.4vw, 34px);
-      overflow: hidden;
-      min-height: clamp(360px, 56vh, 560px);
-    }
-
-    .station-stage.is-alt {
-      border-color: rgba(109, 137, 168, 0.55);
-      background: linear-gradient(135deg, rgba(24, 30, 38, 0.92), rgba(18, 13, 11, 0.92));
-    }
-
-    .station-stage.is-locked {
-      border-color: rgba(184, 50, 42, 0.55);
-    }
-
-    .scene-art {
-      position: relative;
-      width: 100%;
-      height: clamp(240px, 44vh, 430px);
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: radial-gradient(circle at 50% 45%, rgba(224, 164, 88, 0.14), rgba(18, 13, 11, 0.92) 76%);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-    }
-
-    .station-stage.is-alt .scene-art {
-      background: radial-gradient(circle at 50% 45%, rgba(109, 137, 168, 0.18), rgba(18, 22, 28, 0.94) 76%);
-    }
-
-    .scene-art svg {
-      width: 92%;
-      height: 92%;
-      max-width: 440px;
-      overflow: visible;
-    }
-
-    .station-tag {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      background: rgba(18, 13, 11, 0.85);
-      border: 1px solid var(--cinnabar);
-      color: var(--bone);
-    }
-
-    .station-stage.is-alt .station-tag {
-      background: var(--alt-ink);
-      border-color: var(--alt-line);
-      color: #d4e3f4;
-    }
-
-    .station-content {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 16px;
-      min-width: 0;
-    }
-
-    .station-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .ch-pill {
-      padding: 4px 12px;
-      border-radius: 6px;
-      background: var(--cinnabar);
-      color: var(--bone);
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-    }
-
-    .station-stage.is-alt .ch-pill {
-      background: var(--alt-ink);
-      border: 1px solid var(--alt-line);
-    }
-
-    .station-context {
-      margin: 0;
-      font-size: clamp(18px, 1.6vw, 24px);
-      color: var(--torch);
-      letter-spacing: 0.04em;
-    }
-
-    .judge-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(18, 13, 11, 0.65);
-      border: 1px solid var(--line);
-      font-size: 15px;
-      color: var(--bone-dim);
-    }
-
-    .judge-strip.is-greyed {
-      opacity: 0.6;
-      filter: grayscale(0.85);
-      border-style: dashed;
-    }
-
-    .judge-chip {
-      padding: 3px 10px;
-      border-radius: 6px;
-      background: rgba(236, 224, 198, 0.08);
-      color: var(--bone);
-      font-weight: 700;
-    }
-
-    .quote-stage {
-      position: relative;
-      padding: 16px 20px;
-      border-left: 3px solid var(--cinnabar-bright);
-      background: linear-gradient(90deg, rgba(184, 50, 42, 0.1), transparent);
-      min-height: 112px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .station-stage.is-alt .quote-stage {
-      border-left-color: var(--alt-line);
-      border-left-style: dashed;
-      background: linear-gradient(90deg, rgba(42, 52, 64, 0.35), transparent);
-    }
-
-    .quote-big {
-      margin: 0;
-      font-size: clamp(22px, 2.3vw, 38px);
-      line-height: 1.45;
-      font-weight: 700;
-      color: var(--bone);
-      letter-spacing: 0.04em;
-      animation: quotePop .4s var(--ease);
-    }
-
-    @keyframes quotePop {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .quote-source {
-      margin: 0;
-      font-size: 14px;
-      color: var(--bone-dim);
-      letter-spacing: 0.08em;
-    }
-
-    .station-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .station-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    /* 原文全段抽屉 */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(10, 7, 6, 0.72);
-      display: grid;
-      place-items: end center;
-      padding: 16px;
-      animation: fadeIn .2s ease;
-    }
-
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-    .drawer-box {
-      width: min(760px, 100%);
-      max-height: 76dvh;
-      overflow-y: auto;
-      background: #1b1411;
-      border: 1px solid var(--torch);
-      border-radius: 16px;
-      padding: 22px 26px;
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.65);
-    }
-
-    .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 10px;
-    }
-
-    .drawer-head h3 {
-      margin: 0;
-      font-size: 18px;
-      color: var(--torch);
-      letter-spacing: 0.08em;
-    }
-
-    .drawer-body p {
-      margin: 0 0 12px;
-      font-size: 17px;
-      line-height: 1.85;
-      color: var(--bone);
-      text-indent: 2em;
-    }
-
-    /* ==================== 第 3 幕：反推 + Like Burst + 纸色一闪 ==================== */
-    .burst-anchor {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .burst-ring {
-      position: absolute;
-      inset: -8px;
-      border: 2px solid var(--cinnabar-bright);
-      border-radius: 999px;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .burst-sparks {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .burst-sparks i {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 7px;
-      height: 7px;
-      margin: -3.5px;
-      border-radius: 50%;
-      background: var(--torch);
-      opacity: 0;
-    }
-
-    .burst-sparks i:nth-child(odd) { background: var(--cinnabar-bright); }
-
-    .reveal-msg {
-      margin: 0;
-      font-size: clamp(18px, 1.6vw, 24px);
-      line-height: 1.5;
-      color: var(--bone);
-      padding: 12px 16px;
-      border-radius: 10px;
-      border-left: 3px solid var(--cinnabar-bright);
-      background: rgba(184, 50, 42, 0.14);
-    }
-
-    .ancient-seal {
-      cursor: pointer;
-      transition: transform .25s var(--spring);
-    }
-
-    .ancient-seal:hover { transform: scale(1.12); }
-
-    .ancient-card {
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(18, 13, 11, 0.78);
-      border: 1px solid rgba(224, 164, 88, 0.4);
-      font-size: 15px;
-      color: var(--bone);
-      line-height: 1.5;
-    }
-
-    .ancient-card strong { color: var(--torch); margin-right: 8px; }
-
-    /* 原纸色版一闪遮罩 */
-    .paper-flash {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: grid;
-      place-items: center;
-      background: rgba(18, 13, 11, 0.65);
-      pointer-events: none;
-      opacity: 0;
-    }
-
-    .paper-flash img {
-      max-height: 72vh;
-      max-width: 78vw;
-      border: 4px solid var(--bone);
-      box-shadow: 0 0 60px rgba(224, 164, 88, 0.55);
-      border-radius: 4px;
-    }
-
-    /* ==================== 第 4 幕：最后一问 + Ripple Pad ==================== */
-    .act4-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 22px;
-      width: 100%;
-    }
-
-    .poll-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(16px, 2.4vw, 32px);
-      width: 100%;
-    }
-
-    .poll-card {
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: clamp(18px, 2.2vw, 28px);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-    }
-
-    .poll-q {
-      margin: 0;
-      font-size: clamp(20px, 2vw, 28px);
-      line-height: 1.45;
-      color: var(--bone);
-      min-height: 2.9em;
-    }
-
-    .poll-pads {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .ripple-pad {
-      position: relative;
-      overflow: hidden;
-      min-height: 136px;
-      border-radius: 14px;
-      border: 1px solid var(--bone-faint);
-      background: rgba(18, 13, 11, 0.72);
-      color: var(--bone);
-      font-family: var(--font);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-      transition: border-color .2s, transform .18s var(--spring);
-    }
-
-    .ripple-pad:hover { border-color: var(--torch); }
-    .ripple-pad:active { transform: scale(0.97); }
-
-    .ripple-pad[data-tone="cinnabar"] {
-      border-color: rgba(184, 50, 42, 0.55);
-      background: linear-gradient(180deg, rgba(184, 50, 42, 0.14), rgba(18, 13, 11, 0.8));
-    }
-
-    .ripple-pad[data-tone="alt"] {
-      border-color: rgba(109, 137, 168, 0.5);
-      background: linear-gradient(180deg, rgba(42, 52, 64, 0.35), rgba(18, 13, 11, 0.8));
-    }
-
-    .ripple-pad .pad-label {
-      position: relative;
-      z-index: 2;
-      font-size: clamp(20px, 1.9vw, 26px);
-      font-weight: 700;
-      letter-spacing: 0.12em;
-    }
-
-    .ripple-pad .pad-count {
-      position: relative;
-      z-index: 2;
-      font-size: clamp(28px, 2.8vw, 40px);
-      font-weight: 700;
-      color: var(--torch);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .ripple-pad b.wave {
-      position: absolute;
-      width: var(--d);
-      height: var(--d);
-      margin: calc(var(--d) / -2);
-      border: 2px solid var(--torch);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .ripple-pad[data-tone="cinnabar"] b.wave { border-color: var(--cinnabar-bright); }
-    .ripple-pad[data-tone="alt"] b.wave { border-color: var(--alt-line); }
-
-    .ripple-pad .seed {
-      position: absolute;
-      width: 12px;
-      height: 12px;
-      margin: -6px;
-      border-radius: 50%;
-      background: var(--torch);
-      pointer-events: none;
-      z-index: 1;
-      transform: scale(var(--grow, 1));
-    }
-
-    .poll-meter {
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(236, 224, 198, 0.1);
-      overflow: hidden;
-      display: flex;
-    }
-
-    .poll-meter-a {
-      background: var(--cinnabar-bright);
-      transition: width .4s var(--ease);
-    }
-
-    .poll-meter-b {
-      background: var(--alt-line);
-      transition: width .4s var(--ease);
-    }
-
-    .poll-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      color: var(--bone-dim);
-    }
-
-    .closing-line {
-      margin: 4px 0 0;
-      font-size: clamp(22px, 2.4vw, 34px);
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      color: var(--torch);
-      text-align: center;
-      text-shadow: 0 2px 20px rgba(224, 164, 88, 0.25);
-    }
-
-    /* 页脚署名：宽屏固定且不挡点击，窄屏改 static */
-    .site-footer {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 8px;
-      z-index: 15;
-      text-align: center;
-      font-size: 12px;
-      color: rgba(236, 224, 198, 0.45);
-      letter-spacing: 0.04em;
-      pointer-events: none;
-      padding: 0 16px;
-    }
-
-    /* 响应式（窄屏与 360px 手机） */
-    @media (max-width: 960px) {
-      .act.is-active { min-height: auto; padding: 14px 14px 20px; }
-      .mixer-grid { grid-template-columns: 1fr; gap: 16px; }
-      .station-stage { grid-template-columns: 1fr; min-height: auto; padding: 16px; }
-      .scene-art { height: 210px; }
-      .poll-grid { grid-template-columns: 1fr; }
-      .brand-sub { display: none; }
-      .site-footer {
-        position: static;
-        padding: 14px 12px 20px;
-        pointer-events: auto;
-      }
-    }
-
-    @media (max-width: 520px) {
-      .topbar { padding: 10px 12px; }
-      .act-nav { display: none; }
-      .tri-box { width: min(332px, 92vw); }
-      .quote-big { font-size: 22px; }
-      .hold-btn { width: 100%; max-width: 240px; }
-      .ripple-pad { min-height: 112px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-    /* 飞鑫审稿补：标题与引文不掉孤字 */
-  h1,h2,h3,p,blockquote{text-wrap:balance}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宋江人格配比器</title>
+<meta name="description" content="《水浒传》第二十二至四十二回：把一百分分给忠、孝、义，看你的宋江会不会落草">
+<style>
+@font-face{font-family:"WK";src:url(../fonts/wk.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"NS";src:url(../fonts/ns.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{
+  --ink:#120d0b;--ink2:#1b1411;--fire:#e0a458;--zhu:#b8322a;--bone:#ece0c6;--mute:#a39582;--blue:#7d97b3;--line:rgba(236,224,198,.16);
+  --serif:"NS","Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;
+  --kai:"WK","LXGW WenKai","Kaiti SC","STKaiti","KaiTi",var(--serif);
+  --t-body:clamp(16px,2.3vh,26px);--t-lead:clamp(19px,3.1vh,36px);--t-h:clamp(26px,4.6vh,54px);--t-q:clamp(24px,4.2vh,48px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);font-family:var(--serif);overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(ellipse 55% 50% at 30% 70%,rgba(224,164,88,.12),transparent 70%),radial-gradient(ellipse 50% 40% at 90% 0%,rgba(184,50,42,.12),transparent 70%),var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.v{writing-mode:vertical-rl;text-orientation:mixed}
+#torch{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(circle at 26% 78%,rgba(224,164,88,.16),transparent 42%);animation:flick 3.2s ease-in-out infinite alternate}
+@keyframes flick{0%{opacity:.65}30%{opacity:1}45%{opacity:.8}70%{opacity:.95}100%{opacity:.75}}
+#embers{position:fixed;inset:0;pointer-events:none;z-index:5}
+#vig{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 24vmin rgba(0,0,0,.8);z-index:6}
+
+#chrome{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(10px,1.6vh,20px) clamp(14px,2vw,36px);z-index:20;pointer-events:none}
+#chrome>*{pointer-events:auto}
+.brand{font-size:clamp(15px,2vh,22px);letter-spacing:.3em;color:var(--mute)}
+.brand b{color:var(--bone);font-weight:600}
+.nav{display:flex;align-items:center;gap:clamp(6px,.8vw,12px)}
+.dot{width:clamp(36px,4.6vh,48px);height:clamp(36px,4.6vh,48px);border-radius:50%;border:1px solid var(--line);font-size:clamp(15px,2vh,21px);color:var(--mute);display:grid;place-items:center}
+.dot.on{border-color:var(--zhu);color:#fff3e4;background:var(--zhu)}
+.arrow{width:clamp(40px,5vh,52px);height:clamp(40px,5vh,52px);border-radius:50%;border:1px solid var(--line);font-size:clamp(17px,2.4vh,24px)}
+.arrow:hover,.dot:hover{border-color:var(--fire)}
+.again{white-space:nowrap;font-size:clamp(15px,2vh,21px);letter-spacing:.2em;color:var(--mute);padding:0 .4em;min-height:44px}
+
+.act{position:fixed;inset:0;display:none;z-index:3}
+.act.on{display:block;animation:enter .8s ease both}
+@keyframes enter{from{opacity:0}to{opacity:1}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:clamp(46px,6.4vh,64px);padding:0 1.3em;font-size:clamp(17px,2.5vh,26px);letter-spacing:.25em;border:1px solid var(--line);border-radius:2px;transition:.25s;white-space:nowrap}
+.btn:hover{border-color:var(--fire);color:var(--fire)}
+.btn.red{background:var(--zhu);border-color:var(--zhu);color:#fff3e4}
+.btn.red:hover{background:#cf3b31;color:#fff}
+.btn[hidden]{display:none}
+.row{display:flex;gap:clamp(10px,1.2vw,18px);flex-wrap:wrap;align-items:center}
+.h{font-size:var(--t-h);font-weight:700;letter-spacing:.06em;margin:0;line-height:1.3;text-wrap:balance}
+.say{font-size:var(--t-body);color:var(--mute);letter-spacing:.08em;margin:0;text-wrap:balance}
+.chap{font-size:clamp(15px,2.1vh,22px);letter-spacing:.3em;color:var(--fire)}
+
+/* 叶子牌 */
+.card{position:relative;aspect-ratio:542/900;height:100%;perspective:1400px}
+.card .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,.9,.2,1)}
+.card.back .in{transform:rotateY(180deg)}
+.card .face,.card .rear{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px}
+.card .face{background:#1b1411;box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(236,224,198,.28),inset 0 0 0 7px #1b1411,inset 0 0 0 8px rgba(236,224,198,.16)}
+.card .face i{position:absolute;inset:4% 5%;background-size:contain;background-position:center;background-repeat:no-repeat;-webkit-mask-image:radial-gradient(ellipse 75% 72% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 75% 72% at 50% 52%,#000 62%,transparent 100%)}
+.card .rear{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#7a1e19 0 10px,#8c241e 10px 20px);box-shadow:inset 0 0 0 1px rgba(236,224,198,.3),inset 0 0 0 8px #7a1e19,inset 0 0 0 9px rgba(236,224,198,.25);display:grid;place-items:center}
+.card .rear b{writing-mode:vertical-rl;font-family:var(--kai);font-weight:400;font-size:clamp(28px,5vh,56px);color:var(--bone);border:2px solid var(--bone);padding:.3em .15em;letter-spacing:.2em}
+.card.paper .face{background:#e9dcc0}
+.card.paper .face i{-webkit-mask-image:none;mask-image:none}
+
+/* 开场 */
+#a0 .stage{position:absolute;inset:8vh 4vw 4vh;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3vw}
+#a0 .motto{justify-self:center;font-family:var(--kai);font-size:clamp(30px,5.4vh,62px);line-height:1.6;letter-spacing:.1em;max-height:80vh}
+#a0 .motto em{font-style:normal;color:var(--fire)}
+#a0 .mid{position:relative;height:74vh;aspect-ratio:1/1.05}
+#a0 .mid svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#a0 .mid .card{position:absolute;left:50%;top:50%;height:70%;transform:translate(-50%,-50%)}
+#a0 .side{display:flex;flex-direction:column;gap:clamp(16px,3vh,34px);align-items:flex-start;max-width:24em}
+#a0 .lead{font-family:var(--kai);font-size:var(--t-lead);line-height:1.6;margin:0;text-wrap:balance}
+.corner{font-family:var(--kai);font-size:clamp(30px,5vh,58px);fill:var(--bone)}
+.corner-s{font-size:clamp(14px,2vh,22px);fill:var(--mute);letter-spacing:.2em}
+
+/* 配比盘 */
+.board{position:absolute;inset:9vh 46vw 4vh 3vw}
+.board svg{width:100%;height:100%;overflow:visible;touch-action:none;user-select:none;-webkit-user-select:none}
+.tri-bg{fill:rgba(236,224,198,.025);stroke:rgba(236,224,198,.35);stroke-width:1.5}
+.grid line{stroke:rgba(236,224,198,.07);stroke-width:1}
+.rope{fill:none;stroke-linecap:round}
+.knot{cursor:grab}
+.knot circle.halo{fill:rgba(184,50,42,.18);stroke:var(--zhu);stroke-width:2}
+.knot rect{fill:var(--zhu)}
+.knot text{font-family:var(--kai);font-size:44px;fill:#fff3e4}
+.region{fill:rgba(184,50,42,.22);stroke:var(--zhu);stroke-width:2;stroke-dasharray:6 6;opacity:0;transition:opacity .8s}
+.region.on{opacity:1}
+.ancient{opacity:0;transition:opacity .6s}
+.ancient.on{opacity:1}
+.panel{position:absolute;top:10vh;bottom:5vh;right:4vw;width:40vw;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.4vh,30px)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.num{padding:clamp(8px,1.6vh,18px) 0;text-align:center}
+.num+.num{border-left:1px solid var(--line)}
+.num b{display:block;font-family:var(--kai);font-weight:400;font-size:clamp(20px,3vh,34px);letter-spacing:.2em}
+.num small{display:block;font-size:clamp(14px,1.9vh,20px);color:var(--mute);letter-spacing:.2em}
+.num span{display:block;font-size:clamp(48px,10vh,116px);font-weight:300;line-height:1.05;font-variant-numeric:tabular-nums}
+.num.z span{color:var(--bone)}.num.x span{color:var(--fire)}.num.y span{color:#e58b7f}
+.presets{display:flex;gap:10px;flex-wrap:wrap}
+.presets .btn{letter-spacing:.12em;padding:0 1em}
+.presets .btn.on{border-color:var(--fire);color:var(--fire)}
+.trk{width:100%;height:auto;overflow:visible}
+.trk .lbl{font-size:28px;fill:var(--mute);letter-spacing:2px}
+.trk .lbl.on{fill:var(--bone)}
+.trk .seg{fill:none;stroke-width:4;stroke-linecap:round}
+.trk .seg.c{stroke:var(--zhu)}.trk .seg.a{stroke:var(--blue);stroke-dasharray:3 12}
+.trk .seg.off{stroke:rgba(236,224,198,.12)}
+.trk circle{fill:var(--ink);stroke:rgba(236,224,198,.3);stroke-width:3}
+.trk circle.c{stroke:var(--zhu);fill:var(--zhu)}.trk circle.a{stroke:var(--blue);fill:var(--ink)}
+.trk circle.cur{r:16;stroke:var(--fire);stroke-width:4}
+.verdict{font-family:var(--kai);font-size:var(--t-lead);margin:0;min-height:1.6em}
+.verdict.alt{color:var(--blue)}.verdict.canon{color:#e58b7f}
+
+/* 按住出发 */
+.hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold::before{content:"";position:absolute;inset:0;background:var(--fire);transform-origin:left;transform:scaleX(var(--p,0));opacity:.35}
+.hold span{position:relative}
+
+/* 人生线 */
+#a2 .track{position:absolute;top:8.5vh;left:6vw;right:6vw}
+#a2 .track svg{height:12vh;width:100%}
+#a2 .cardwrap{position:absolute;left:6vw;top:22vh;bottom:5vh;display:flex;align-items:center}
+#a2 .text{position:absolute;left:calc(6vw + 73vh*.6 + 5vw);right:6vw;top:22vh;bottom:5vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2vh,26px)}
+#a2 .ctx{font-size:var(--t-h);font-weight:700;margin:0;line-height:1.3;text-wrap:balance}
+.badge{align-self:flex-start;font-size:clamp(15px,2.1vh,22px);letter-spacing:.2em;padding:.25em .8em;border:1px solid}
+.badge.c{border-color:var(--zhu);color:#e58b7f}.badge.a{border-color:var(--blue);color:var(--blue)}.badge.m{border-color:var(--fire);color:var(--fire)}
+.judge{font-size:clamp(20px,3.2vh,38px);display:flex;align-items:baseline;gap:.4em;flex-wrap:wrap;color:var(--mute)}
+.judge b{font-family:var(--kai);font-weight:400;color:var(--bone)}
+.judge strong{font-weight:300;font-size:1.3em;color:var(--bone);font-variant-numeric:tabular-nums}
+.judge.grey{opacity:.35;text-decoration:line-through}
+.judge em{font-style:normal;color:var(--fire)}
+.quote{font-family:var(--kai);font-size:var(--t-q);line-height:1.5;margin:0;min-height:3em;text-wrap:pretty}
+.quote .q{display:block;opacity:0;transform:translateY(8px);transition:.7s}
+.quote .q.on{opacity:1;transform:none}
+.quote .q+.q{margin-top:.5em}
+.alttxt{font-size:var(--t-lead);line-height:1.6;color:#c7d3e0;margin:0;font-family:var(--kai)}
+.merge{font-size:var(--t-lead);color:var(--fire);margin:0;font-family:var(--kai)}
+.foot2{display:flex;gap:12px;flex-wrap:wrap}
+
+/* 最后一问 */
+#a4 .wrap{position:absolute;inset:12vh 6vw 6vh;display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center}
+.pollq{display:flex;flex-direction:column;gap:clamp(14px,2.4vh,28px)}
+.pollq h2{font-family:var(--kai);font-weight:400;font-size:var(--t-h);line-height:1.4;margin:0;text-wrap:balance}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pad{position:relative;overflow:hidden;border:1px solid var(--line);padding:clamp(14px,2.6vh,30px) 10px;display:flex;flex-direction:column;align-items:center;gap:.2em;min-height:56px}
+.pad span{font-family:var(--kai);font-size:clamp(22px,3.4vh,40px);letter-spacing:.15em}
+.pad b{font-size:clamp(40px,8vh,92px);font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.pad:hover{border-color:var(--fire)}
+.end{text-wrap:balance;position:absolute;left:0;right:0;bottom:6vh;text-align:center;font-family:var(--kai);font-size:var(--t-lead);color:var(--fire);letter-spacing:.15em;margin:0}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;border:2px solid rgba(224,164,88,.75);transform:translate(-50%,-50%) scale(0);animation:rip 1s ease-out forwards}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;background:var(--fire);pointer-events:none;z-index:40;animation:spk .9s ease-out forwards}
+@keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(680px,94vw);background:#1d1612;border-left:1px solid var(--line);transform:translateX(102%);transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:30;display:flex;flex-direction:column}
+#drawer.on{transform:none}
+#drawer header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line)}
+#drawer h3{margin:0;font-size:clamp(18px,2.4vh,24px);letter-spacing:.1em;color:var(--fire);font-weight:600}
+#drawer .x{width:48px;height:48px;font-size:26px}
+#drawer .body{overflow:auto;padding:8px 28px 40px;font-size:clamp(17px,2.2vh,22px);line-height:2}
+#drawer p{margin:.8em 0;text-indent:2em}
+footer{position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:12px;color:#6f6356;pointer-events:none;z-index:7}
+
+@media (max-width:760px){
+  :root{--t-q:clamp(21px,3.3vh,27px);--t-h:clamp(23px,3.6vh,29px);--t-lead:clamp(18px,2.7vh,22px)}
+  .act.on{overflow-y:auto;overflow-x:hidden}
+  .brand,#dots{display:none}
+  #chrome{background:linear-gradient(var(--ink),rgba(18,13,11,0))}
+  #a0 .stage{position:relative;inset:auto;display:flex;flex-direction:column;padding:64px 16px 40px;gap:18px}
+  #a0 .motto{writing-mode:horizontal-tb;font-size:26px;max-height:none;text-align:center}
+  #a0 .mid{height:auto;width:100%;max-width:340px}
+  #a0 .side{align-items:center;text-align:center}
+  .board{position:relative;inset:auto;height:auto;margin:58px 8px 0}
+  .board svg{height:auto}
+  .panel{position:relative;inset:auto;width:auto;padding:4px 16px 40px;top:auto;bottom:auto;right:auto}
+  .num span{font-size:46px}
+  #a2 .track{position:relative;top:auto;left:auto;right:auto;margin:64px 12px 0}
+  #a2 .cardwrap{position:relative;inset:auto;height:44vh;justify-content:center;margin-top:10px}
+  #card2{height:100%!important}
+  .corner{font-size:84px}.corner-s{font-size:40px}
+  .trk .lbl{font-size:34px}
+  .ancient text{font-size:44px!important}
+  #a2 .text{position:relative;inset:auto;padding:16px 16px 40px}
+  #a4 .wrap{position:relative;inset:auto;display:flex;flex-direction:column;padding:70px 16px 20px;gap:30px}
+  .end{position:static;padding:0 16px 50px}
+  footer{display:none}body:has(#a0.on) footer{display:block;background:linear-gradient(transparent,rgba(0,0,0,.7));padding:10px 8px 4px;bottom:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}#embers{display:none}}
 </style>
 </head>
 <body>
-  <canvas id="ember-canvas" aria-hidden="true"></canvas>
+<div id="torch"></div><canvas id="embers"></canvas><div id="vig"></div>
+<div id="chrome">
+  <div class="brand"><b>宋江人格配比器</b>　《水浒传》第二十二至四十二回</div>
+  <div class="nav"><div class="nav" id="dots"></div>
+    <button class="arrow" id="prev" aria-label="上一幕">←</button><button class="arrow" id="next" aria-label="下一幕">→</button><button class="again" id="reset">重来</button></div>
+</div>
 
-  <header class="topbar">
-    <div class="brand-group">
-      <h1 class="brand-title">宋江人格配比器</h1>
-      <p class="brand-sub">《水浒传》第二十二至四十二回　宋江落不落草</p>
+<section class="act" id="a0">
+  <div class="stage">
+    <div class="motto v">这世上有一种<em>不可以</em>，<br>叫作——<br>爸爸说：不可以！</div>
+    <div class="mid">
+      <svg viewBox="0 0 1000 1050" id="ropes0"></svg>
+      <div class="card"><div class="in"><div class="face"><i style="background-image:url(img/songjiang-ink.webp)"></i></div><div class="rear"><b>水浒叶子</b></div></div></div>
     </div>
-    <div class="top-controls">
-      <nav class="act-nav" aria-label="幕次切换">
-        <button class="act-dot" type="button" data-goto="0" aria-current="step">序</button>
-        <button class="act-dot" type="button" data-goto="1">配比</button>
-        <button class="act-dot" type="button" data-goto="2">人生线</button>
-        <button class="act-dot" type="button" data-goto="3">反推</button>
-        <button class="act-dot" type="button" data-goto="4">一问</button>
-      </nav>
-      <button class="btn-ghost" id="btn-reset" type="button">重来</button>
-    </div>
-  </header>
-
-  <main>
-    <!-- ==================== 第 0 幕：开场 ==================== -->
-    <section class="act is-active" id="act-0" aria-label="开场">
-      <div class="act0-wrap">
-        <p class="hero-line">这世上有一种「不可以」，叫作——<em>爸爸说：不可以！</em></p>
-
-        <div class="act0-stage">
-          <svg class="act0-svg" viewBox="0 0 760 440" aria-hidden="true">
-            <defs>
-              <radialGradient id="torchGlow0" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#e0a458" stop-opacity="0.28"/>
-                <stop offset="65%" stop-color="#b8322a" stop-opacity="0.06"/>
-                <stop offset="100%" stop-color="#120d0b" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <circle cx="380" cy="220" r="195" fill="url(#torchGlow0)"/>
-            <!-- 三条拉扯绳 -->
-            <path id="intro-rope-z" d="M380 220 Q380 120 380 42" fill="none" stroke="#e0a458" stroke-width="2.4" stroke-opacity="0.72"/>
-            <path id="intro-rope-x" d="M380 220 Q235 300 96 376" fill="none" stroke="#b8322a" stroke-width="3" stroke-opacity="0.88"/>
-            <path id="intro-rope-y" d="M380 220 Q525 300 664 376" fill="none" stroke="#ece0c6" stroke-width="2.4" stroke-opacity="0.72"/>
-            <!-- 三个角 -->
-            <circle cx="380" cy="42" r="7" fill="#1b1411" stroke="#e0a458" stroke-width="2.2"/>
-            <text x="380" y="24" class="rope-label">忠</text>
-            <text x="424" y="22" class="rope-sub">朝廷</text>
-
-            <circle cx="96" cy="376" r="7" fill="#1b1411" stroke="#b8322a" stroke-width="2.2"/>
-            <text x="58" y="384" class="rope-label">孝</text>
-            <text x="58" y="405" class="rope-sub">父亲</text>
-
-            <circle cx="664" cy="376" r="7" fill="#1b1411" stroke="#ece0c6" stroke-width="2.2"/>
-            <text x="702" y="384" class="rope-label">义</text>
-            <text x="702" y="405" class="rope-sub">兄弟</text>
-          </svg>
-          <img class="act0-portrait" src="img/songjiang-ink.webp" alt="明 陈洪绶 水浒叶子 呼保义宋江木刻线稿">
-        </div>
-
-        <div class="act0-foot">
-          <p class="act0-prompt">郓城押司宋江，人称孝义黑三郎。他心里，忠、孝、义各占几分？</p>
-          <button class="btn-primary" id="btn-start" type="button">开始调配</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 第 1 幕：配比 ==================== -->
-    <section class="act" id="act-1" aria-label="配比">
-      <div class="mixer-grid">
-        <div class="tri-panel">
-          <div class="tri-box" id="tri1-box">
-            <svg class="tri-svg" id="tri1-svg" viewBox="0 0 400 360" role="application" aria-label="宋江人格三角配比盘，拖动圆点分配忠孝义一百分">
-              <polygon class="tri-bg" points="200,44.6 56,294 344,294"/>
-              <line class="tri-grid-line" x1="200" y1="44.6" x2="200" y2="294"/>
-              <line class="tri-grid-line" x1="56" y1="294" x2="272" y2="169.3"/>
-              <line class="tri-grid-line" x1="344" y1="294" x2="128" y2="169.3"/>
-              <!-- 三条弹性绳 -->
-              <path class="elastic-rope" id="tri1-rope-z" stroke="#e0a458"/>
-              <path class="elastic-rope" id="tri1-rope-x" stroke="#b8322a"/>
-              <path class="elastic-rope" id="tri1-rope-y" stroke="#ece0c6"/>
-              <!-- 三顶点 -->
-              <circle class="vertex-node" cx="200" cy="44.6" r="6"/>
-              <text class="vertex-title" x="200" y="24">忠</text>
-              <text class="vertex-sub" x="242" y="22">朝廷</text>
-
-              <circle class="vertex-node" cx="56" cy="294" r="6"/>
-              <text class="vertex-title" x="34" y="324">孝</text>
-              <text class="vertex-sub" x="34" y="342">父亲</text>
-
-              <circle class="vertex-node" cx="344" cy="294" r="6"/>
-              <text class="vertex-title" x="366" y="324">义</text>
-              <text class="vertex-sub" x="366" y="342">兄弟</text>
-              <!-- 拖动点 -->
-              <g id="tri1-handle" tabindex="0" role="slider" aria-label="宋江落点">
-                <circle class="drag-halo" cx="200" cy="210" r="24"/>
-                <circle class="drag-core" cx="200" cy="210" r="14"/>
-                <text class="drag-text" x="200" y="210">宋</text>
-              </g>
-            </svg>
-          </div>
-          <p class="tri-hint">拖动圆点，把一百分分给忠、孝、义</p>
-        </div>
-
-        <div class="mixer-side">
-          <div class="scores-row" id="tri1-scores">
-            <div class="score-card">
-              <span class="score-name">忠 · 朝廷</span>
-              <div class="odo" data-key="z"></div>
-            </div>
-            <div class="score-card">
-              <span class="score-name">孝 · 父亲</span>
-              <div class="odo" data-key="x"></div>
-            </div>
-            <div class="score-card">
-              <span class="score-name">义 · 兄弟</span>
-              <div class="odo" data-key="y"></div>
-            </div>
-          </div>
-
-          <div class="presets">
-            <button class="preset-btn" type="button" data-preset="20,70,10">孝子宋江</button>
-            <button class="preset-btn" type="button" data-preset="10,20,70">好汉宋江</button>
-            <button class="preset-btn" type="button" data-preset="70,20,10">忠臣宋江</button>
-          </div>
-
-          <div class="preview-box">
-            <div class="preview-head">
-              <span>你的宋江 · 即时路线</span>
-              <span class="preview-badge is-canon" id="tri1-badge">原著路线</span>
-            </div>
-            <svg class="preview-svg" id="tri1-preview" viewBox="0 0 420 82" aria-label="即时人生线预览"></svg>
-          </div>
-
-          <div class="hold-area">
-            <button class="hold-btn" id="btn-hold-go" type="button" aria-describedby="hold-hint">
-              <span class="hold-fill" aria-hidden="true"></span>
-              <span class="hold-label">按住出发</span>
-              <svg class="hold-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-            </button>
-            <p class="hold-hint" id="hold-hint" aria-live="polite"></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 第 2 幕：人生线 ==================== -->
-    <section class="act" id="act-2" aria-label="人生线">
-      <div class="act2-wrap">
-        <div class="track-bar">
-          <svg class="track-svg" id="act2-track" viewBox="0 0 880 64" aria-label="宋江人生线进度"></svg>
-        </div>
-
-        <div class="station-stage" id="station-stage">
-          <div class="scene-art" id="scene-art">
-            <span class="station-tag" id="station-tag">原著走向</span>
-            <div id="scene-svg-slot" style="width:100%;height:100%;display:grid;place-items:center;"></div>
-          </div>
-
-          <div class="station-content">
-            <div class="station-meta">
-              <span class="ch-pill" id="station-ch">第 22 回</span>
-              <p class="station-context" id="station-context"></p>
-            </div>
-
-            <div class="judge-strip" id="station-judge"></div>
-
-            <div class="quote-stage">
-              <p class="quote-big" id="station-quote"></p>
-              <p class="quote-source" id="station-source"></p>
-            </div>
-
-            <div class="station-actions">
-              <button class="btn-ghost" id="btn-next-line" type="button" hidden>下一句原文</button>
-              <button class="btn-ghost" id="btn-drawer" type="button">原文全段</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="station-footer">
-          <button class="btn-ghost" id="btn-prev-station" type="button">← 上一站</button>
-          <button class="btn-primary" id="btn-next-station" type="button">下一站 →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 第 3 幕：反推 ==================== -->
-    <section class="act" id="act-3" aria-label="反推原著配比">
-      <div class="mixer-grid">
-        <div class="tri-panel">
-          <div class="tri-box" id="tri3-box">
-            <svg class="tri-svg" id="tri3-svg" viewBox="0 0 400 360" role="application" aria-label="反推原著宋江配比盘">
-              <polygon class="tri-bg" points="200,44.6 56,294 344,294"/>
-              <!-- 原著宋江区域：孝 >= 义 且 忠+孝 >= 义 -->
-              <polygon class="tri-canon-zone" id="tri3-canon-zone" points="200,44.6 56,294 200,294"/>
-              <line class="tri-grid-line" x1="200" y1="44.6" x2="200" y2="294"/>
-              <line class="tri-grid-line" x1="56" y1="294" x2="272" y2="169.3"/>
-              <line class="tri-grid-line" x1="344" y1="294" x2="128" y2="169.3"/>
-              <!-- 弹性绳 -->
-              <path class="elastic-rope" id="tri3-rope-z" stroke="#e0a458"/>
-              <path class="elastic-rope" id="tri3-rope-x" stroke="#b8322a"/>
-              <path class="elastic-rope" id="tri3-rope-y" stroke="#ece0c6"/>
-              <!-- 古人落点印章层 -->
-              <g id="ancient-layer" hidden></g>
-              <!-- 顶点 -->
-              <circle class="vertex-node" cx="200" cy="44.6" r="6"/>
-              <text class="vertex-title" x="200" y="24">忠</text>
-              <text class="vertex-sub" x="242" y="22">朝廷</text>
-
-              <circle class="vertex-node" cx="56" cy="294" r="6"/>
-              <text class="vertex-title" x="34" y="324">孝</text>
-              <text class="vertex-sub" x="34" y="342">父亲</text>
-
-              <circle class="vertex-node" cx="344" cy="294" r="6"/>
-              <text class="vertex-title" x="366" y="324">义</text>
-              <text class="vertex-sub" x="366" y="342">兄弟</text>
-              <!-- 拖动点 -->
-              <g id="tri3-handle" tabindex="0" role="slider" aria-label="反推宋江落点">
-                <circle class="drag-halo" cx="200" cy="210" r="24"/>
-                <circle class="drag-core" cx="200" cy="210" r="14"/>
-                <text class="drag-text" x="200" y="210">宋</text>
-              </g>
-            </svg>
-          </div>
-          <p class="tri-hint">找出让人生线和原著完全一样的配比</p>
-        </div>
-
-        <div class="mixer-side">
-          <div class="scores-row" id="tri3-scores">
-            <div class="score-card">
-              <span class="score-name">忠 · 朝廷</span>
-              <div class="odo" data-key="z"></div>
-            </div>
-            <div class="score-card">
-              <span class="score-name">孝 · 父亲</span>
-              <div class="odo" data-key="x"></div>
-            </div>
-            <div class="score-card">
-              <span class="score-name">义 · 兄弟</span>
-              <div class="odo" data-key="y"></div>
-            </div>
-          </div>
-
-          <div class="preview-box">
-            <div class="preview-head">
-              <span>路线比对</span>
-              <span class="burst-anchor">
-                <span class="burst-ring" id="burst-ring" aria-hidden="true"></span>
-                <span class="burst-sparks" id="burst-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-                <span class="preview-badge is-alt" id="tri3-badge">尚未重合</span>
-              </span>
-            </div>
-            <svg class="preview-svg" id="tri3-preview" viewBox="0 0 420 82" aria-label="反推路线预览"></svg>
-          </div>
-
-          <p class="reveal-msg" id="reveal-msg" hidden>原著宋江落在这一大片——但第四十回，所有的点都被拖上了梁山。</p>
-
-          <div class="ancient-card" id="ancient-card" hidden></div>
-
-          <div class="presets">
-            <button class="btn-primary" id="btn-reveal" type="button" style="flex:1 1 130px;">揭晓</button>
-            <button class="btn-ghost" id="btn-ancients" type="button" style="flex:1 1 130px;">古人落点</button>
-            <button class="btn-ghost" id="btn-to-act4" type="button" style="flex:1 1 130px;">最后一问 →</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 第 4 幕：最后一问 ==================== -->
-    <section class="act" id="act-4" aria-label="最后一问">
-      <div class="act4-wrap">
-        <div class="poll-grid">
-          <article class="poll-card" data-poll="0">
-            <h2 class="poll-q">上梁山，是宋江选的，还是被逼的？</h2>
-            <div class="poll-pads">
-              <button class="ripple-pad" type="button" data-tone="cinnabar" data-side="a">
-                <span class="pad-label">选的</span>
-                <span class="pad-count">0</span>
-              </button>
-              <button class="ripple-pad" type="button" data-tone="alt" data-side="b">
-                <span class="pad-label">被逼的</span>
-                <span class="pad-count">0</span>
-              </button>
-            </div>
-            <div class="poll-meter">
-              <div class="poll-meter-a" style="width:50%"></div>
-              <div class="poll-meter-b" style="width:50%"></div>
-            </div>
-            <div class="poll-foot">
-              <span class="poll-ratio">点击或按住投票</span>
-              <button class="btn-ghost poll-clear" type="button" style="min-height:36px;padding:0 12px;font-size:12px;">归零</button>
-            </div>
-          </article>
-
-          <article class="poll-card" data-poll="1">
-            <h2 class="poll-q">宋太公那句「不可以」，是保护了宋江，还是困住了宋江？</h2>
-            <div class="poll-pads">
-              <button class="ripple-pad" type="button" data-tone="cinnabar" data-side="a">
-                <span class="pad-label">保护</span>
-                <span class="pad-count">0</span>
-              </button>
-              <button class="ripple-pad" type="button" data-tone="alt" data-side="b">
-                <span class="pad-label">困住</span>
-                <span class="pad-count">0</span>
-              </button>
-            </div>
-            <div class="poll-meter">
-              <div class="poll-meter-a" style="width:50%"></div>
-              <div class="poll-meter-b" style="width:50%"></div>
-            </div>
-            <div class="poll-foot">
-              <span class="poll-ratio">点击或按住投票</span>
-              <button class="btn-ghost poll-clear" type="button" style="min-height:36px;padding:0 12px;font-size:12px;">归零</button>
-            </div>
-          </article>
-        </div>
-
-        <p class="closing-line">请带着你的答案，翻开第三十五回。</p>
-      </div>
-    </section>
-  </main>
-
-  <!-- 原文全段抽屉 -->
-  <div class="drawer-backdrop" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-    <div class="drawer-box">
-      <div class="drawer-head">
-        <h3 id="drawer-title">原文全段</h3>
-        <button class="btn-ghost" id="drawer-close" type="button">关闭</button>
-      </div>
-      <div class="drawer-body" id="drawer-body"></div>
+    <div class="side">
+      <p class="lead">郓城押司宋江，<br>人称孝义黑三郎。<br>他心里，忠、孝、义各占几分？</p>
+      <button class="btn red" id="start">开始调配　→</button>
     </div>
   </div>
+</section>
 
-  <!-- 原纸色宋江像揭晓一闪 -->
-  <div class="paper-flash" id="paper-flash" aria-hidden="true">
-    <img src="img/songjiang-paper.jpg" alt="">
+<section class="act" id="a1">
+  <div class="board"><svg viewBox="0 0 1000 900" id="tri1"></svg></div>
+  <div class="panel">
+    <h2 class="h">拖动「宋」字，把一百分分给忠、孝、义。</h2>
+    <div class="nums" id="nums1"></div>
+    <div class="presets" id="presets"></div>
+    <svg class="trk" id="trk1" viewBox="0 0 1000 120"></svg>
+    <p class="verdict" id="ver1"></p>
+    <div class="row"><button class="btn red hold" id="go2"><span>按住出发</span></button></div>
   </div>
-
-  <footer class="site-footer">
-    宋江像：明 陈洪绶《水浒叶子》清初刻本（公有领域，Wikimedia Commons）· 动效参考 ui-moments（MIT）
-  </footer>
-
-  <script>
-  (() => {
-    'use strict';
-
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const motionOn = () => !reducedMotion.matches;
-    const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-
-    /* ==================== 1. 江湖夜色火把粒子 Canvas ==================== */
-    {
-      const canvas = document.getElementById('ember-canvas');
-      const ctx = canvas.getContext('2d');
-      let w = 0, h = 0, raf = 0;
-      const embers = Array.from({ length: 34 }, () => ({
-        x: Math.random(),
-        y: Math.random(),
-        r: 1 + Math.random() * 2.2,
-        vy: 0.00025 + Math.random() * 0.00055,
-        vx: (Math.random() - 0.5) * 0.00022,
-        phase: Math.random() * Math.PI * 2,
-        alpha: 0.18 + Math.random() * 0.45,
-      }));
-
-      function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth;
-        h = window.innerHeight;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-
-      function draw(t) {
-        ctx.clearRect(0, 0, w, h);
-        // 远处火光微弱呼吸
-        const pulse = 0.09 + Math.sin(t * 0.0014) * 0.025;
-        const g1 = ctx.createRadialGradient(w * 0.14, h * 0.88, 0, w * 0.14, h * 0.88, Math.max(w, h) * 0.42);
-        g1.addColorStop(0, `rgba(224, 164, 88, ${pulse})`);
-        g1.addColorStop(1, 'rgba(18, 13, 11, 0)');
-        ctx.fillStyle = g1;
-        ctx.fillRect(0, 0, w, h);
-
-        const g2 = ctx.createRadialGradient(w * 0.86, h * 0.22, 0, w * 0.86, h * 0.22, Math.max(w, h) * 0.36);
-        g2.addColorStop(0, `rgba(184, 50, 42, ${pulse * 0.7})`);
-        g2.addColorStop(1, 'rgba(18, 13, 11, 0)');
-        ctx.fillStyle = g2;
-        ctx.fillRect(0, 0, w, h);
-
-        for (const e of embers) {
-          e.y -= e.vy;
-          e.x += e.vx + Math.sin(t * 0.0012 + e.phase) * 0.00012;
-          if (e.y < -0.04) { e.y = 1.04; e.x = Math.random(); }
-          if (e.x < -0.04) e.x = 1.04;
-          if (e.x > 1.04) e.x = -0.04;
-          const px = e.x * w, py = e.y * h;
-          const a = e.alpha * (0.65 + 0.35 * Math.sin(t * 0.003 + e.phase));
-          ctx.beginPath();
-          ctx.arc(px, py, e.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(224, 164, 88, ${a.toFixed(3)})`;
-          ctx.fill();
-        }
-        if (motionOn()) raf = requestAnimationFrame(draw);
-      }
-
-      resize();
-      window.addEventListener('resize', resize);
-      if (motionOn()) raf = requestAnimationFrame(draw);
-      reducedMotion.addEventListener('change', () => {
-        cancelAnimationFrame(raf);
-        if (motionOn()) raf = requestAnimationFrame(draw);
-        else ctx.clearRect(0, 0, w, h);
-      });
-    }
-
-    /* ==================== 2. 轻量弹簧引擎（参考 ui-moments springValue） ==================== */
-    function createSpring(initial, onUpdate, stiffness = 210, damping = 18) {
-      let cur = initial.slice();
-      let vel = initial.map(() => 0);
-      let target = initial.slice();
-      let raf = 0;
-      let last = 0;
-
-      function step(now) {
-        const dt = Math.min(0.032, (now - last) / 1000 || 0.016);
-        last = now;
-        let moving = false;
-        for (let i = 0; i < cur.length; i++) {
-          const force = (target[i] - cur[i]) * stiffness;
-          vel[i] = (vel[i] + force * dt) * Math.exp(-damping * dt);
-          cur[i] += vel[i] * dt;
-          if (Math.abs(target[i] - cur[i]) > 0.08 || Math.abs(vel[i]) > 0.08) moving = true;
-          else { cur[i] = target[i]; vel[i] = 0; }
-        }
-        onUpdate(cur);
-        if (moving && motionOn()) raf = requestAnimationFrame(step);
-        else { raf = 0; onUpdate(target); cur = target.slice(); }
-      }
-
-      return {
-        get value() { return cur; },
-        set(next) {
-          cancelAnimationFrame(raf); raf = 0;
-          cur = next.slice(); target = next.slice(); vel = next.map(() => 0);
-          onUpdate(cur);
-        },
-        to(next, initVel) {
-          target = next.slice();
-          if (initVel) vel = initVel.slice();
-          if (!motionOn()) { cur = target.slice(); vel = target.map(() => 0); onUpdate(cur); return; }
-          if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
-        },
-        stop() { cancelAnimationFrame(raf); raf = 0; },
-      };
-    }
-
-    /* ==================== 3. 第 0 幕绳索微动 ==================== */
-    {
-      const rz = document.getElementById('intro-rope-z');
-      const rx = document.getElementById('intro-rope-x');
-      const ry = document.getElementById('intro-rope-y');
-      let raf = 0;
-      function animIntro(t) {
-        if (!document.getElementById('act-0').classList.contains('is-active')) { raf = 0; return; }
-        const s = t * 0.0018;
-        rz.setAttribute('d', `M380 220 Q${(380 + Math.sin(s) * 8).toFixed(1)} 130 380 42`);
-        rx.setAttribute('d', `M380 220 Q${(238 + Math.cos(s * 1.1) * 7).toFixed(1)} ${(302 + Math.sin(s * 1.1) * 7).toFixed(1)} 96 376`);
-        ry.setAttribute('d', `M380 220 Q${(522 + Math.sin(s * 1.2) * 7).toFixed(1)} ${(302 + Math.cos(s * 1.2) * 7).toFixed(1)} 664 376`);
-        if (motionOn()) raf = requestAnimationFrame(animIntro);
-      }
-      if (motionOn()) raf = requestAnimationFrame(animIntro);
-      window._restartIntroRope = () => { if (!raf && motionOn()) raf = requestAnimationFrame(animIntro); };
-    }
-
-    /* ==================== 4. 三角形几何与重心座标换算 ==================== */
-    const TRI = {
-      A: { x: 200, y: 44.6 },   // 忠
-      B: { x: 56,  y: 294  },   // 孝
-      C: { x: 344, y: 294  },   // 义
-    };
-
-    function baryFromPoint(px, py) {
-      const { A, B, C } = TRI;
-      const denom = (B.y - C.y) * (A.x - C.x) + (C.x - B.x) * (A.y - C.y);
-      const wz = ((B.y - C.y) * (px - C.x) + (C.x - B.x) * (py - C.y)) / denom;
-      const wx = ((C.y - A.y) * (px - C.x) + (A.x - C.x) * (py - C.y)) / denom;
-      const wy = 1 - wz - wx;
-      return [wz, wx, wy];
-    }
-
-    function closestOnSegment(px, py, p1, p2) {
-      const dx = p2.x - p1.x, dy = p2.y - p1.y;
-      const len2 = dx * dx + dy * dy;
-      const t = clamp(((px - p1.x) * dx + (py - p1.y) * dy) / len2, 0, 1);
-      return { x: p1.x + t * dx, y: p1.y + t * dy };
-    }
-
-    function clampToTriangle(px, py) {
-      const [wz, wx, wy] = baryFromPoint(px, py);
-      if (wz >= 0 && wx >= 0 && wy >= 0) return { x: px, y: py, bary: [wz, wx, wy] };
-      const cands = [
-        closestOnSegment(px, py, TRI.A, TRI.B),
-        closestOnSegment(px, py, TRI.B, TRI.C),
-        closestOnSegment(px, py, TRI.C, TRI.A),
-      ];
-      let best = cands[0], bestD = Infinity;
-      for (const c of cands) {
-        const d = (c.x - px) ** 2 + (c.y - py) ** 2;
-        if (d < bestD) { bestD = d; best = c; }
-      }
-      let [b0, b1, b2] = baryFromPoint(best.x, best.y);
-      b0 = Math.max(0, b0); b1 = Math.max(0, b1); b2 = Math.max(0, b2);
-      const s = b0 + b1 + b2 || 1;
-      return { x: best.x, y: best.y, bary: [b0 / s, b1 / s, b2 / s] };
-    }
-
-    function pointFromScores(z, x, y) {
-      const sum = z + x + y || 100;
-      const wz = z / sum, wx = x / sum, wy = y / sum;
-      return {
-        x: wz * TRI.A.x + wx * TRI.B.x + wy * TRI.C.x,
-        y: wz * TRI.A.y + wx * TRI.B.y + wy * TRI.C.y,
-      };
-    }
-
-    function baryToScores(wz, wx, wy) {
-      const raw = [Math.max(0, wz), Math.max(0, wx), Math.max(0, wy)];
-      const s = raw[0] + raw[1] + raw[2] || 1;
-      const norm = raw.map(v => (v / s) * 100);
-      const ints = norm.map(v => Math.round(v));
-      const diff = 100 - (ints[0] + ints[1] + ints[2]);
-      if (diff !== 0) {
-        let maxIdx = 0;
-        if (norm[1] > norm[maxIdx]) maxIdx = 1;
-        if (norm[2] > norm[maxIdx]) maxIdx = 2;
-        ints[maxIdx] += diff;
-      }
-      return { z: ints[0], x: ints[1], y: ints[2] };
-    }
-
-    /* ==================== 5. 滚动数字组件（Odometer） ==================== */
-    function initOdometers(container) {
-      const map = {};
-      container.querySelectorAll('.odo').forEach(el => {
-        const key = el.dataset.key;
-        const cols = [0, 1, 2].map(() => {
-          const col = document.createElement('span');
-          col.className = 'odo-col';
-          const strip = document.createElement('span');
-          strip.className = 'odo-strip';
-          for (let d = 0; d <= 9; d++) {
-            const sp = document.createElement('span');
-            sp.textContent = String(d);
-            strip.appendChild(sp);
-          }
-          col.appendChild(strip);
-          el.appendChild(col);
-          return { col, strip };
-        });
-        map[key] = cols;
-      });
-      return function update(scores) {
-        ['z', 'x', 'y'].forEach(key => {
-          const val = clamp(Math.round(scores[key]), 0, 100);
-          const str = String(val).padStart(3, '0');
-          map[key].forEach((c, idx) => {
-            const digit = Number(str[idx]);
-            c.strip.style.transform = `translateY(${-digit * 1.15}em)`;
-            const isLeadingZero = (idx === 0 && val < 100) || (idx === 1 && val < 10);
-            c.col.dataset.dim = String(isLeadingZero);
-            c.col.style.display = (idx === 0 && val < 100) ? 'none' : '';
-          });
-        });
-      };
-    }
-
-    /* ==================== 6. 原文数据与判定逻辑 ==================== */
-    // 所有原著引文均逐字复制自 原文/sh22.txt, sh35.txt, sh36.txt, sh39.txt, sh40.txt, sh42.txt
-    const STATIONS = {
-      0: {
-        id: 0, key: '序', ch: '第 22 回',
-        context: '父亲三年前就到官府告他忤逆、出了籍',
-        quotes: [
-          '「他父亲已自三年前告了他忤逆在官，出了他籍」',
-          '「相公，谁不知道他叫做孝义黑三郎？」',
-        ],
-        source: '《水浒传》第二十二回 · 原文',
-        fullTitle: '第二十二回 · 原文全段',
-        fullText: [
-          '那张三又挑唆阎婆去厅上披头散发来告道：「宋江实是宋清隐藏在家，不令出官。相公如何不与老身做主去拿宋江？」知县喝道：「他父亲已自三年前告了他忤逆在官，出了他籍，现有执凭公文存照，如何拿得他父亲兄弟来比捕？」阎婆告道：「相公，谁不知道他叫做孝义黑三郎？这执凭是个假的，只是相公做主则个！」',
-        ],
-      },
-      1: {
-        id: 1, key: '一', ch: '第 35 回',
-        context: '正带兄弟上梁山，家书说父亲病故',
-        quotes: [
-          '「宋江恨不得一步跨到家中，飞也似独自一个去了。」',
-          '「又怕你一时被人撺掇，落草去了，做个不忠不孝的人。」',
-        ],
-        source: '《水浒传》第三十五回 · 原文',
-        fullTitle: '第三十五回 · 原文全段',
-        fullText: [
-          '宋江道：「我不等了，我的书去，并无阻滞。石家贤弟，自说备细。可为我上覆众兄弟们，可怜见宋江奔丧之急，休怪则个。」宋江恨不得一步跨到家中，飞也似独自一个去了。',
-          '宋清却待分说，只见屏风背后转出宋太公来叫道：「我儿不要焦躁，这个不干你兄弟之事。是我每日思量，要见你一面，因此教四郎只写道我殁了，你便归得快。我又听得人说，白虎山地面多有强人，又怕你一时被人撺掇，落草去了，做个不忠不孝的人。为此急急寄书去，唤你归家。又得柴大官人那里来的石勇，寄书去与他。这件事尽都是我主意，不干四郎之事，你休埋怨他。我恰才在张社长店里回来，听得是你归来了。」',
-        ],
-        altContext: '正带兄弟上梁山，家书说父亲病故',
-        altText: '按你的配比，义气胜过孝心。宋江收起家书，没有独自奔丧，而是带着花荣、秦明与燕顺等人一齐直奔梁山入伙。',
-        altMerge: '不管早上山还是晚上山——第四十回之后，宋江都在梁山。',
-      },
-      2: {
-        id: 2, key: '二', ch: '第 36 回',
-        context: '刺配途中，刘唐拦路要杀公差请他上山',
-        quotes: [
-          '「切不可依随他，教人骂做不忠不孝。」',
-          '「这个不是你们弟兄抬举宋江，倒要陷我于不忠不孝之地……我自不如死了。」',
-          '把刀望喉下自刎。',
-        ],
-        source: '《水浒传》第三十六回 · 原文',
-        fullTitle: '第三十六回 · 原文全段',
-        fullText: [
-          '宋太公唤宋江到僻静处叮嘱道：「我知江州是个好地面，鱼米之乡，特地使钱买将那里去。你可宽心守耐，我自使四郎来望你，盘缠有便人常常寄来。你如今此去，正从梁山泊过，倘或他们下山来劫夺你入伙，切不可依随他，教人骂做不忠不孝。此一节，牢记于心。孩儿路上慢慢地去，天可怜见，早得回来，父子团圆，兄弟完聚。」',
-          '宋江道：「这个不是你们弟兄抬举宋江，倒要陷我于不忠不孝之地。若是如此来挟我，只是逼宋江性命，我自不如死了。」把刀望喉下自刎。刘唐慌忙攀住肐膊道：「哥哥，且慢慢地商量。」就手里夺了刀。',
-        ],
-        altContext: '刺配途中，刘唐拦路要杀公差请他上山',
-        altText: '按你的配比，兄弟情义压过忠孝。面对刘唐拦路，宋江没有拔刀自刎，而是放下行枷，随梁山好汉上山落草。',
-        altMerge: '不管早上山还是晚上山——第四十回之后，宋江都在梁山。',
-      },
-      3: {
-        id: 3, key: '三', ch: '第 39 回',
-        context: '江州浔阳楼，醉后题诗',
-        quotes: [
-          '「他时若遂凌云志，敢笑黄巢不丈夫！」',
-          '「自不合一时酒后，误写反诗，别无主意。」',
-        ],
-        source: '《水浒传》第三十九回 · 原文',
-        fullTitle: '第三十九回 · 原文全段',
-        fullText: [
-          '宋江写罢，自看了，大喜大笑，一面又饮了数杯酒，不觉欢喜，自狂荡起来，手舞足蹈，又拿起笔来，去那《西江月》后再写下四句诗，道是：心在山东身在吴，飘蓬江海谩嗟吁。他时若遂凌云志，敢笑黄巢不丈夫！宋江写罢诗，又去后面大书五字道：「郓城宋江作。」',
-          '宋江初时也胡言乱语，次后吃拷打不过，只得招道：「自不合一时酒后，误写反诗，别无主意。」蔡九知府即取了招状，将一面二十五斤死囚枷枷了，推放大牢里收禁。',
-        ],
-      },
-      4: {
-        id: 4, key: '四', ch: '第 40 回',
-        context: '法场，午时三刻',
-        quotes: [
-          '「手起斧落，早砍翻了两个行刑的刽子，便望监斩官马前砍将来。」',
-          '「两个客商钻将入来，一个背了宋江，一个背了戴宗」',
-        ],
-        source: '《水浒传》第四十回 · 原文',
-        fullTitle: '第四十回 · 原文全段',
-        fullText: [
-          '没多时，法场中间人分开处，一个报道一声：「午时三刻！」监斩官便道：「斩讫报来。」两势下刀棒刽子，便去开枷，行刑之人，执定法刀在手。',
-          '又见十字路口茶坊楼上一个虎形黑大汉，脱得赤条条的，两只手握两把板斧，大吼一声，却似半天起个霹雳，从半空中跳将下来。手起斧落，早砍翻了两个行刑的刽子，便望监斩官马前砍将来。',
-          '北边那伙客人，都跳下车来，推过车子，拦住了人。两个客商钻将入来，一个背了宋江，一个背了戴宗;其余的人，也有取出弓箭来射的，也有取出石子来打的，也有取出标鎗来标的。',
-        ],
-      },
-      5: {
-        id: 5, key: '尾', ch: '第 42 回',
-        context: '上山之后',
-        quotes: [
-          '「老父惊恐，宋江做了不孝之子，负累了父亲吃惊受怕。」',
-        ],
-        source: '《水浒传》第四十二回 · 原文',
-        fullTitle: '第四十二回 · 原文全段',
-        fullText: [
-          '宋江急问道：「老父何在？」晁盖便叫请宋太公出来，不多时，「铁扇子」宋清策着一乘山轿，抬着宋太公到来，众人扶策下轿上厅来。宋江见了，喜从天降，笑逐颜开。宋江再拜道：「老父惊恐，宋江做了不孝之子，负累了父亲吃惊受怕。」',
-        ],
-      },
-    };
-
-    function evaluateRoute(scores) {
-      const { z, x, y } = scores;
-      const s1Canon = x >= y;
-      const s2Canon = (z + x) >= y;
-      if (!s1Canon) {
-        return {
-          isCanon: false,
-          branchAt: 1,
-          steps: [
-            { id: 0, alt: false },
-            { id: 1, alt: true },
-            { id: 4, alt: false, merged: true },
-            { id: 5, alt: false },
-          ],
-          label: '假如 · 第 35 回提前上山',
-        };
-      }
-      if (!s2Canon) {
-        return {
-          isCanon: false,
-          branchAt: 2,
-          steps: [
-            { id: 0, alt: false },
-            { id: 1, alt: false },
-            { id: 2, alt: true },
-            { id: 4, alt: false, merged: true },
-            { id: 5, alt: false },
-          ],
-          label: '假如 · 第 36 回提前上山',
-        };
-      }
-      return {
-        isCanon: true,
-        branchAt: 0,
-        steps: [
-          { id: 0, alt: false },
-          { id: 1, alt: false },
-          { id: 2, alt: false },
-          { id: 3, alt: false },
-          { id: 4, alt: false },
-          { id: 5, alt: false },
-        ],
-        label: '与原著完全一致',
-      };
-    }
-
-    /* ==================== 7. 即时路线预览 SVG ==================== */
-    function renderPreviewSvg(svg, route) {
-      const xs = [26, 98, 170, 242, 314, 386];
-      const names = ['序', '35回', '36回', '39回', '40回', '42回'];
-      const yMain = 30;
-      const yAlt = 64;
-
-      let html = '';
-      // 底轨（原著灰线）
-      html += `<line x1="${xs[0]}" y1="${yMain}" x2="${xs[5]}" y2="${yMain}" stroke="rgba(236,224,198,0.16)" stroke-width="2"/>`;
-
-      if (route.isCanon) {
-        html += `<line x1="${xs[0]}" y1="${yMain}" x2="${xs[5]}" y2="${yMain}" stroke="#b8322a" stroke-width="3.2"/>`;
-      } else if (route.branchAt === 1) {
-        html += `<line x1="${xs[0]}" y1="${yMain}" x2="${xs[1]}" y2="${yMain}" stroke="#b8322a" stroke-width="2.6"/>`;
-        html += `<path d="M${xs[1]} ${yMain} Q${xs[1] + 24} ${yAlt} ${xs[2]} ${yAlt} L${xs[3]} ${yAlt} Q${xs[4] - 24} ${yAlt} ${xs[4]} ${yMain}" fill="none" stroke="#6d89a8" stroke-width="2.8" stroke-dasharray="6 4"/>`;
-        html += `<line x1="${xs[4]}" y1="${yMain}" x2="${xs[5]}" y2="${yMain}" stroke="#b8322a" stroke-width="3.2"/>`;
-        html += `<text x="${(xs[2] + xs[3]) / 2}" y="${yAlt - 6}" fill="#9ab5d1" font-size="11" text-anchor="middle">假如 · 提前上梁山</text>`;
-      } else {
-        html += `<line x1="${xs[0]}" y1="${yMain}" x2="${xs[2]}" y2="${yMain}" stroke="#b8322a" stroke-width="2.6"/>`;
-        html += `<path d="M${xs[2]} ${yMain} Q${xs[2] + 26} ${yAlt} ${xs[3]} ${yAlt} Q${xs[4] - 22} ${yAlt} ${xs[4]} ${yMain}" fill="none" stroke="#6d89a8" stroke-width="2.8" stroke-dasharray="6 4"/>`;
-        html += `<line x1="${xs[4]}" y1="${yMain}" x2="${xs[5]}" y2="${yMain}" stroke="#b8322a" stroke-width="3.2"/>`;
-        html += `<text x="${xs[3]}" y="${yAlt - 6}" fill="#9ab5d1" font-size="11" text-anchor="middle">假如 · 随刘唐上山</text>`;
-      }
-
-      xs.forEach((cx, i) => {
-        const skipped = (!route.isCanon && ((route.branchAt === 1 && (i === 2 || i === 3)) || (route.branchAt === 2 && i === 3)));
-        const isBranch = (!route.isCanon && route.branchAt === i);
-        const fill = skipped ? '#1b1411' : (isBranch ? '#2a3440' : '#b8322a');
-        const stroke = skipped ? 'rgba(236,224,198,0.25)' : (isBranch ? '#6d89a8' : '#ece0c6');
-        html += `<circle cx="${cx}" cy="${yMain}" r="${i === 4 ? 7 : 5.5}" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>`;
-        html += `<text x="${cx}" y="${yMain - 13}" fill="${skipped ? 'rgba(236,224,198,0.35)' : '#ece0c6'}" font-size="11" text-anchor="middle">${names[i]}</text>`;
-      });
-
-      svg.innerHTML = html;
-    }
-
-    /* ==================== 8. 三角配比盘控制器（Elastic String + 拖动） ==================== */
-    function mountTriangle(opts) {
-      const svg = document.getElementById(opts.svgId);
-      const handle = document.getElementById(opts.handleId);
-      const halo = handle.querySelector('.drag-halo');
-      const core = handle.querySelector('.drag-core');
-      const txt = handle.querySelector('.drag-text');
-      const ropeZ = document.getElementById(opts.ropeIds[0]);
-      const ropeX = document.getElementById(opts.ropeIds[1]);
-      const ropeY = document.getElementById(opts.ropeIds[2]);
-      const updateOdo = initOdometers(document.getElementById(opts.scoresId));
-
-      let currentScores = { ...opts.initial };
-      const initPt = pointFromScores(currentScores.z, currentScores.x, currentScores.y);
-      let dragging = false;
-      let lastPt = { x: initPt.x, y: initPt.y };
-      let sag = { x: 0, y: 0 };
-
-      const posSpring = createSpring([initPt.x, initPt.y, 0, 0], ([px, py, sx, sy]) => {
-        halo.setAttribute('cx', px.toFixed(1));
-        halo.setAttribute('cy', py.toFixed(1));
-        core.setAttribute('cx', px.toFixed(1));
-        core.setAttribute('cy', py.toFixed(1));
-        txt.setAttribute('x', px.toFixed(1));
-        txt.setAttribute('y', py.toFixed(1));
-
-        const { bary } = clampToTriangle(px, py);
-        const sc = baryToScores(bary[0], bary[1], bary[2]);
-        currentScores = sc;
-        updateOdo(sc);
-
-        // Elastic String：绳子粗细与张力随分数变化，带阻尼弯曲
-        const drawRope = (el, vtx, weight) => {
-          const mx = (px + vtx.x) / 2 + sx * (1.2 - weight * 0.7);
-          const my = (py + vtx.y) / 2 + sy * (1.2 - weight * 0.7);
-          el.setAttribute('d', `M${vtx.x} ${vtx.y} Q${mx.toFixed(1)} ${my.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)}`);
-          el.setAttribute('stroke-width', (1.2 + weight * 4.4).toFixed(2));
-          el.setAttribute('stroke-opacity', (0.28 + weight * 0.72).toFixed(2));
-        };
-        drawRope(ropeZ, TRI.A, sc.z / 100);
-        drawRope(ropeX, TRI.B, sc.x / 100);
-        drawRope(ropeY, TRI.C, sc.y / 100);
-
-        opts.onChange(sc);
-      }, 220, 16);
-
-      function toSvgCoords(e) {
-        const rect = svg.getBoundingClientRect();
-        return {
-          x: ((e.clientX - rect.left) / rect.width) * 400,
-          y: ((e.clientY - rect.top) / rect.height) * 360,
-        };
-      }
-
-      function moveToPointer(e) {
-        const raw = toSvgCoords(e);
-        const clamped = clampToTriangle(raw.x, raw.y);
-        const vx = clamped.x - lastPt.x;
-        const vy = clamped.y - lastPt.y;
-        lastPt = { x: clamped.x, y: clamped.y };
-        sag = { x: clamp(-vx * 1.4, -22, 22), y: clamp(-vy * 1.4, -22, 22) };
-        posSpring.set([clamped.x, clamped.y, sag.x, sag.y]);
-      }
-
-      svg.addEventListener('pointerdown', e => {
-        if (e.target.closest('.ancient-seal')) return;
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
-        e.preventDefault();
-        dragging = true;
-        svg.classList.add('is-dragging');
-        halo.setAttribute('r', '28');
-        svg.setPointerCapture(e.pointerId);
-        posSpring.stop();
-        moveToPointer(e);
-      });
-
-      svg.addEventListener('pointermove', e => {
-        if (!dragging) return;
-        e.preventDefault();
-        moveToPointer(e);
-      });
-
-      function endDrag() {
-        if (!dragging) return;
-        dragging = false;
-        svg.classList.remove('is-dragging');
-        halo.setAttribute('r', '24');
-        const [px, py] = posSpring.value;
-        // 放手后绳索回弹震荡
-        posSpring.to([px, py, 0, 0], [0, 0, -sag.x * 9, -sag.y * 9]);
-        sag = { x: 0, y: 0 };
-      }
-
-      svg.addEventListener('pointerup', endDrag);
-      svg.addEventListener('pointercancel', endDrag);
-
-      // 键盘微调无障碍支持
-      handle.addEventListener('keydown', e => {
-        const step = { ArrowUp: [0, -10], ArrowDown: [0, 10], ArrowLeft: [-10, 0], ArrowRight: [10, 0] }[e.key];
-        if (!step) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const [px, py] = posSpring.value;
-        const c = clampToTriangle(px + step[0], py + step[1]);
-        posSpring.to([c.x, c.y, 0, 0]);
-      });
-
-      return {
-        getScores: () => ({ ...currentScores }),
-        setScores(z, x, y, animate = true) {
-          const p = pointFromScores(z, x, y);
-          lastPt = { x: p.x, y: p.y };
-          if (animate) posSpring.to([p.x, p.y, 0, 0], [0, 0, 26, -18]);
-          else posSpring.set([p.x, p.y, 0, 0]);
-        },
-      };
-    }
-
-    /* ==================== 9. 场景木刻 SVG 剪影（骨白细线） ==================== */
-    function getSceneSvg(stationId, isAlt) {
-      if (isAlt && stationId === 1) {
-        // 假如：水泊芦苇舟影
-        return `<svg viewBox="0 0 360 240" fill="none" stroke="#ece0c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="275" cy="58" r="24" stroke="#6d89a8" stroke-dasharray="4 3"/>
-          <path d="M20 175 Q110 162 190 176 T340 172" stroke="#6d89a8"/>
-          <path d="M40 194 Q130 184 220 196 T330 190" stroke="#6d89a8" stroke-opacity="0.5"/>
-          <path d="M75 164 L118 148 L244 148 L272 164 Z" fill="rgba(42,52,64,0.55)"/>
-          <line x1="176" y1="148" x2="176" y2="74" stroke-width="2.2"/>
-          <path d="M176 78 L228 92 L176 112" stroke="#6d89a8" fill="rgba(109,137,168,0.2)"/>
-          <path d="M44 176 L34 118 M54 174 L48 124 M64 175 L68 130 M296 172 L308 116 M312 174 L324 128" stroke-opacity="0.7"/>
-          <path d="M138 148 Q144 128 156 148 M194 148 Q202 126 214 148" stroke-width="2"/>
-        </svg>`;
-      }
-      if (isAlt && stationId === 2) {
-        // 假如：聚义山寨旗影
-        return `<svg viewBox="0 0 360 240" fill="none" stroke="#ece0c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M24 205 L112 96 L186 154 L256 76 L336 205" stroke-opacity="0.7"/>
-          <path d="M118 140 L242 140 L254 198 L106 198 Z" fill="rgba(42,52,64,0.5)"/>
-          <path d="M98 140 L180 104 L262 140" stroke-width="2.2"/>
-          <line x1="180" y1="104" x2="180" y2="42" stroke-width="2.4"/>
-          <path d="M180 46 Q218 52 246 44 L236 74 Q206 82 180 76 Z" stroke="#6d89a8" fill="rgba(109,137,168,0.22)"/>
-          <line x1="66" y1="198" x2="294" y2="198" stroke-opacity="0.5"/>
-        </svg>`;
-      }
-      const map = {
-        // 序（22回）：官府执凭文帖 + 印章
-        0: `<svg viewBox="0 0 360 240" fill="none" stroke="#ece0c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="86" y="34" width="188" height="172" rx="4" fill="rgba(27,20,17,0.75)"/>
-          <rect x="96" y="44" width="168" height="152" stroke-opacity="0.45"/>
-          <line x1="234" y1="62" x2="234" y2="176" stroke-opacity="0.5"/>
-          <line x1="206" y1="62" x2="206" y2="176" stroke-opacity="0.5"/>
-          <line x1="178" y1="62" x2="178" y2="176" stroke-opacity="0.5"/>
-          <line x1="150" y1="62" x2="150" y2="146" stroke-opacity="0.5"/>
-          <rect x="116" y="136" width="42" height="42" stroke="#b8322a" stroke-width="2.4" fill="rgba(184,50,42,0.22)"/>
-          <text x="137" y="163" fill="#b8322a" stroke="none" font-size="18" font-weight="700" text-anchor="middle">执凭</text>
-          <path d="M40 206 L320 206" stroke-opacity="0.35"/>
-        </svg>`,
-        // 一（35回）：逆封家书 + 驿路孤灯
-        1: `<svg viewBox="0 0 360 240" fill="none" stroke="#ece0c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M36 196 Q180 176 324 196" stroke-opacity="0.4"/>
-          <rect x="112" y="56" width="136" height="110" rx="3" fill="rgba(27,20,17,0.82)"/>
-          <path d="M112 56 L180 116 L248 56" stroke="#e0a458" stroke-width="1.8"/>
-          <path d="M112 166 L160 116 M248 166 L200 116" stroke-opacity="0.45"/>
-          <circle cx="180" cy="116" r="14" stroke="#b8322a" stroke-width="2" fill="rgba(184,50,42,0.25)"/>
-          <text x="180" y="121" fill="#ece0c6" stroke="none" font-size="13" text-anchor="middle">急</text>
-          <path d="M62 184 L62 84 M62 94 L94 94 L88 124 L62 124" stroke="#e0a458" stroke-opacity="0.65"/>
-        </svg>`,
-        // 二（36回）：山路拦截 + 横刀
-        2: `<svg viewBox="0 0 360 240" fill="none" stroke="#ece0c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 198 L108 112 L176 168 L260 92 L340 198" stroke-opacity="0.5"/>
-          <path d="M56 154 C128 114, 212 106, 294 84 L306 98 C222 128, 134 142, 64 166 Z" fill="rgba(236,224,198,0.12)" stroke="#ece0c6" stroke-width="2.2"/>
-          <line x1="60" y1="160" x2="36" y2="176" stroke="#e0a458" stroke-width="4"/>
-          <circle cx="242" cy="148" r="18" stroke="#b8322a" stroke-width="2" stroke-dasharray="5 3"/>
-          <path d="M232 148 L252 148 M242 138 L242 158" stroke="#b8322a" stroke-width="2"/>
-        </svg>`,
-        // 三（39回）：浔阳楼 + 酒樽 + 题壁
-        3: `<svg viewBox="0 0 360 240" fill="none" stroke="#ece0c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M64 106 L180 56 L296 106 Z" fill="rgba(27,20,17,0.8)"/>
-          <path d="M88 106 L88 186 M272 106 L272 186 M74 186 L286 186" stroke-width="1.8"/>
-          <rect x="128" y="114" width="104" height="62" stroke-opacity="0.6"/>
-          <path d="M144 128 Q154 142 148 164 M168 126 Q178 144 170 166 M192 128 Q202 144 194 164 M214 132 L214 160" stroke="#b8322a" stroke-width="2.2"/>
-          <path d="M36 206 Q110 196 180 206 T324 206" stroke="#e0a458" stroke-opacity="0.55"/>
-          <circle cx="302" cy="54" r="18" stroke="#e0a458" stroke-opacity="0.7"/>
-        </svg>`,
-        // 四（40回）：十字法场 + 双斧
-        4: `<svg viewBox="0 0 360 240" fill="none" stroke="#ece0c6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="180" cy="120" r="82" stroke="#b8322a" stroke-width="1.8" stroke-dasharray="8 6" fill="rgba(184,50,42,0.12)"/>
-          <!-- 交叉双斧 -->
-          <line x1="112" y1="184" x2="246" y2="56" stroke="#e0a458" stroke-width="3.2"/>
-          <path d="M214 54 C244 46, 268 72, 256 96 L224 78 Z" fill="rgba(236,224,198,0.18)" stroke="#ece0c6" stroke-width="2.2"/>
-          <line x1="248" y1="184" x2="114" y2="56" stroke="#e0a458" stroke-width="3.2"/>
-          <path d="M146 54 C116 46, 92 72, 104 96 L136 78 Z" fill="rgba(236,224,198,0.18)" stroke="#ece0c6" stroke-width="2.2"/>
-          <line x1="68" y1="204" x2="292" y2="204" stroke="#b8322a" stroke-width="2"/>
-        </svg>`,
-        // 尾（42回）：月夜山轿抬太公
-        5: `<svg viewBox="0 0 360 240" fill="none" stroke="#ece0c6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="290" cy="52" r="20" stroke="#e0a458" stroke-opacity="0.75"/>
-          <path d="M24 202 Q140 166 336 146" stroke-opacity="0.5"/>
-          <!-- 山轿 -->
-          <line x1="66" y1="146" x2="294" y2="122" stroke-width="2.4"/>
-          <rect x="134" y="84" width="92" height="58" rx="4" fill="rgba(27,20,17,0.85)" stroke="#ece0c6" stroke-width="2"/>
-          <path d="M126 86 L180 66 L234 86" stroke="#e0a458" stroke-width="2"/>
-          <line x1="166" y1="86" x2="166" y2="140" stroke-opacity="0.45"/>
-          <line x1="194" y1="86" x2="194" y2="140" stroke-opacity="0.45"/>
-          <circle cx="96" cy="130" r="8"/><line x1="96" y1="138" x2="94" y2="174"/>
-          <circle cx="264" cy="112" r="8"/><line x1="264" y1="120" x2="266" y2="156"/>
-        </svg>`,
-      };
-      return map[stationId] || map[0];
-    }
-
-    /* ==================== 10. 全局状态与幕次切换 ==================== */
-    const state = {
-      act: 0,
-      scores: { z: 20, x: 70, y: 10 },
-      route: null,
-      stepIdx: 0,
-      lineIdx: 0,
-      act3Matched: false,
-      act3Revealed: false,
-      act3Ancients: false,
-      polls: [{ a: 0, b: 0 }, { a: 0, b: 0 }],
-    };
-
-    const actEls = [0, 1, 2, 3, 4].map(i => document.getElementById(`act-${i}`));
-    const navDots = Array.from(document.querySelectorAll('.act-dot'));
-
-    function goAct(idx) {
-      state.act = clamp(idx, 0, 4);
-      actEls.forEach((el, i) => el.classList.toggle('is-active', i === state.act));
-      navDots.forEach((btn, i) => {
-        if (i === state.act) btn.setAttribute('aria-current', 'step');
-        else btn.removeAttribute('aria-current');
-      });
-      if (state.act === 0) window._restartIntroRope?.();
-      if (state.act === 2) enterAct2();
-      if (state.act === 3) enterAct3();
-    }
-
-    navDots.forEach(btn => btn.addEventListener('click', () => goAct(Number(btn.dataset.goto))));
-    document.getElementById('btn-start').addEventListener('click', () => goAct(1));
-
-    // 方向键切幕
-    window.addEventListener('keydown', e => {
-      if (!document.getElementById('drawer').hidden) {
-        if (e.key === 'Escape') closeDrawer();
-        return;
-      }
-      if (e.target.closest('[role="slider"]')) return;
-      if (e.key === 'ArrowRight' && state.act < 4) goAct(state.act + 1);
-      if (e.key === 'ArrowLeft' && state.act > 0) goAct(state.act - 1);
-    });
-
-    /* ==================== 11. 第 1 幕：配比盘 + Hold to Confirm ==================== */
-    const tri1Preview = document.getElementById('tri1-preview');
-    const tri1Badge = document.getElementById('tri1-badge');
-
-    const tri1 = mountTriangle({
-      svgId: 'tri1-svg',
-      handleId: 'tri1-handle',
-      ropeIds: ['tri1-rope-z', 'tri1-rope-x', 'tri1-rope-y'],
-      scoresId: 'tri1-scores',
-      initial: state.scores,
-      onChange(sc) {
-        state.scores = sc;
-        const r = evaluateRoute(sc);
-        state.route = r;
-        renderPreviewSvg(tri1Preview, r);
-        tri1Badge.textContent = r.label;
-        tri1Badge.className = 'preview-badge ' + (r.isCanon ? 'is-canon' : 'is-alt');
-      },
-    });
-
-    document.querySelectorAll('#act-1 .preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const [z, x, y] = btn.dataset.preset.split(',').map(Number);
-        tri1.setScores(z, x, y, true);
-      });
-    });
-
-    // Hold to Confirm（参考 ref/index.html）
-    {
-      const btn = document.getElementById('btn-hold-go');
-      const fill = btn.querySelector('.hold-fill');
-      const label = btn.querySelector('.hold-label');
-      const hint = document.getElementById('hold-hint');
-      const duration = 850;
-      let started = 0, timer = 0, progAnim = null, trembleAnim = null, hintTimer = 0;
-
-      function say(text) {
-        clearTimeout(hintTimer);
-        hint.textContent = text;
-        if (text) hintTimer = setTimeout(() => { hint.textContent = ''; }, 1600);
-      }
-
-      function startHold() {
-        if (btn.hasAttribute('data-done') || btn.hasAttribute('data-holding')) return;
-        started = performance.now();
-        btn.dataset.holding = '';
-        if (motionOn()) {
-          progAnim = fill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
-            duration, easing: 'cubic-bezier(.45,0,.6,1)', fill: 'forwards',
-          });
-          trembleAnim = label.animate([
-            { transform: 'translateX(0)' }, { transform: 'translateX(-1px)' },
-            { transform: 'translateX(1px)' }, { transform: 'translateX(0)' },
-          ], { duration: 100, iterations: Infinity, delay: duration * 0.5 });
-        } else {
-          fill.style.transform = 'scaleX(1)';
-        }
-        timer = setTimeout(completeHold, duration);
-      }
-
-      function cancelHold() {
-        if (!btn.hasAttribute('data-holding')) return;
-        delete btn.dataset.holding;
-        clearTimeout(timer);
-        progAnim?.cancel();
-        trembleAnim?.cancel();
-        fill.style.transform = 'scaleX(0)';
-        if (performance.now() - started < 280) say('请按住不放，即可出发');
-      }
-
-      function completeHold() {
-        if (!btn.hasAttribute('data-holding')) return;
-        delete btn.dataset.holding;
-        progAnim?.cancel();
-        trembleAnim?.cancel();
-        fill.style.transform = 'scaleX(1)';
-        btn.dataset.done = '';
-        say('启程');
-        setTimeout(() => {
-          delete btn.dataset.done;
-          fill.style.transform = 'scaleX(0)';
-          say('');
-          goAct(2);
-        }, 420);
-      }
-
-      btn.addEventListener('pointerdown', e => {
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
-        e.preventDefault();
-        btn.setPointerCapture(e.pointerId);
-        startHold();
-      });
-      btn.addEventListener('pointerup', cancelHold);
-      btn.addEventListener('pointercancel', cancelHold);
-      btn.addEventListener('contextmenu', e => e.preventDefault());
-      btn.addEventListener('keydown', e => {
-        if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startHold(); }
-      });
-      btn.addEventListener('keyup', e => {
-        if (e.key === ' ' || e.key === 'Enter') cancelHold();
-      });
-      btn.addEventListener('blur', cancelHold);
-    }
-
-    /* ==================== 12. 第 2 幕：人生线 Step Track ==================== */
-    const trackSvg = document.getElementById('act2-track');
-    const stageEl = document.getElementById('station-stage');
-    const tagEl = document.getElementById('station-tag');
-    const svgSlot = document.getElementById('scene-svg-slot');
-    const chEl = document.getElementById('station-ch');
-    const ctxEl = document.getElementById('station-context');
-    const judgeEl = document.getElementById('station-judge');
-    const quoteEl = document.getElementById('station-quote');
-    const srcEl = document.getElementById('station-source');
-    const btnNextLine = document.getElementById('btn-next-line');
-    const btnDrawer = document.getElementById('btn-drawer');
-    const btnPrevSt = document.getElementById('btn-prev-station');
-    const btnNextSt = document.getElementById('btn-next-station');
-
-    function enterAct2() {
-      state.route = evaluateRoute(state.scores);
-      state.stepIdx = 0;
-      state.lineIdx = 0;
-      renderAct2();
-    }
-
-    function renderStepTrack() {
-      const route = state.route;
-      const xs = [54, 210, 366, 522, 678, 826];
-      const labels = ['序 · 22回', '一 · 35回', '二 · 36回', '三 · 39回', '四 · 40回', '尾 · 42回'];
-      const yMain = 26, yAlt = 52;
-      const curStep = route.steps[state.stepIdx];
-      const curId = curStep.id;
-
-      let html = `<line x1="${xs[0]}" y1="${yMain}" x2="${xs[5]}" y2="${yMain}" stroke="rgba(236,224,198,0.16)" stroke-width="2.5"/>`;
-
-      // 已走过的路径
-      for (let i = 0; i < state.stepIdx; i++) {
-        const a = route.steps[i], b = route.steps[i + 1];
-        if (a.alt && b.id === 4) {
-          html += `<path d="M${xs[a.id]} ${yMain} Q${(xs[a.id] + xs[4]) / 2} ${yAlt + 6} ${xs[4]} ${yMain}" fill="none" stroke="#6d89a8" stroke-width="3" stroke-dasharray="7 5"/>`;
-        } else {
-          html += `<line x1="${xs[a.id]}" y1="${yMain}" x2="${xs[b.id]}" y2="${yMain}" stroke="#b8322a" stroke-width="3.4"/>`;
-        }
-      }
-
-      xs.forEach((cx, id) => {
-        const stepPos = route.steps.findIndex(s => s.id === id);
-        const reachable = stepPos !== -1;
-        const visited = reachable && stepPos <= state.stepIdx;
-        const isCurrent = id === curId;
-        const isAltNode = reachable && route.steps[stepPos].alt;
-        const fill = !reachable ? '#1b1411' : (visited ? (isAltNode ? '#2a3440' : '#b8322a') : '#1b1411');
-        const stroke = !reachable ? 'rgba(236,224,198,0.2)' : (isCurrent ? '#e0a458' : (isAltNode ? '#6d89a8' : '#ece0c6'));
-        const r = isCurrent ? 10 : 7;
-
-        html += `<g class="${reachable ? 'track-node-btn' : ''}" data-step-pos="${stepPos}">
-          <circle cx="${cx}" cy="${yMain}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isCurrent ? 2.6 : 1.8}"/>
-          <text x="${cx}" y="${yMain + 26}" fill="${isCurrent ? '#e0a458' : (reachable ? '#ece0c6' : 'rgba(236,224,198,0.3)')}" font-size="12" font-weight="${isCurrent ? 700 : 400}" text-anchor="middle">${labels[id]}</text>
-        </g>`;
-      });
-
-      trackSvg.innerHTML = html;
-      trackSvg.querySelectorAll('.track-node-btn').forEach(g => {
-        g.addEventListener('click', () => {
-          state.stepIdx = Number(g.dataset.stepPos);
-          state.lineIdx = 0;
-          renderAct2();
-        });
-      });
-    }
-
-    function renderAct2() {
-      const route = state.route;
-      const step = route.steps[state.stepIdx];
-      const st = STATIONS[step.id];
-      const { z, x, y } = state.scores;
-
-      renderStepTrack();
-
-      stageEl.classList.toggle('is-alt', Boolean(step.alt));
-      stageEl.classList.toggle('is-locked', step.id === 3 || step.id === 4);
-
-      svgSlot.innerHTML = getSceneSvg(step.id, step.alt);
-      chEl.textContent = st.ch;
-      ctxEl.textContent = step.alt ? st.altContext : st.context;
-
-      // 标签与判定条
-      judgeEl.classList.remove('is-greyed');
-      if (step.alt) {
-        tagEl.textContent = '假如 · 非原著';
-        if (step.id === 1) {
-          judgeEl.innerHTML = `<span class="judge-chip">孝 ${x}</span> ＜ <span class="judge-chip">义 ${y}</span> → 随兄弟上梁山`;
-        } else {
-          judgeEl.innerHTML = `<span class="judge-chip">忠+孝 ${z + x}</span> ＜ <span class="judge-chip">义 ${y}</span> → 跟刘唐上梁山`;
-        }
-      } else {
-        tagEl.textContent = step.merged ? '命运汇合 · 原著' : '原著走向';
-        if (step.id === 0) {
-          judgeEl.innerHTML = `前情交代 · 不判定`;
-        } else if (step.id === 1) {
-          judgeEl.innerHTML = `<span class="judge-chip">孝 ${x}</span> ≥ <span class="judge-chip">义 ${y}</span> → 回家奔丧（原著）`;
-        } else if (step.id === 2) {
-          judgeEl.innerHTML = `<span class="judge-chip">忠+孝 ${z + x}</span> ≥ <span class="judge-chip">义 ${y}</span> → 宁死不从（原著）`;
-        } else if (step.id === 3) {
-          judgeEl.classList.add('is-greyed');
-          judgeEl.innerHTML = `<span class="judge-chip">忠 ${z}</span><span class="judge-chip">孝 ${x}</span><span class="judge-chip">义 ${y}</span> · 这一次，由不得你配`;
-        } else if (step.id === 4) {
-          judgeEl.innerHTML = step.merged
-            ? `不管早上山还是晚上山——第四十回之后，宋江都在梁山`
-            : `不判定 · 任何配比都走到这里`;
-        } else {
-          judgeEl.innerHTML = `上山之后 · 搬取老父`;
-        }
-      }
-
-      // 引文或假如自拟说明
-      if (step.alt) {
-        quoteEl.textContent = st.altText;
-        srcEl.textContent = st.altMerge;
-        btnNextLine.hidden = true;
-        btnDrawer.hidden = true;
-      } else {
-        const line = st.quotes[state.lineIdx] || st.quotes[0];
-        quoteEl.textContent = line;
-        quoteEl.style.animation = 'none';
-        void quoteEl.offsetWidth;
-        quoteEl.style.animation = '';
-        srcEl.textContent = st.quotes.length > 1
-          ? `${st.source}（${state.lineIdx + 1} / ${st.quotes.length}）`
-          : st.source;
-        btnNextLine.hidden = st.quotes.length <= 1;
-        btnNextLine.textContent = state.lineIdx + 1 < st.quotes.length ? '下一句原文' : '重看第一句';
-        btnDrawer.hidden = false;
-      }
-
-      btnPrevSt.disabled = state.stepIdx === 0;
-      btnPrevSt.style.opacity = state.stepIdx === 0 ? '0.4' : '1';
-      btnNextSt.textContent = state.stepIdx === route.steps.length - 1 ? '去反推原著配比 →' : '下一站 →';
-    }
-
-    btnNextLine.addEventListener('click', () => {
-      const st = STATIONS[state.route.steps[state.stepIdx].id];
-      state.lineIdx = (state.lineIdx + 1) % st.quotes.length;
-      renderAct2();
-    });
-
-    btnPrevSt.addEventListener('click', () => {
-      if (state.stepIdx > 0) { state.stepIdx--; state.lineIdx = 0; renderAct2(); }
-    });
-
-    btnNextSt.addEventListener('click', () => {
-      if (state.stepIdx < state.route.steps.length - 1) {
-        state.stepIdx++; state.lineIdx = 0; renderAct2();
-      } else {
-        goAct(3);
-      }
-    });
-
-    // 原文全段抽屉
-    const drawer = document.getElementById('drawer');
-    const drawerTitle = document.getElementById('drawer-title');
-    const drawerBody = document.getElementById('drawer-body');
-
-    function closeDrawer() { drawer.hidden = true; }
-    btnDrawer.addEventListener('click', () => {
-      const st = STATIONS[state.route.steps[state.stepIdx].id];
-      drawerTitle.textContent = st.fullTitle;
-      drawerBody.innerHTML = st.fullText.map(p => `<p>${p}</p>`).join('');
-      drawer.hidden = false;
-    });
-    document.getElementById('drawer-close').addEventListener('click', closeDrawer);
-    drawer.addEventListener('click', e => { if (e.target === drawer) closeDrawer(); });
-
-    /* ==================== 13. 第 3 幕：反推 + Like Burst + 古人落点 ==================== */
-    const tri3Preview = document.getElementById('tri3-preview');
-    const tri3Badge = document.getElementById('tri3-badge');
-    const burstRing = document.getElementById('burst-ring');
-    const burstSparks = Array.from(document.querySelectorAll('#burst-sparks i'));
-    const canonZone = document.getElementById('tri3-canon-zone');
-    const revealMsg = document.getElementById('reveal-msg');
-    const ancientLayer = document.getElementById('ancient-layer');
-    const ancientCard = document.getElementById('ancient-card');
-    const paperFlash = document.getElementById('paper-flash');
-
-    function triggerLikeBurst() {
-      if (!motionOn()) return;
-      burstRing.animate([
-        { transform: 'scale(0.6)', opacity: 0.95 },
-        { transform: 'scale(1.55)', opacity: 0 },
-      ], { duration: 520, easing: 'cubic-bezier(.2,.7,.3,1)' });
-      burstSparks.forEach((sp, i) => {
-        const ang = (i / burstSparks.length) * Math.PI * 2 + 0.25;
-        const dist = i % 2 ? 32 : 44;
-        sp.animate([
-          { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-          { transform: `translate(${(Math.cos(ang) * dist).toFixed(1)}px, ${(Math.sin(ang) * dist).toFixed(1)}px) scale(0.2)`, opacity: 0 },
-        ], { duration: 560, delay: 40, easing: 'cubic-bezier(.15,.75,.3,1)' });
-      });
-    }
-
-    const tri3 = mountTriangle({
-      svgId: 'tri3-svg',
-      handleId: 'tri3-handle',
-      ropeIds: ['tri3-rope-z', 'tri3-rope-x', 'tri3-rope-y'],
-      scoresId: 'tri3-scores',
-      initial: { z: 15, x: 20, y: 65 },
-      onChange(sc) {
-        const r = evaluateRoute(sc);
-        renderPreviewSvg(tri3Preview, r);
-        if (r.isCanon) {
-          tri3Badge.textContent = '与原著重合！';
-          tri3Badge.className = 'preview-badge is-canon';
-          if (!state.act3Matched) {
-            state.act3Matched = true;
-            triggerLikeBurst();
-          }
-        } else {
-          state.act3Matched = false;
-          tri3Badge.textContent = '尚未重合';
-          tri3Badge.className = 'preview-badge is-alt';
-        }
-      },
-    });
-
-    function enterAct3() {
-      // 初始放在非原著区，让学生动手往原著区拖
-      if (!state.act3Revealed) {
-        state.act3Matched = false;
-        tri3.setScores(15, 20, 65, false);
-      }
-    }
-
-    document.getElementById('btn-reveal').addEventListener('click', () => {
-      state.act3Revealed = true;
-      canonZone.classList.add('is-shown');
-      revealMsg.hidden = false;
-      triggerLikeBurst();
-      // 原纸色版宋江像一闪
-      if (motionOn()) {
-        paperFlash.animate([
-          { opacity: 0, transform: 'scale(0.96)' },
-          { opacity: 0.92, transform: 'scale(1)', offset: 0.25 },
-          { opacity: 0.85, transform: 'scale(1.01)', offset: 0.6 },
-          { opacity: 0, transform: 'scale(1.03)' },
-        ], { duration: 920, easing: 'cubic-bezier(.2,.7,.3,1)' });
-      }
-    });
-
-    const ANCIENTS = [
-      { name: '李密', z: 16, x: 78, y: 6,  desc: '辞官不就，上《陈情表》奉养祖母（孝 > 忠）' },
-      { name: '徐庶', z: 10, x: 66, y: 24, desc: '为救母亲，离开刘备去曹营（孝 > 义）' },
-      { name: '朱寿昌', z: 22, x: 70, y: 8, desc: '弃官寻母（孝 > 忠）' },
-    ];
-
-    function buildAncients() {
-      ancientLayer.innerHTML = ANCIENTS.map((a, idx) => {
-        const p = pointFromScores(a.z, a.x, a.y);
-        return `<g class="ancient-seal" data-idx="${idx}" transform="translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)})">
-          <rect x="-24" y="-13" width="48" height="26" rx="4" fill="#b8322a" stroke="#ece0c6" stroke-width="1.4"/>
-          <text x="0" y="4" fill="#ece0c6" font-size="12" font-weight="700" text-anchor="middle">${a.name}</text>
-        </g>`;
-      }).join('');
-      ancientLayer.querySelectorAll('.ancient-seal').forEach(g => {
-        const show = () => {
-          const a = ANCIENTS[Number(g.dataset.idx)];
-          ancientCard.innerHTML = `<strong>${a.name}</strong>${a.desc}`;
-          ancientCard.hidden = false;
-        };
-        g.addEventListener('click', show);
-        g.addEventListener('pointerenter', show);
-      });
-    }
-    buildAncients();
-
-    document.getElementById('btn-ancients').addEventListener('click', () => {
-      state.act3Ancients = !state.act3Ancients;
-      ancientLayer.hidden = !state.act3Ancients;
-      if (state.act3Ancients) {
-        ancientCard.innerHTML = `<strong>${ANCIENTS[0].name}</strong>${ANCIENTS[0].desc}`;
-        ancientCard.hidden = false;
-      } else {
-        ancientCard.hidden = true;
-      }
-    });
-
-    document.getElementById('btn-to-act4').addEventListener('click', () => goAct(4));
-
-    /* ==================== 14. 第 4 幕：Ripple Pad 计票 ==================== */
-    document.querySelectorAll('.poll-card').forEach(card => {
-      const pid = Number(card.dataset.poll);
-      const countA = card.querySelector('[data-side="a"] .pad-count');
-      const countB = card.querySelector('[data-side="b"] .pad-count');
-      const meterA = card.querySelector('.poll-meter-a');
-      const meterB = card.querySelector('.poll-meter-b');
-      const ratioEl = card.querySelector('.poll-ratio');
-
-      function updatePollUI() {
-        const { a, b } = state.polls[pid];
-        countA.textContent = String(a);
-        countB.textContent = String(b);
-        const total = a + b;
-        if (total === 0) {
-          meterA.style.width = '50%';
-          meterB.style.width = '50%';
-          ratioEl.textContent = '点击或按住投票';
-        } else {
-          const pa = Math.round((a / total) * 100);
-          meterA.style.width = pa + '%';
-          meterB.style.width = (100 - pa) + '%';
-          ratioEl.textContent = `共 ${total} 票 · ${pa}% : ${100 - pa}%`;
-        }
-      }
-
-      // 参考 ref/visual.html Ripple Pad
-      card.querySelectorAll('.ripple-pad').forEach(pad => {
-        const side = pad.dataset.side;
-        let hold = null;
-
-        function spawnRipples(x, y, strength) {
-          if (!motionOn()) return;
-          for (let i = 0; i < 3; i++) {
-            const wave = document.createElement('b');
-            wave.className = 'wave';
-            const size = 54 + strength * 180;
-            wave.style.cssText = `left:${x}px;top:${y}px;--d:${size}px`;
-            pad.appendChild(wave);
-            wave.animate([
-              { transform: 'scale(0.06)', opacity: 0.9 },
-              { transform: 'scale(1)', opacity: 0 },
-            ], {
-              duration: 780 + strength * 520,
-              delay: i * 120,
-              easing: 'cubic-bezier(.2,.6,.35,1)',
-              fill: 'backwards',
-            }).onfinish = () => wave.remove();
-          }
-        }
-
-        pad.addEventListener('pointerdown', e => {
-          if (e.button !== 0 && e.pointerType === 'mouse') return;
-          const rect = pad.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          const seed = document.createElement('span');
-          seed.className = 'seed';
-          seed.style.cssText = `left:${x}px;top:${y}px`;
-          pad.appendChild(seed);
-          hold = { x, y, start: performance.now(), seed, raf: 0 };
-          const grow = () => {
-            if (!hold || !motionOn()) return;
-            const s = Math.min(1, (performance.now() - hold.start) / 900);
-            seed.style.setProperty('--grow', (1 + s * 2.2).toFixed(2));
-            hold.raf = requestAnimationFrame(grow);
-          };
-          grow();
-        });
-
-        function releasePad(released) {
-          if (!hold) return;
-          cancelAnimationFrame(hold.raf);
-          hold.seed.remove();
-          if (released) {
-            const strength = Math.min(1, (performance.now() - hold.start) / 900);
-            spawnRipples(hold.x, hold.y, strength);
-            state.polls[pid][side]++;
-            updatePollUI();
-          }
-          hold = null;
-        }
-
-        pad.addEventListener('pointerup', () => releasePad(true));
-        pad.addEventListener('pointercancel', () => releasePad(false));
-        pad.addEventListener('pointerleave', () => releasePad(false));
-        pad.addEventListener('keydown', e => {
-          if (e.key !== ' ' && e.key !== 'Enter') return;
-          e.preventDefault();
-          spawnRipples(pad.offsetWidth / 2, pad.offsetHeight / 2, 0.45);
-          state.polls[pid][side]++;
-          updatePollUI();
-        });
-      });
-
-      card.querySelector('.poll-clear').addEventListener('click', () => {
-        state.polls[pid] = { a: 0, b: 0 };
-        updatePollUI();
-      });
-    });
-
-    /* ==================== 15. 右上「重来」 ==================== */
-    document.getElementById('btn-reset').addEventListener('click', () => {
-      state.scores = { z: 20, x: 70, y: 10 };
-      state.stepIdx = 0;
-      state.lineIdx = 0;
-      state.act3Matched = false;
-      state.act3Revealed = false;
-      state.act3Ancients = false;
-      state.polls = [{ a: 0, b: 0 }, { a: 0, b: 0 }];
-      tri1.setScores(20, 70, 10, false);
-      tri3.setScores(15, 20, 65, false);
-      canonZone.classList.remove('is-shown');
-      revealMsg.hidden = true;
-      ancientLayer.hidden = true;
-      ancientCard.hidden = true;
-      document.querySelectorAll('.poll-card').forEach(card => {
-        card.querySelectorAll('.pad-count').forEach(el => { el.textContent = '0'; });
-        card.querySelector('.poll-meter-a').style.width = '50%';
-        card.querySelector('.poll-meter-b').style.width = '50%';
-        card.querySelector('.poll-ratio').textContent = '点击或按住投票';
-      });
-      closeDrawer();
-      goAct(0);
-    });
-  })();
-  </script>
+</section>
+
+<section class="act" id="a2">
+  <div class="track"><svg class="trk" id="trk2" viewBox="0 0 1000 120"></svg></div>
+  <div class="cardwrap"><div class="card" id="card2" style="height:73vh"><div class="in"><div class="face"><i id="img2"></i></div><div class="rear"><b>水浒叶子</b></div></div></div></div>
+  <div class="text">
+    <div class="chap" id="ch2"></div>
+    <h2 class="ctx" id="ctx2"></h2>
+    <div class="badge" id="bd2"></div>
+    <div class="judge" id="jd2"></div>
+    <div class="quote" id="q2"></div>
+    <div class="foot2">
+      <button class="btn" id="more2">下一句　→</button>
+      <button class="btn red" id="step2">下一站　→</button>
+      <button class="btn" id="dr2">原文全段</button>
+    </div>
+  </div>
+</section>
+
+<section class="act" id="a3">
+  <div class="board"><svg viewBox="0 0 1000 900" id="tri3"></svg></div>
+  <div class="panel">
+    <div class="chap">反推</div>
+    <h2 class="h">找出一个配比，让人生线和原著一模一样。</h2>
+    <div class="nums" id="nums3"></div>
+    <svg class="trk" id="trk3" viewBox="0 0 1000 120"></svg>
+    <p class="verdict" id="ver3"></p>
+    <div class="row"><button class="btn red" id="reveal3">揭晓</button><button class="btn" id="anc3">古人落点</button></div>
+    <p class="say" id="msg3"></p>
+  </div>
+</section>
+
+<section class="act" id="a4">
+  <div class="wrap">
+    <div class="pollq"><h2>上梁山，是宋江选的，还是被逼的？</h2><div class="pads"><button class="pad" data-v="0"><span>选的</span><b>0</b></button><button class="pad" data-v="1"><span>被逼的</span><b>0</b></button></div></div>
+    <div class="pollq"><h2>宋太公那句不可以，是保护了宋江，还是困住了宋江？</h2><div class="pads"><button class="pad" data-v="2"><span>保护</span><b>0</b></button><button class="pad" data-v="3"><span>困住</span><b>0</b></button></div></div>
+  </div>
+  <p class="end">请带着你的答案，翻开第三十五回。</p>
+</section>
+
+<aside id="drawer"><header><h3 id="dtitle"></h3><button class="x" id="dclose" aria-label="关闭">×</button></header><div class="body" id="dbody"></div></aside>
+<footer>人物像：明 陈洪绶《水浒叶子》清初刻本（公有领域，Wikimedia Commons）· 动效参考 ui-moments（MIT）</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NUM='〇一二三四五六七八九';
+const NS='http://www.w3.org/2000/svg';
+
+/* —— 六站（原文逐字取自 原文/） —— */
+const ST=[
+ {ch:'第二十二回',lbl:'二十二',img:'songjiang',ctx:'父亲三年前就到官府告他忤逆，出了籍。',
+  q:['知县喝道：「他父亲已自三年前告了他忤逆在官，出了他籍」','阎婆告道：「相公，谁不知道他叫做孝义黑三郎？」'],
+  full:['那张三又挑唆阎婆去厅上披头散发来告道：「宋江实是宋清隐藏在家，不令出官。相公如何不与老身做主去拿宋江？」知县喝道：「他父亲已自三年前告了他忤逆在官，出了他籍，现有执凭公文存照，如何拿得他父亲兄弟来比捕？」阎婆告道：「相公，谁不知道他叫做孝义黑三郎？这执凭是个假的，只是相公做主则个！」']},
+ {ch:'第三十五回',lbl:'三十五',img:'huarong',ctx:'正带花荣等兄弟投梁山，家书说：父亲死了。',
+  q:['「宋江恨不得一步跨到家中，飞也似独自一个去了。」','父亲却没死：「又怕你一时被人撺掇，落草去了，做个不忠不孝的人。」'],
+  alt:'义气压过了孝心。宋江收起家书，不回家奔丧，跟着花荣、秦明一齐上了梁山。',
+  full:['宋江道：「我不等了，我的书去，并无阻滞。石家贤弟，自说备细。可为我上覆众兄弟们，可怜见宋江奔丧之急，休怪则个。」宋江恨不得一步跨到家中，飞也似独自一个去了。','宋清却待分说，只见屏风背后转出宋太公来叫道：「我儿不要焦躁，这个不干你兄弟之事。是我每日思量，要见你一面，因此教四郎只写道我殁了，你便归得快。我又听得人说，白虎山地面多有强人，又怕你一时被人撺掇，落草去了，做个不忠不孝的人。为此急急寄书去，唤你归家。又得柴大官人那里来的石勇，寄书去与他。这件事尽都是我主意，不干四郎之事，你休埋怨他。我恰才在张社长店里回来，听得是你归来了。」']},
+ {ch:'第三十六回',lbl:'三十六',img:'liutang',ctx:'刺配江州途中，刘唐拦路，要杀了公差请他上山。',
+  q:['临行，父亲叮嘱：「切不可依随他，教人骂做不忠不孝。」','「这个不是你们弟兄抬举宋江，倒要陷我于不忠不孝之地……我自不如死了。」把刀望喉下自刎。'],
+  alt:'兄弟情义压过了对朝廷的忠。宋江丢下行枷，跟刘唐上了梁山。',
+  full:['宋太公唤宋江到僻静处叮嘱道：「我知江州是个好地面，鱼米之乡，特地使钱买将那里去。你可宽心守耐，我自使四郎来望你，盘缠有便人常常寄来。你如今此去，正从梁山泊过，倘或他们下山来劫夺你入伙，切不可依随他，教人骂做不忠不孝。此一节，牢记于心。孩儿路上慢慢地去，天可怜见，早得回来，父子团圆，兄弟完聚。」','宋江道：「这个不是你们弟兄抬举宋江，倒要陷我于不忠不孝之地。若是如此来挟我，只是逼宋江性命，我自不如死了。」把刀望喉下自刎。刘唐慌忙攀住肐膊道：「哥哥，且慢慢地商量。」就手里夺了刀。']},
+ {ch:'第三十九回',lbl:'三十九',img:'songjiang',ctx:'江州浔阳楼，独自喝醉了，提笔题诗。',
+  q:['「他时若遂凌云志，敢笑黄巢不丈夫！」','反诗被告发，宋江招道：「自不合一时酒后，误写反诗，别无主意。」'],
+  full:['宋江写罢，自看了，大喜大笑，一面又饮了数杯酒，不觉欢喜，自狂荡起来，手舞足蹈，又拿起笔来，去那《西江月》后再写下四句诗，道是：心在山东身在吴，飘蓬江海谩嗟吁。他时若遂凌云志，敢笑黄巢不丈夫！宋江写罢诗，又去后面大书五字道：「郓城宋江作。」','宋江初时也胡言乱语，次后吃拷打不过，只得招道：「自不合一时酒后，误写反诗，别无主意。」蔡九知府即取了招状，将一面二十五斤死囚枷枷了，推放大牢里收禁。']},
+ {ch:'第四十回',lbl:'四十',img:'likui',ctx:'江州法场，午时三刻，宋江、戴宗问斩。',
+  q:['黑旋风李逵从茶坊楼上跳下：「手起斧落，早砍翻了两个行刑的刽子，便望监斩官马前砍将来。」','「两个客商钻将入来，一个背了宋江，一个背了戴宗」'],
+  full:['没多时，法场中间人分开处，一个报道一声：「午时三刻！」监斩官便道：「斩讫报来。」两势下刀棒刽子，便去开枷，行刑之人，执定法刀在手。','又见十字路口茶坊楼上一个虎形黑大汉，脱得赤条条的，两只手握两把板斧，大吼一声，却似半天起个霹雳，从半空中跳将下来。手起斧落，早砍翻了两个行刑的刽子，便望监斩官马前砍将来。','北边那伙客人，都跳下车来，推过车子，拦住了人。两个客商钻将入来，一个背了宋江，一个背了戴宗;其余的人，也有取出弓箭来射的，也有取出石子来打的，也有取出标鎗来标的。']},
+ {ch:'第四十二回',lbl:'四十二',img:'songjiang',paper:1,ctx:'上了梁山，宋江把老父也接上山来。',
+  q:['「老父惊恐，宋江做了不孝之子，负累了父亲吃惊受怕。」'],
+  full:['宋江急问道：「老父何在？」晁盖便叫请宋太公出来，不多时，「铁扇子」宋清策着一乘山轿，抬着宋太公到来，众人扶策下轿上厅来。宋江见了，喜从天降，笑逐颜开。宋江再拜道：「老父惊恐，宋江做了不孝之子，负累了父亲吃惊受怕。」']}
+];
+const PRE=[['孝子宋江',[20,70,10]],['好汉宋江',[10,20,70]],['忠臣宋江',[70,20,10]]];
+const OLD=[{n:'李密',s:[16,78,6],d:'辞官奉养祖母，上《陈情表》'},{n:'徐庶',s:[10,66,24],d:'为救母亲，离开刘备去曹营'},{n:'朱寿昌',s:[22,70,8],d:'弃官，走遍天下寻生母'}];
+
+/* —— 判定：第一站 孝≥义；第二站 忠≥义 —— */
+function route([z,x,y]){
+  if(x<y)return{steps:[[0,'c'],[1,'a'],[4,'m'],[5,'c']],alt:1};
+  if(z<y)return{steps:[[0,'c'],[1,'c'],[2,'a'],[4,'m'],[5,'c']],alt:2};
+  return{steps:[[0,'c'],[1,'c'],[2,'c'],[3,'c'],[4,'c'],[5,'c']],alt:0};
+}
+
+let S;function fresh(){S={act:0,s:[34,33,33],step:0,qn:0,votes:[0,0,0,0],r:null,hit:false}}fresh();
+
+/* —— 切幕 —— */
+const ACTS=$$('.act');
+$('#dots').innerHTML=ACTS.map((_,i)=>`<button class="dot" data-i="${i}">${i?NUM[i]:'序'}</button>`).join('');
+function go(i){i=Math.max(0,Math.min(ACTS.length-1,i));S.act=i;ACTS.forEach((a,k)=>a.classList.toggle('on',k===i));$$('.dot').forEach((d,k)=>d.classList.toggle('on',k===i));closeDrawer();
+  if(i===0)deal($('#a0 .card'));if(i===1)T1.set(S.s);if(i===2){S.r=route(S.s);S.step=0;showStep()}if(i===3)T3.set(S.s)}
+$('#dots').onclick=e=>{const b=e.target.closest('.dot');if(b)go(+b.dataset.i)};
+$('#prev').onclick=()=>go(S.act-1);$('#next').onclick=()=>go(S.act+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(S.act+1);if(e.key==='ArrowLeft')go(S.act-1);if(e.key==='Escape')closeDrawer()});
+$('#reset').onclick=()=>{fresh();$$('.pad b').forEach(b=>b.textContent=0);$$('.region,.ancient').forEach(e=>e.classList.remove('on'));$('#msg3').textContent='';go(0)};
+$('#start').onclick=()=>go(1);
+function deal(c){c.classList.add('back');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>c.classList.remove('back'),RM?0:250)))}
+
+/* —— 三角配比盘 —— */
+const A={z:[500,70],x:[70,830],y:[930,830]};
+function toXY([z,x,y]){return[(z*A.z[0]+x*A.x[0]+y*A.y[0])/100,(z*A.z[1]+x*A.x[1]+y*A.y[1])/100]}
+function bary(px,py){const[x1,y1]=A.z,[x2,y2]=A.x,[x3,y3]=A.y,d=(y2-y3)*(x1-x3)+(x3-x2)*(y1-y3);const a=((y2-y3)*(px-x3)+(x3-x2)*(py-y3))/d,b=((y3-y1)*(px-x3)+(x1-x3)*(py-y3))/d;return[a,b,1-a-b]}
+function closestOnSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));return[a[0]+t*dx,a[1]+t*dy]}
+function clampPt(px,py){const l=bary(px,py);if(l.every(v=>v>=0))return l;let best,bd=1e9;for(const[a,b]of[[A.z,A.x],[A.x,A.y],[A.y,A.z]]){const c=closestOnSeg([px,py],a,b),d=(c[0]-px)**2+(c[1]-py)**2;if(d<bd){bd=d;best=c}}return bary(...best)}
+function to100(l){const r=l.map(v=>Math.round(Math.max(0,v)*100));const diff=100-r.reduce((a,b)=>a+b,0);r[r.indexOf(Math.max(...r))]+=diff;return r}
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e}
+
+function makeTri(svg,onChange){
+  svg.innerHTML='';
+  const g=el('g',{class:'grid'},svg);
+  for(let k=1;k<10;k++){const t=k/10;for(const[a,b,c]of[['z','x','y'],['x','y','z'],['y','z','x']]){const p1=[A[a][0]+(A[b][0]-A[a][0])*t,A[a][1]+(A[b][1]-A[a][1])*t],p2=[A[a][0]+(A[c][0]-A[a][0])*t,A[a][1]+(A[c][1]-A[a][1])*t];el('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1]},g)}}
+  el('polygon',{class:'tri-bg',points:[A.z,A.x,A.y].map(p=>p.join(',')).join(' ')},svg);
+  const c=toXY([33.33,33.33,33.34]);
+  const region=el('polygon',{class:'region',points:[A.z,A.x,c].map(p=>p.join(',')).join(' ')},svg);
+  const ropes={};for(const k of['z','x','y'])ropes[k]=el('path',{class:'rope'},svg);
+  const L={z:['忠','朝廷',0,-34,'middle'],x:['孝','父亲',-14,58,'end'],y:['义','兄弟',14,58,'start']};
+  for(const k in L){const[t,s,dx,dy,an]=L[k];const tx=el('text',{x:A[k][0]+dx,y:A[k][1]+dy,'text-anchor':an,class:'corner'},svg);tx.textContent=t;const ts=el('text',{x:A[k][0]+dx+(an==='end'?-62:an==='start'?62:0),y:A[k][1]+dy-(k==='z'?0:10),'text-anchor':an,class:'corner-s'},svg);ts.textContent=k==='z'?'':s;if(k==='z'){ts.setAttribute('x',A.z[0]+52);ts.setAttribute('y',A.z[1]-40);ts.setAttribute('text-anchor','start');ts.textContent=s}}
+  const anc=el('g',{class:'ancient'},svg);
+  OLD.forEach((o,oi)=>{const[px,py]=toXY(o.s);el('rect',{x:px-9,y:py-9,width:18,height:18,fill:'#e0a458',transform:`rotate(45 ${px} ${py})`},anc);const t=el('text',{x:oi===1?px+22:px-22,y:py+(oi===2?-14:oi===0?26:8),'text-anchor':oi===1?'start':'end',class:'corner-s',style:'fill:#e0a458;font-size:26px'},anc);t.textContent=o.n});
+  const knot=el('g',{class:'knot'},svg);el('circle',{class:'halo',r:56},knot);el('rect',{x:-30,y:-30,width:60,height:60,rx:6},knot);const kt=el('text',{'text-anchor':'middle',y:15},knot);kt.textContent='宋';
+  let s=[34,33,33],P=toXY(s),sway=[0,0],sv=[0,0],dragging=false,last=null;
+  function draw(){
+    knot.setAttribute('transform',`translate(${P[0]},${P[1]})`);
+    const w={z:s[0],x:s[1],y:s[2]};
+    for(const k of['z','x','y']){const a=A[k],m=[(a[0]+P[0])/2+sway[0]*(1-w[k]/120),(a[1]+P[1])/2+sway[1]*(1-w[k]/120)];
+      const r=ropes[k];r.setAttribute('d',`M${P[0]},${P[1]} Q${m[0]},${m[1]} ${a[0]},${a[1]}`);r.setAttribute('stroke-width',1.5+w[k]/100*16);
+      r.setAttribute('stroke',k==='z'?'rgba(236,224,198,.75)':k==='x'?'rgba(224,164,88,.85)':'rgba(229,139,127,.85)')}}
+  function loop(){sv[0]+=-sway[0]*.12;sv[1]+=-sway[1]*.12;sv[0]*=.86;sv[1]*=.86;sway[0]+=sv[0];sway[1]+=sv[1];draw();if(Math.abs(sway[0])+Math.abs(sway[1])+Math.abs(sv[0])+Math.abs(sv[1])>.2||dragging)requestAnimationFrame(loop);else{sway=[0,0];draw();ticking=false}}
+  let ticking=false;const kick=()=>{if(!ticking){ticking=true;requestAnimationFrame(loop)}};
+  function pt(e){const m=svg.getScreenCTM().inverse();const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]}
+  function moveTo(p){const l=clampPt(p[0],p[1]);s=to100(l);const np=toXY(l.map(v=>v*100));if(last&&!RM){sway[0]-=(np[0]-P[0])*.5;sway[1]-=(np[1]-P[1])*.5}P=np;last=np;onChange(s);kick()}
+  svg.addEventListener('pointerdown',e=>{dragging=true;svg.setPointerCapture(e.pointerId);last=null;moveTo(pt(e))});
+  svg.addEventListener('pointermove',e=>{if(dragging)moveTo(pt(e))});
+  const up=()=>{dragging=false;last=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  return{set(v){s=v.slice();const np=toXY(s);if(!RM){sway[0]-=(np[0]-P[0])*.4;sway[1]-=(np[1]-P[1])*.4}P=np;draw();kick();onChange(s)},region,anc,get:()=>s};
+}
+function nums(box,s){box.innerHTML=[['z','忠','朝廷'],['x','孝','父亲'],['y','义','兄弟']].map(([k,t,sub],i)=>`<div class="num ${k}"><b>${t}</b><small>${sub}</small><span>${s[i]}</span></div>`).join('')}
+function track(svg,r,cur){
+  const X=[60,236,412,588,764,940];svg.innerHTML='';
+  const on=new Set(r.steps.map(s=>s[0]));const kind={};r.steps.forEach(([i,k])=>kind[i]=k);
+  for(let i=0;i<5;i++)el('line',{x1:X[i],y1:40,x2:X[i+1],y2:40,class:'seg off'},svg);
+  for(let k=0;k<r.steps.length-1;k++){const[a]=r.steps[k],[b,kb]=r.steps[k+1];const alt=kb==='m'||r.steps[k][1]==='a';
+    if(alt&&b-a>1)el('path',{d:`M${X[a]},40 Q${(X[a]+X[b])/2},120 ${X[b]},40`,class:'seg a'},svg);else el('line',{x1:X[a],y1:40,x2:X[b],y2:40,class:'seg '+(alt?'a':'c')},svg)}
+  ST.forEach((st,i)=>{const k=kind[i];el('circle',{cx:X[i],cy:40,r:12,class:(on.has(i)?(k==='a'?'a':'c'):'')+(cur===i?' cur':'')},svg);const t=el('text',{x:X[i],y:100,'text-anchor':'middle',class:'lbl'+(on.has(i)?' on':'')},svg);t.textContent=st.lbl})}
+function verdict(p,r){p.className='verdict '+(r.alt?'alt':'canon');p.textContent=r.alt?`假如：第${ST[r.alt].lbl}回就上了梁山`:'和原著走同一条路'}
+
+const T1=makeTri($('#tri1'),s=>{S.s=s;nums($('#nums1'),s);const r=route(s);track($('#trk1'),r);verdict($('#ver1'),r);$$('#presets .btn').forEach((b,i)=>b.classList.toggle('on',PRE[i][1].join()===s.join()))});
+$('#presets').innerHTML=PRE.map(([n,v])=>`<button class="btn">${n}　${v.join('/')}</button>`).join('');
+$$('#presets .btn').forEach((b,i)=>b.onclick=()=>T1.set(PRE[i][1]));
+
+/* 按住出发 */
+(()=>{const b=$('#go2');let t0,raf;const tick=t=>{const p=Math.min(1,(t-t0)/850);b.style.setProperty('--p',p);if(p<1)raf=requestAnimationFrame(tick);else{b.style.setProperty('--p',0);go(2)}};
+  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);t0=performance.now();raf=requestAnimationFrame(tick)});
+  const stop=()=>{cancelAnimationFrame(raf);b.style.setProperty('--p',0)};b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go(2)}})})();
+
+/* —— 人生线逐站 —— */
+function showStep(){
+  const[i,k]=S.r.steps[S.step],st=ST[i],[z,x,y]=S.s;
+  track($('#trk2'),S.r,i);
+  const card=$('#card2');card.classList.toggle('paper',!!st.paper);$('#img2').style.backgroundImage=`url(img/${st.img}-${st.paper?'paper.jpg':'ink.webp'})`;deal(card);
+  $('#ch2').textContent=st.ch;$('#ctx2').textContent=st.ctx;
+  const bd=$('#bd2');bd.className='badge '+k;bd.textContent=k==='a'?'假如 · 非原著':k==='m'?'命运汇合 · 原著':'原著';
+  const J=$('#jd2');J.className='judge';
+  if(i===1)J.innerHTML=`<b>孝</b><strong>${x}</strong>${x>=y?'≥':'＜'}<b>义</b><strong>${y}</strong><em>→ ${x>=y?'回家奔丧':'随兄弟上山'}</em>`;
+  else if(i===2)J.innerHTML=`<b>忠</b><strong>${z}</strong>${z>=y?'≥':'＜'}<b>义</b><strong>${y}</strong><em>→ ${z>=y?'宁死不从':'跟刘唐上山'}</em>`;
+  else if(i===3){J.className='judge grey';J.innerHTML=`<b>忠</b><strong>${z}</strong><b>孝</b><strong>${x}</strong><b>义</b><strong>${y}</strong>`;J.insertAdjacentHTML('afterend','')}
+  else if(i===4)J.innerHTML=`<em>任何配比，都走到这里。</em>`;
+  else J.innerHTML='';
+  const Q=$('#q2');S.qn=0;
+  if(k==='a'){Q.innerHTML=`<p class="alttxt">${st.alt}</p><p class="merge" style="opacity:0;transition:opacity .8s">不管早上山还是晚上山——第四十回之后，宋江都在梁山。</p>`;setTimeout(()=>{const m=Q.querySelector('.merge');if(m)m.style.opacity=1},1400);$('#more2').hidden=true}
+  else{Q.innerHTML=(i===3?'<p class="merge" style="margin-bottom:.4em">这一次，由不得你配。</p>':'')+st.q.map(q=>`<span class="q">${q}</span>`).join('');$('#more2').hidden=st.q.length<2;setTimeout(()=>Q.querySelector('.q').classList.add('on'),300)}
+  $('#step2').textContent=S.step<S.r.steps.length-1?'下一站　→':'反推原著　→';
+  $('#dr2').hidden=k==='a';
+}
+$('#more2').onclick=()=>{const qs=$$('#q2 .q');S.qn=Math.min(qs.length-1,S.qn+1);qs[S.qn].classList.add('on');if(S.qn>=qs.length-1)$('#more2').hidden=true};
+$('#step2').onclick=()=>{if(S.step<S.r.steps.length-1){S.step++;showStep()}else go(3)};
+$('#dr2').onclick=()=>{const st=ST[S.r.steps[S.step][0]];openDrawer(st.ch+'（原文全段）',st.full)};
+
+/* —— 反推 —— */
+const T3=makeTri($('#tri3'),s=>{S.s=s;nums($('#nums3'),s);const r=route(s);track($('#trk3'),r);verdict($('#ver3'),r);
+  if(!r.alt&&!S.hit){S.hit=true;burst($('#ver3'))}if(r.alt)S.hit=false});
+$('#reveal3').onclick=()=>{T3.region.classList.add('on');$('#msg3').textContent='原著宋江落在这一大片：义，永远排最后。可第四十回，所有的点都被拖上了梁山。'};
+$('#anc3').onclick=()=>{T3.anc.classList.add('on');$('#msg3').innerHTML=OLD.map(o=>`<b style="color:var(--fire);font-weight:500">${o.n}</b>　${o.d}`).join('<br>')};
+
+/* —— 投票 —— */
+$$('.pad').forEach(p=>p.addEventListener('click',e=>{const v=+p.dataset.v;S.votes[v]++;p.querySelector('b').textContent=S.votes[v];ripple(p,e)}));
+function ripple(el,e){const r=el.getBoundingClientRect(),d=document.createElement('i');d.className='ripple';const s=Math.max(r.width,r.height)*1.3;d.style.cssText=`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px;width:${s}px;height:${s}px`;el.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function burst(el){if(RM)return;const r=el.getBoundingClientRect();for(let k=0;k<18;k++){const s=document.createElement('i');s.className='spark';const a=Math.random()*6.283,d=50+Math.random()*110;s.style.cssText=`left:${r.left+60}px;top:${r.top+r.height/2}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
+
+/* —— 抽屉 —— */
+function openDrawer(t,ps){$('#dtitle').textContent=t;$('#dbody').innerHTML=ps.map(p=>`<p>${p}</p>`).join('');$('#drawer').classList.add('on')}
+function closeDrawer(){$('#drawer').classList.remove('on')}
+$('#dclose').onclick=closeDrawer;
+
+/* —— 开场三绳 —— */
+(()=>{const svg=$('#ropes0');const C=[500,525],K={z:[500,40,'忠'],x:[40,1010,'孝'],y:[960,1010,'义']};
+  const paths=Object.entries(K).map(([k,[x,y,t]])=>{const p=el('path',{class:'rope',stroke:k==='z'?'rgba(236,224,198,.6)':k==='x'?'rgba(224,164,88,.75)':'rgba(229,139,127,.75)','stroke-width':3},svg);const tx=el('text',{x,y:k==='z'?y:y+10,'text-anchor':'middle',class:'corner'},svg);tx.textContent=t;return[p,x,y]});
+  (function f(t){paths.forEach(([p,x,y],i)=>{const s=RM?0:Math.sin(t/900+i*2)*18;p.setAttribute('d',`M${C[0]},${C[1]} Q${(C[0]+x)/2+s},${(C[1]+y)/2-s} ${x},${y}`)});if(S.act===0)requestAnimationFrame(f);else setTimeout(()=>requestAnimationFrame(f),500)})(0)})();
+
+/* —— 火星 —— */
+(()=>{if(RM)return;const c=$('#embers'),x=c.getContext('2d');let W,H;const P=[];const size=()=>{W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio};size();addEventListener('resize',size);
+  for(let i=0;i<34;i++)P.push({x:Math.random(),y:Math.random(),v:.0006+Math.random()*.0012,s:.6+Math.random()*1.6,w:Math.random()*6});
+  (function f(t){x.clearRect(0,0,W,H);for(const p of P){p.y-=p.v;p.x+=Math.sin(t/700+p.w)*.0005;if(p.y<-.02){p.y=1.02;p.x=.1+Math.random()*.5}const a=Math.min(1,p.y*1.4)*.8;x.fillStyle=`rgba(240,${150+p.w*12|0},80,${a})`;x.beginPath();x.arc(p.x*W,p.y*H,p.s*devicePixelRatio,0,6.283);x.fill()}requestAnimationFrame(f)})(0)})();
+
+go(0);
+</script>
 </body>
 </html>
